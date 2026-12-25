@@ -74,7 +74,10 @@ export class Player {
 }
 // Where wrists and ankles go, in the vehicle's own metres (left side; the right is mirrored): grips, pegs, floorboard
 const SCOOT = { hand: [0.268, 1.022, 0.190], foot: [0.105, 0.425, 0.075], knee: [0.12, 0.6, 1], elbow: [0.55, -1, -0.35], yaw: 0.35, pitch: 0.25 };
-const HOLD = { bike: { hand: [0.305, 1.112, 0.140], foot: [0.185, 0.418, -0.075], knee: [0.10, 0.5, 1], elbow: [0.6, -1, -0.3], yaw: 0.35, pitch: 0.22, out: 0.10 }, activa: SCOOT, ola: SCOOT, auto: { hand: [0.262, 1.030, 0.355], elbow: [0.6, -1, -0.3], yaw: 0.25, pitch: 0.25 }, erick: { hand: [0.305, 1.100, 0.412], elbow: [0.6, -1, -0.3], yaw: 0.35, pitch: 0.25 } };
+// Wrist and ankle targets are measured from the seat centreline, in vehicle space.
+const HOLD = {
+  thar: { hand: [0.169, 1.19, 0.162], foot: [0.112, 0.623, 0.441], knee: [0.16, 0.7, 1], elbow: [0.54, -1, -0.23], yaw: 0.24, pitch: 0.19, toe: -0.24 },
+  bike: { hand: [0.305, 1.112, 0.140], foot: [0.185, 0.418, -0.075], knee: [0.10, 0.5, 1], elbow: [0.6, -1, -0.3], yaw: 0.35, pitch: 0.22, out: 0.10 }, activa: SCOOT, ola: SCOOT, auto: { hand: [0.262, 1.030, 0.355], elbow: [0.6, -1, -0.3], yaw: 0.25, pitch: 0.25 }, erick: { hand: [0.305, 1.100, 0.412], elbow: [0.6, -1, -0.3], yaw: 0.35, pitch: 0.25 } };
 const PILLION = { bike: { foot: [0.170, 0.490, -0.390], knee: [0.45, 0.5, 1], out: 0.15 }, activa: { foot: [0.200, 0.400, -0.270], knee: [0.5, 0.5, 1], out: 0.15 }, ola: { foot: [0.200, 0.400, -0.270], knee: [0.5, 0.5, 1], out: 0.15 } };
 const held = (h, H, s) => { if (!H) return null; const o = h.held ||= {}; if (o.H !== H) { const m = q => q && [q[0], q[1] - s[1], q[2] - s[2]]; Object.assign(o, H, { H, hand: m(H.hand), foot: m(H.foot) }); } return o; };
 // standing in the bus: one hand on the overhead rail, whichever is nearer to it

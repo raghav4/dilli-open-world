@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Kit, EM } from '../core/kit.js';
 import { clamp, lerp } from '../core/util.js';
 import { CARS } from './carModels.js';
+import { THAR, tharWheel } from './thar.js';
 import { auto, erick } from './rickshaws.js';
 import { scooter } from './scooters.js';
 import { classic350 } from './classic350.js';
@@ -61,6 +62,7 @@ function truck(hi) { // small goods carrier
 }
 // unit wheel: radius 1, width 1, axle along x. style 0 five-spoke steel look, 1 seven double-spoke cover, 2 two-tone alloy
 function wheel(hi, style = 0) {
+  if (style === THAR.wt) return tharWheel(hi);
   const k = new Kit(), n = hi ? 38 : 20, R0 = style ? 0.665 : 0.61, ring = range(0, Math.PI * 2, n);
   // the tyre: bead at the rim, bulging sidewall with a raised band, rounded shoulder, then a tread with three grooves
   const half = style === 5 ? (hi ? [[0.725, 0.34], [0.752, 0.41], [0.80, 0.465], [0.845, 0.485], [0.90, 0.478], [0.95, 0.43], [0.982, 0.36], [0.997, 0.29], [1, 0.25]] : [[0.725, 0.36], [0.84, 0.48], [0.95, 0.43], [0.99, 0.34], [1, 0.22]]) : hi ? [[R0 - 0.01, 0.40], [R0 + 0.035, 0.455], [0.755, 0.492], [0.80, 0.505], [0.835, 0.505], [0.845, 0.494], [0.905, 0.484], [0.955, 0.452], [0.985, 0.395], [0.997, 0.32], [1, 0.25]] : [[R0 - 0.01, 0.41], [0.80, 0.5], [0.94, 0.46], [0.99, 0.36], [1, 0.22]], tread = hi ? [[0.968, 0.235], [0.968, 0.195], [1, 0.18], [1, 0.03], [0.968, 0.018]] : [], P = [...half.map(([r, x]) => [r, -x]), ...tread.map(([r, x]) => [r, -x]), ...tread.slice().reverse(), ...half.slice().reverse()];
@@ -91,6 +93,7 @@ const sw = (S, half) => [[half, S.wr, S.zf, 1], [-half, S.wr, S.zf, 1], [half, S
 // plates: x, height, z, 1 when it faces back, shape (see plates.js), tilt
 export const TYPES = {
   ...CARS,
+  thar: THAR,
   taxi: { name: 'Kaali-Peeli taxi', L: 4.54, W: 1.68, H: 1.6, m: 1200, acc: 4.4, top: 32, grip: 7.8, steer: 0.58, wb: 2.46, ww: 0.17, wheels: sw(SPEC.taxi, 0.72), seat: [-0.36, 0.25, -0.05], plates: [[0, 0.44, 2.352, 0, 0], [0, 0.60, -2.285, 1, 0]], make: hi => car(SPEC.taxi, hi), doors: taxiDoor, cols: ['#ffffff'], eng: 0.85 },
   auto: { name: 'Auto-rickshaw', L: 2.64, W: 1.30, H: 1.70, m: 420, acc: 3.8, top: 20, grip: 7.0, steer: 0.75, wb: 2.0, ww: 0.10, wheels: [[0, 0.20, 1.02, 1], [0.56, 0.20, -0.98, 0], [-0.56, 0.20, -0.98, 0]], seat: [0, 0.32, -0.02], open: 1, plates: [[0, 0.665, 1.092, 0, 2], [-0.40, 0.475, -1.322, 1, 2]], make: auto, cols: ['#ffffff'], eng: 1.7 },
   erick: { name: 'E-rickshaw', ev: 1, L: 2.79, W: 1.0, H: 1.78, m: 360, acc: 2.6, top: 9.5, grip: 6.4, steer: 0.78, wb: 2.02, ww: 0.09, wheels: [[0, 0.235, 1.10, 1], [0.42, 0.235, -0.92, 0], [-0.42, 0.235, -0.92, 0]], seat: [0, 0.32, 0.05], open: 1, plates: [[0, 0.60, 0.752, 0, 2], [0, 0.50, -1.352, 1, 2]], make: erick, cols: ['#a5121a', '#a5121a', '#123f9c', '#0c6b52', '#c65a10', '#5a1030', '#0f7d8c'], eng: 0.55, ev: 1 },

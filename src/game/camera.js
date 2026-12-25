@@ -9,8 +9,15 @@ export class CameraRig {
     const v = t.veh; this.yaw = wrap(this.yaw - inp.mx * sens); this.pitch = clamp(this.pitch + inp.my * sens, -0.55, 1.25); this.idle = inp.mx || inp.my ? 0 : this.idle + dt; const M = [0.74, 1, 1.55][this.mode]; let dist, hy, fx = t.x, fz = t.z, fy = t.y;
     if (v) { const L = v.T.L, sp = v.fwd; dist = (3.4 + L * 0.72) * M * (1 + clamp(Math.abs(sp) / 60) * 0.18); hy = v.T.H * 0.72 + 0.55; if (this.idle > 0.7 && Math.abs(sp) > 1.2) { const back = sp < -1.2 && inp.back; const want = back ? v.h + Math.PI : Math.atan2(v.vx * 0.5 + Math.sin(v.h) * Math.abs(sp), v.vz * 0.5 + Math.cos(v.h) * Math.abs(sp)); this.yaw = dampAngle(this.yaw, want, lerp(1.4, 4.2, clamp(Math.abs(sp) / 16)), dt); this.pitch = damp(this.pitch, 0.17, 1.6, dt); } this.fov = damp(this.fov, 60 + clamp(Math.abs(sp) / 40) * 16, 3, dt); }
     else { dist = 3.5 * M; hy = 1.56; this.fov = damp(this.fov, 60 + (t.speed > 4 ? 4 : 0), 4, dt); }
+    // A shorter orbit keeps the counter visible at the entrance. Centre the
+    // orbit near walls so its shoulder offset cannot cross a display case.
+    if (this.inShop) dist = Math.min(dist, 2.9);
     const k = this.first ? 1e3 : v ? 22 : 16; this.fx = damp(this.fx ?? fx, fx, k, dt); this.fz = damp(this.fz ?? fz, fz, k, dt); this.fy = damp(this.fy ?? fy, fy, this.first ? 1e3 : 9, dt); this.first = false;
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), cp = Math.cos(this.pitch), side = v ? 0 : -0.42 * Math.min(1, M), tx = this.fx + c * side, tz = this.fz - s * side, ty = this.fy + hy; const dx = -s * cp, dz = -c * cp, dy = Math.sin(this.pitch), hl = Math.hypot(dx, dz) || 1e-4; let d = dist; const w = this.world.ray(tx, tz, dx / hl, dz / hl, dist * hl + 0.35, ty, dy / hl) / hl - 0.35; if (w < d) d = Math.max(0.55, w); this.d = d < this.d ? damp(this.d, d, 30, dt) : damp(this.d, d, 4, dt);
+    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), cp = Math.cos(this.pitch), side = v ? 0 : this.inShop ? -.23 : -0.42 * Math.min(1, M), tx = this.fx + c * side, tz = this.fz - s * side, ty = this.fy + hy; const dx = -s * cp, dz = -c * cp, dy = Math.sin(this.pitch), hl = Math.hypot(dx, dz) || 1e-4; let d = dist; const w = this.world.ray(tx, tz, dx / hl, dz / hl, dist * hl + 0.35, ty, dy / hl) / hl - 0.35; if (w < d) d = Math.max(0.55, w); this.d = d < this.d ? damp(this.d, d, 30, dt) : damp(this.d, d, 4, dt);
+    if (this.inShop) {
+      this.d = Math.min(this.d, Math.max(.05, w));
+      if (dy > 0) this.d = Math.min(this.d, (3.7 - ty) / dy);
+    }
     this.shake = Math.max(0, this.shake - dt * 2.4); const q = this.shake * this.shake * 0.22, n = performance.now() * 0.03; const gy = this.world.groundY(tx + dx * this.d, tz + dz * this.d, this.fy + 0.6) + 0.28; const cam = this.cam; cam.position.set(tx + dx * this.d + Math.sin(n * 1.7) * q, Math.max(gy, ty + dy * this.d) + Math.sin(n * 2.3) * q, tz + dz * this.d + Math.cos(n * 1.9) * q); cam.lookAt(tx + Math.sin(this.yaw) * 6, ty + (this.pitch < 0 ? -Math.tan(this.pitch) * 6 : 0) - Math.max(0, dy) * 2.2 + 0.15, tz + Math.cos(this.yaw) * 6);
     if (Math.abs(cam.fov - this.fov) > 0.05) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
   }

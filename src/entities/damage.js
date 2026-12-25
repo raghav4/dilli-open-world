@@ -7,6 +7,7 @@ const amp = hl => Math.min(0.46, hl * 0.21);
 
 // lx, lz: where it was hit, in the vehicle's own frame; dv: speed change in m/s
 export function dent(v, lx, lz, dv) {
+  dv *= Math.sqrt(v.T.damageTaken ?? 1);
   if (dv < 1.2) return 0; const m = v.dm ||= new Float32Array(6), u = clamp(lx / (v.T.W / 2), -1, 1), w = clamp(lz / (v.T.L / 2), -1, 1), k = 0.06 + 0.8 * Math.pow(clamp((dv - 1) / 11), 0.8), add = (i, a) => { m[i] = Math.min(1, m[i] + a * (1 - m[i] * 0.35)); };
   if (Math.abs(w) > 0.74) { const f = w > 0 ? FP : RP, t = clamp(0.5 + u * 0.75); add(f, k * (0.25 + 0.85 * t)); add(f + 1, k * (0.25 + 0.85 * (1 - t))); }
   if (Math.abs(u) > 0.6) add(u > 0 ? SP : SN, k * (Math.abs(w) > 0.74 ? 0.35 : 1)); return k;

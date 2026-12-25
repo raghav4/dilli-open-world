@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { body, driverDoor, plateZ, M } from './carBody.js';
 import { EM } from '../core/kit.js';
+import { porsche911 } from './porsche911.js';
 const { PAINT, GLOSS, BLACK, CLAD, CHROME, SILVER, SEAM, LENS, HEAD, DRL, AMBER, TAIL, SMOKE, CLEAR, WHITE } = M;
 const DARKCHROME = { color: '#4a4e52', rough: 0.22, metal: 0.9 }, MESH = { color: '#2b2d30', rough: 0.35, metal: 0.4 }, RED = { color: '#7a0d0c', rough: 0.12, em: EM.tail }, SKID = { color: '#b9bdc0', rough: 0.45, metal: 0.4 };
 
@@ -157,6 +158,6 @@ export const CARS = {
   brezza: T('brezza', 'Maruti Suzuki Brezza', 1140, 5.9, 46, 9.2, 2, 0.590, 0.795, ['#a4121a', '#a4121a', '#d9dad6', '#d9dad6', '#4f5356', '#70767a', '#1c3a68', '#5b4a36'], { steer: 0.58 }),
   ertiga: T('ertiga', 'Maruti Suzuki Ertiga', 1180, 5.4, 45, 9.2, 2, 0.485, 0.800, ['#dadad5', '#dadad5', '#dadad5', '#70767a', '#4d4a45', '#57151a', '#20304f']),
   punch: T('punch', 'Tata Punch', 1020, 5.2, 42, 9.0, 2, 0.425, 0.505, ['#1c5590', '#1c5590', '#dadad5', '#dadad5', '#5a5f63', '#8c1a17', '#c96f1b', '#4b5a45'], { steer: 0.60 }),
-  porsche911: T('porsche911', 'Porsche 911 Carrera', 1520, 15.4, 82, 12.8, 2, 0.555, 0.585, ['#d7d9d5', '#101216', '#173a70', '#8d1017', '#696d70'], { steer: 0.70, eng: 0.58 }),
+  porsche911: T('porsche911', 'Porsche 911 Carrera', 1520, 15.4, 82, 12.8, 2, 0.555, 0.585, ['#d7d9d5', '#101216', '#173a70', '#8d1017', '#696d70'], { steer: 0.70, eng: 0.58, make: porsche911 }),
   police: T('police', 'Delhi Police patrol car', 1260, 7.2, 47, 9.9, 2, 0.485, 0.800, ['#dcdcd8'], { eng: 0.85 }),
 };

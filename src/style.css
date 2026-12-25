@@ -62,3 +62,43 @@ h1.hi,h1.hi b{font-family:"Shree Devanagari 714","Kohinoor Devanagari","ITF Deva
 #scene .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(21,19,26,.86),rgba(21,19,26,.56) 28%,transparent 56%)}
 .load h1.hi{animation:rise .9s cubic-bezier(.2,.8,.2,1) both} @keyframes rise{from{transform:translate3d(0,.22em,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scene *,.load h1.hi{animation-play-state:paused!important}}
+
+/* A till slip beside the live counter view. */
+.shopping{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;pointer-events:auto;padding:3vh 4vw;background:linear-gradient(90deg,transparent 25%,#100d0975)}
+.browsing .guide,.browsing .top,.browsing .hint{display:none}
+.ticket{width:min(390px,92vw);max-height:94vh;overflow:auto;color:#31261c;background:#faf2df;box-shadow:0 10px 50px #10060060;font-variant-numeric:tabular-nums;scrollbar-width:thin}
+.ticket button,.directory button{font:inherit;color:inherit;cursor:pointer;background:none;text-align:left;border:0}
+.ticket button:focus-visible,.directory button:focus-visible{outline:3px solid var(--haldi);outline-offset:-3px}
+.ticket header{padding:22px 24px 19px;color:#fff0ce;background:var(--shop);border-bottom:4px double #d5a456}
+.ticket header button{float:right;padding:0 3px;font-size:30px;line-height:.8}
+.ticket header small,.directory small{font:bold 11px Arial,sans-serif;letter-spacing:1.8px}
+.ticket h2{font:bold 32px Georgia,serif;margin:9px 0 0;line-height:1.05}
+.balance{display:flex;justify-content:space-between;padding:15px 0;margin:0 22px;border-bottom:1px dashed #b7a685;font-size:17px}
+.balance span b{margin-left:5px}
+.goods{padding:9px 12px 0;overflow:auto;max-height:38vh;scrollbar-width:thin}
+.goods p{padding:0 10px;line-height:1.5}
+.goods button{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-weight:700;font-size:18px;padding:12px 11px;border-left:4px solid transparent}
+.goods button:hover{background:#f1dfbe}
+.goods button.selected{background:#f7e1af;border-color:#b06b1a}
+.goods button>span:first-child{font-size:14px;opacity:.6}
+.goods button small{display:block;font-size:14px;font-weight:500;color:#735833;margin-top:2px}
+.goods button i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;box-shadow:0 0 0 1px #38240050}
+.ticket blockquote{font:18px/1.45 Georgia,serif;margin:8px 24px 0}
+.ticket footer{display:flex;gap:7px;margin:0 20px;flex-wrap:wrap}
+.ticket footer button{flex:1;white-space:nowrap;text-align:center;background:#29251d;color:#fff5dd;padding:13px 9px;font-size:16px;font-weight:700}
+.ticket footer button+button{background:#e9d9ba;color:#29251d}
+.ticket footer button:hover{background:var(--haldi);color:#29251d}
+.ticket kbd{margin-right:6px;font-size:13px}
+.receipt{color:#8c381a;font-size:16px;font-weight:600;margin:4px 22px 8px;min-height:21px}
+.ticket-help{color:#715a3b;margin:15px 22px;padding:12px 0 0;border-top:1px dashed #b7a685;text-align:center}
+.directory{position:absolute;right:24px;top:22px;cursor:default;background:rgba(12,14,15,.93);width:min(290px,30vw);border-radius:4px;overflow:hidden}
+.directory>div:first-child{padding:16px 16px 10px}
+.directory strong{font-size:22px;display:block}
+.directory small{display:block;color:var(--haldi);margin-top:6px;letter-spacing:1.2px}
+.directory .places{overflow:auto;max-height:calc(100vh - 135px);scrollbar-width:thin;padding-bottom:5px}
+.directory button{display:flex;width:100%;align-items:center;gap:9px;padding:8px 16px;font-size:16px;font-weight:600}
+.directory button:hover,.directory button.selected{color:#151716;background:var(--paper)}
+.directory i{width:10px;height:10px;flex-shrink:0;border:1px solid #10141555;transform:rotate(45deg)}
+.directory button span{font-size:14px;font-weight:500;opacity:.76;margin-left:auto;white-space:nowrap}
+@media(max-width:850px){.directory{width:210px;right:8px;top:8px}.directory button{font-size:14px;padding:7px 9px}.legend{left:8px;top:8px;font-size:14px;max-width:165px}.directory button span{display:none}}
+@media(max-width:620px){.directory{top:auto;bottom:10px;left:8px;right:8px;width:auto}.directory .places{max-height:24vh}.directory>div:first-child{padding:8px 12px}.directory strong{display:inline;font-size:16px}.directory small{display:inline;margin-left:12px}.directory button span{display:inline}.legend{padding:8px}.legend b{font-size:16px}.legend p{display:none}.shopping{background:#140e0a65;justify-content:center}}

@@ -1,13 +1,39 @@
 // Everything drawn over the 3D view: health, money, stars, minimap, city map, messages, menus.
 import { clamp } from '../core/util.js';
+import { SHOPS, category } from './catalog.js';
+const shopColor = s => s.items[0].hp ? '#ff8983' : '#71ceff';
 const S = 2048, el = (cls, html = '', p) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; (p || document.getElementById('ui')).appendChild(e); return e; };
 export const rupees = n => '₹' + Math.round(n).toLocaleString('en-IN');
 export class Hud {
   constructor(world) {
     this.w = world; this.root = el('hud hidden'); const R = this.root; this.top = el('top', '<div class="clock"></div><div class="cash"></div><div class="stars"></div>', R); this.clock = this.top.children[0]; this.cash = this.top.children[1]; this.stars = this.top.children[2]; this.mapBox = el('mini', '<canvas width="440" height="440"></canvas><div class="bar"><i></i></div>', R); this.cv = this.mapBox.querySelector('canvas'); this.g = this.cv.getContext('2d'); this.bar = this.mapBox.querySelector('i');
     this.where = el('where', '', R); this.speed = el('speed', '<b></b><span>km/h</span><em></em>', R); this.goal = el('goal', '', R); this.sub = el('sub', '', R); this.hint = el('hint', '', R); this.note = el('note', '', R); this.timer = el('timer', '', R); this.big = el('big', '', document.getElementById('ui')); this.fade = el('fade', '', document.getElementById('ui'));
-    this.full = el('citymap hidden', '<canvas></canvas><div class="legend"><b>Connaught Place</b><span><i style="background:#ffc53d"></i>Mission</span><span><i style="background:#3dd6a3"></i>Your waypoint</span><span><i style="background:#fff"></i>You</span><span><i style="background:#f37021;border-radius:2px"></i>Petrol pump</span><p>Click to set a waypoint. Scroll to zoom. Press M to close.</p></div>', document.getElementById('ui')); this.fc = this.full.querySelector('canvas'); this.fg = this.fc.getContext('2d'); this.zoom = 0.9; this.names = [['Inner Circle', 0, -112], ['Central Park', 0, 30], ['Statesman House', 279, 268], ['Jeevan Bharati (LIC)', -116, 355], ['Regal', -217, 250], ['Palika Bazaar', -96, 250], ['Jantar Mantar', ...world.places.jantar], ['Hanuman Mandir', ...world.places.hanuman], ['Agrasen ki Baoli', ...world.places.baoli], ['Bangla Sahib', world.places.bangla[0] + 60, world.places.bangla[1]], ['Imperial Hotel', ...world.places.imperial], ['Minto Bridge', ...world.places.minto], ['Police station', ...world.places.police]];
-    this.fc.addEventListener('click', e => { const r = this.fc.getBoundingClientRect(), k = this.k; this.onWaypoint?.((e.clientX - r.left - r.width / 2) / k + this.cx, (e.clientY - r.top - r.height / 2) / k + this.cz); }); this.fc.addEventListener('wheel', e => { this.zoom = clamp(this.zoom * (e.deltaY < 0 ? 1.15 : 0.87), 0.5, 5); }, { passive: true }); this.paint(); this.q = []; this.noteT = this.hintT = 0;
+    this.full = el('citymap hidden', '<canvas></canvas><div class="legend"><b>Connaught Place</b><span><i style="background:#ffc53d"></i>Mission</span><span><i style="background:#3dd6a3"></i>Your waypoint</span><span><i style="background:#fff"></i>You</span><span><i style="background:#f37021;border-radius:2px"></i>Petrol pump</span><span><i style="background:#ff8983"></i>Food &amp; drinks</span><span><i style="background:#71ceff"></i>Books &amp; clothing</span><p>Click to set a waypoint. Scroll to zoom. Press M to close.</p></div>', document.getElementById('ui')); this.fc = this.full.querySelector('canvas'); this.fg = this.fc.getContext('2d'); this.zoom = 0.9; this.names = [['Inner Circle', 0, -112], ['Central Park', 0, 30], ['Statesman House', 279, 268], ['Jeevan Bharati (LIC)', -116, 355], ['Regal', -217, 250], ['Palika Bazaar', -96, 250], ['Jantar Mantar', ...world.places.jantar], ['Hanuman Mandir', ...world.places.hanuman], ['Agrasen ki Baoli', ...world.places.baoli], ['Bangla Sahib', world.places.bangla[0] + 60, world.places.bangla[1]], ['Imperial Hotel', ...world.places.imperial], ['Minto Bridge', ...world.places.minto], ['Police station', ...world.places.police]];
+    const directory = el('directory', '<div><strong>Shop directory</strong><small>CHOOSE A DESTINATION</small></div><div class="places"></div>', this.full);
+    this.places = SHOPS.filter(s => world.shops.some(q => q.id === s.id)).map(s => {
+      const b = document.createElement('button');
+      b.innerHTML = `<i style="background:${shopColor(s)}"></i>${s.name}<span>${category(s)}</span>`;
+      b.onclick = () => this.onShop(s);
+      b.onmouseenter = () => { this.highlight = s; };
+      b.onmouseleave = () => { this.highlight = null; };
+      directory.lastChild.append(b);
+      return { s, b };
+    });
+    this.fc.addEventListener('click', e => {
+      const r = this.fc.getBoundingClientRect(), k = this.k;
+      const x = (e.clientX - r.left - r.width / 2) / k + this.cx, z = (e.clientY - r.top - r.height / 2) / k + this.cz;
+      const near = this.nearestShop(x, z, 10 / k);
+      if (near) this.onShop(near);
+      else this.onWaypoint?.(x,z);
+    }); this.fc.addEventListener('wheel', e => { this.zoom = clamp(this.zoom * (e.deltaY < 0 ? 1.15 : 0.87), 0.5, 5); }, { passive: true }); this.paint(); this.q = []; this.noteT = this.hintT = 0;
+  }
+  nearestShop(x, z, range) {
+    let near;
+    for (const s of this.w.shops) {
+      const d = Math.hypot(x - s.x, z - s.z);
+      if (d < range) { near = s; range = d; }
+    }
+    return near;
   }
   paint() { const c = this.img = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), W = this.w; g.fillStyle = '#23282b'; g.fillRect(0, 0, S, S); g.translate(S / 2, S / 2); const poly = p => { g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); }; g.fillStyle = '#2f4a35'; for (const p of W.parks) { poly(p.p); g.fill(); } g.lineJoin = g.lineCap = 'round'; for (const pass of [0, 1]) for (const r of W.roads) { const big = /secondary|tertiary/.test(r.h); g.strokeStyle = pass ? (big ? '#aeb4b6' : '#7e8688') : '#15181a'; g.lineWidth = r.w * (big ? 1 : 0.8) + (pass ? 0 : 3); g.beginPath(); for (let i = 0; i < r.p.length; i += 2) g.lineTo(r.p[i], r.p[i + 1]); g.stroke(); } for (const b of W.buildings) { g.fillStyle = b.s === 0 ? '#d8d2c2' : b.s === 11 ? '#c98a5a' : '#4b5357'; poly(b.p); g.fill(); } }
   // the main keys, for the first half minute of play
@@ -20,14 +46,28 @@ export class Hud {
   task(t) { if (t !== this._task) { this._task = t; this.goal.textContent = t || ''; this.goal.classList.toggle('on', !!t); } }
   marks(g, G, s, rot) { // shared by both maps; s = pixels per metre
     const dot = (x, z, c, r, sh) => { g.save(); g.translate(x, z); g.rotate(-rot); g.scale(1 / s, 1 / s); g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.75)'; g.lineWidth = 3; g.beginPath(); if (sh === 'sq') g.rect(-r, -r, r * 2, r * 2); else if (sh === 'di') { g.moveTo(0, -r * 1.35); g.lineTo(r * 1.35, 0); g.lineTo(0, r * 1.35); g.lineTo(-r * 1.35, 0); g.closePath(); } else g.arc(0, 0, r, 0, 7); g.stroke(); g.fill(); g.restore(); };
-    if (G.path?.length > 1) { g.strokeStyle = G.pathColor || '#ffc53d'; g.lineWidth = Math.max(5, 6 / s); g.globalAlpha = 0.9; g.beginPath(); for (const p of G.path) g.lineTo(p[0], p[1]); g.stroke(); g.globalAlpha = 1; } for (const m of G.marks) dot(m.x, m.z, m.c, m.r || 9, m.s); return dot;
+    if (G.path?.length > 1) { g.strokeStyle = G.pathColor || '#ffc53d'; g.lineWidth = Math.max(5, 6 / s); g.globalAlpha = 0.9; g.beginPath(); for (const p of G.path) g.lineTo(p[0], p[1]); g.stroke(); g.globalAlpha = 1; } if (!G.metro.on || G.mapOpen) {
+      for (const shop of this.w.shops) {
+        if (!G.mapOpen && Math.hypot(shop.x - G.p.x, shop.z - G.p.z) > 220 / s) continue;
+        dot(shop.x, shop.z, shopColor(shop), G.mapOpen ? 4.8 : 6, 'di');
+      }
+    }
+    for (const m of G.marks) dot(m.x, m.z, m.c, m.r || 9, m.s); return dot;
   }
   mini(G) { const g = this.g, C = 220, veh = G.p.veh, s = (veh ? 1.35 - clamp(veh.speed / 30) * 0.45 : 1.75), rot = G.yaw + Math.PI; g.save(); g.clearRect(0, 0, 440, 440); g.beginPath(); g.arc(C, C, 214, 0, 7); g.clip(); g.fillStyle = '#23282b'; g.fillRect(0, 0, 440, 440); g.translate(C, C); g.rotate(rot); g.scale(s, s); g.translate(-G.p.x, -G.p.z); g.drawImage(this.img, -S / 2, -S / 2); const R = 200 / s, edge = G.marks; G.marks = edge.map(m => { const dx = m.x - G.p.x, dz = m.z - G.p.z, d = Math.hypot(dx, dz); return m.pin && d > R ? { ...m, x: G.p.x + dx / d * R, z: G.p.z + dz / d * R } : m; }).filter(m => m.pin || Math.hypot(m.x - G.p.x, m.z - G.p.z) < R); this.marks(g, G, s, rot); G.marks = edge; g.restore();
     g.save(); g.translate(C, C); g.rotate(rot - G.p.h + Math.PI); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -15); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.stroke(); g.fill(); g.restore(); const nx = C + Math.sin(rot) * 196, ny = C - Math.cos(rot) * 196; g.fillStyle = 'rgba(10,12,13,.85)'; g.beginPath(); g.arc(nx, ny, 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 1); }
-  map(G) { const c = this.fc, w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio); if (c.width !== (w * dpr | 0) || c.height !== (h * dpr | 0)) { c.width = w * dpr; c.height = h * dpr; } const g = this.fg, k = this.k = Math.min(w, h) / 1500 * this.zoom * 1.3; const mx = Math.max(0, 1000 - w / 2 / k), mz = Math.max(0, 960 - h / 2 / k); this.cx = clamp(G.p.x, -mx, mx); this.cz = clamp(G.p.z, -mz, mz); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#181c1e'; g.fillRect(0, 0, w, h); g.translate(w / 2, h / 2); g.scale(k, k); g.translate(-this.cx, -this.cz); g.drawImage(this.img, -S / 2, -S / 2); const dot = this.marks(g, G, k, 0); g.save(); g.translate(G.p.x, G.p.z); g.rotate(Math.PI - G.p.h); g.scale(1 / k, 1 / k); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); g.textAlign = 'center'; for (const [n, x, z] of this.names) { g.save(); g.translate(x, z); g.scale(1 / k, 1 / k); g.font = '600 12.5px "Avenir Next",sans-serif'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,14,15,.9)'; g.strokeText(n, 0, -10); g.fillStyle = '#f4efe3'; g.fillText(n, 0, -10); g.restore(); } }
+  map(G) { const c = this.fc, w = c.clientWidth, h = c.clientHeight, dpr = Math.min(2, devicePixelRatio); if (c.width !== (w * dpr | 0) || c.height !== (h * dpr | 0)) { c.width = w * dpr; c.height = h * dpr; } const g = this.fg, k = this.k = Math.min(w, h) / 1500 * this.zoom * 1.3; const mx = Math.max(0, 1000 - w / 2 / k), mz = Math.max(0, 960 - h / 2 / k); this.cx = clamp(G.p.x, -mx, mx); this.cz = clamp(G.p.z, -mz, mz); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#181c1e'; g.fillRect(0, 0, w, h); g.translate(w / 2, h / 2); g.scale(k, k); g.translate(-this.cx, -this.cz); g.drawImage(this.img, -S / 2, -S / 2); const dot = this.marks(g, G, k, 0); g.save(); g.translate(G.p.x, G.p.z); g.rotate(Math.PI - G.p.h); g.scale(1 / k, 1 / k); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -12); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.stroke(); g.fill(); g.restore(); g.textAlign = 'center'; for (const [n, x, z] of this.names) { g.save(); g.translate(x, z); g.scale(1 / k, 1 / k); g.font = '600 12.5px "Avenir Next",sans-serif'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(12,14,15,.9)'; g.strokeText(n, 0, -10); g.fillStyle = '#f4efe3'; g.fillText(n, 0, -10); g.restore(); }
+    const shop = this.highlight || G.way?.shop;
+    if (shop) {
+      dot(shop.x, shop.z, shopColor(shop), 7, 'di');
+      g.save(); g.translate(shop.x, shop.z); g.scale(1/k, 1/k);
+      g.font = 'bold 17px Arial,sans-serif'; g.strokeStyle = '#111'; g.lineWidth = 5; g.fillStyle = '#fff';
+      g.strokeText(shop.name, 0, -17); g.fillText(shop.name, 0, -17); g.restore();
+    }
+  }
   update(dt, G) {
     const h = G.hour, hh = Math.floor(h), mm = Math.floor((h % 1) * 60); const put = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; e.textContent = v; } }; put(this.clock, 't', `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`); this.money = this.money === undefined ? G.p.money : this.money + (G.p.money - this.money) * Math.min(1, dt * 6); put(this.cash, 't', rupees(this.money)); const st = G.stars + (G.hidden ? 'h' : ''); if (this._st !== st) { this._st = st; this.stars.innerHTML = Array.from({ length: 5 }, (_, i) => `<i class="${i < G.stars ? 'on' : ''}">★</i>`).join(''); this.stars.classList.toggle('blink', !!G.hidden); this.stars.classList.toggle('none', !G.stars); }
-    this.bar.style.width = G.p.hp + '%'; this.bar.style.background = G.p.hp < 30 ? '#e5484d' : '#5bbf7a'; put(this.where, 't', G.street || ''); const v = G.p.veh; this.speed.classList.toggle('on', !!v); if (v) { put(this.speed.children[0], 't', String(Math.round(Math.abs(v.speed) * 3.6))); put(this.speed.children[2], 't', `${v.T.name} · ${Math.round(v.hp)}%${v.fuel === undefined ? '' : ` · ${v.T.ev ? 'Battery' : v.type === 'auto' || v.type === 'bus' ? 'CNG' : 'Petrol'} ${Math.round(v.fuel * 100)}%`}`); }
+    this.bar.style.width = G.p.hp + '%'; this.bar.style.background = G.p.hp < 30 ? '#e5484d' : '#5bbf7a'; put(this.where, 't', G.shopping.inside?.name || G.street || ''); const v = G.p.veh; this.speed.classList.toggle('on', !!v); if (v) { put(this.speed.children[0], 't', String(Math.round(Math.abs(v.speed) * 3.6))); put(this.speed.children[2], 't', `${v.T.name} · ${Math.round(v.hp)}%${v.fuel === undefined ? '' : ` · ${v.T.ev ? 'Battery' : v.type === 'auto' || v.type === 'bus' ? 'CNG' : 'Petrol'} ${Math.round(v.fuel * 100)}%`}`); }
     if (this.guideT > 0 && (this.guideT -= dt * (G.mapOpen ? 0 : 1)) <= 0) this.gd.classList.remove('on');
     if (this.noteT > 0 && (this.noteT -= dt) <= 0) this.note.classList.remove('on'); if (this.subT > 0 && (this.subT -= dt) <= 0) this.sub.classList.remove('on'); if (this.bigT > 0 && (this.bigT -= dt) <= 0) this.big.classList.remove('on'); put(this.timer, 't', G.timer || ''); this.timer.classList.toggle('on', !!G.timer); if (G.mapOpen) this.map(G); else this.mini(G);
   }

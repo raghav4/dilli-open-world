@@ -1,6 +1,7 @@
 // Turns footprints into buildings. One facade shader draws every wall: windows are cut into
 // the wall with real depth, have rooms behind them, and light up at night.
 import * as THREE from 'three';
+import { openShopfronts, crossesShop } from './shopPlan.js';
 import { city } from './shared.js';
 import { KERB, inPoly } from './worldData.js';
 import { rng, clamp } from '../core/util.js';
@@ -120,9 +121,10 @@ export function buildCity(world, T, scene) {
   const C = 240, chunks = new Map(), at = (x, z) => { const k = Math.floor(x / C) + ',' + Math.floor(z / C); if (!chunks.has(k)) chunks.set(k, new Mesher()); return chunks.get(k); };
   const signs = { p: [], n: [], u: [] }, ads = { p: [], n: [], u: [] }, ac = [], tanks = [], huts = [], plants = [], r = rng(1931);
   const ends = blockEnds(world);
+  world.shops = [];
   const roadNear = (x, z, nx, nz) => { for (let d = 2; d < 15; d += 2) if (world.roadSD(x + nx * d, z + nz * d) < 0) return true; return false; };
   const sheet = (S, e, u0, u1, y0, y1, out, col, row, cols, rows) => { const P = t => [e.ax + (e.bx - e.ax) * t / e.L + e.nx * out, e.az + (e.bz - e.az) * t / e.L + e.nz * out], a = P(u0), b = P(u1), U0 = (col + 0.01) / cols, U1 = (col + 0.99) / cols, V0 = 1 - (row + 0.985) / rows, V1 = 1 - (row + 0.015) / rows; const q = [[a, y0, U1, V0], [a, y1, U1, V1], [b, y1, U0, V1], [a, y0, U1, V0], [b, y1, U0, V1], [b, y0, U0, V0]]; for (const [p, y, uu, vv] of q) { S.p.push(p[0], y, p[1]); S.n.push(e.nx, 0, e.nz); S.u.push(uu, vv); } };
-  const shopSigns = (E, y0, y1, prob, out = 0.14) => { for (const e of E) { if (e.L < 4) continue; const n = Math.max(1, Math.round(e.L / 7.4)), w = e.L / n; for (let k = 0; k < n; k++) if (r() < prob) { if (out > 0.2) { const t = (k + 0.5) * w / e.L, x = e.ax + (e.bx - e.ax) * t, z = e.az + (e.bz - e.az) * t; if (ends.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.9 + Math.min(3.2, w / 2 - 0.25))) continue; } const i = (r() * 44) | 0; sheet(signs, e, k * w + 0.25, Math.min(k * w + 0.25 + 6.4, (k + 1) * w - 0.25), y0, y1, out, i % SIGN_COLS, (i / SIGN_COLS) | 0, SIGN_COLS, SIGN_ROWS); } } };
+  const shopSigns = (E, y0, y1, prob, out = 0.14) => { for (const e of E) { if (e.L < 4) continue; const n = Math.max(1, Math.round(e.L / 7.4)), w = e.L / n; for (let k = 0; k < n; k++) if (r() < prob) { if (out > 0.2) { const t = (k + 0.5) * w / e.L, x = e.ax + (e.bx - e.ax) * t, z = e.az + (e.bz - e.az) * t; if (ends.some(q => Math.hypot(q[0] - x, q[1] - z) < 2.9 + Math.min(3.2, w / 2 - 0.25))) continue; } const i = (r() * 44) | 0; if (out > .2 && crossesShop(world.shops, e, k * w, (k + 1) * w)) continue; sheet(signs, e, k * w + 0.25, Math.min(k * w + 0.25 + 6.4, (k + 1) * w - 0.25), y0, y1, out, i % SIGN_COLS, (i / SIGN_COLS) | 0, SIGN_COLS, SIGN_ROWS); } } };
 
   for (const b of world.buildings) {
     let cx = 0, cz = 0; for (let i = 0; i < b.p.length; i += 2) { cx += b.p[i]; cz += b.p[i + 1]; } cx /= b.p.length / 2; cz /= b.p.length / 2; b.cx = cx; b.cz = cz;
@@ -134,7 +136,7 @@ export function buildCity(world, T, scene) {
     if (st === 6) { flat(M, b.p, b.o, H, true, lin('#77797a'), seed); flat(M, b.p, b.o, H - 0.3, false, lin('#9a9c9d'), seed); band(M, E, H - 0.3, H, 0.02, lin('#8d8f90'), seed); for (const e of E) if (e.L > 3) for (let t = 1; t < e.L; t += 9) { const x = e.ax + (e.bx - e.ax) * t / e.L - e.nx * 0.5, z = e.az + (e.bz - e.az) * t / e.L - e.nz * 0.5; huts.push([x, H / 2 - 0.15, z, 0.3, H - 0.3, 0.3, 0]); world.addPost(x, z, 0.2, H); } continue; }
     if (b.g) { // Connaught Place block: arcade below, plastered upper floors above
       const A = 4.3, white = lin('#e8e2d4'), fh = Math.min(4.6, (H - A - 0.6)), fl = H > 14 ? 3.6 : fh;
-      for (const g of b.g) { const G = [edgesOf(g.p), ...(g.o || []).map(edgesOf)]; for (const q of G) { wall(q, 0, A, e => [8, (seed + e.ax * 0.013) % 1, A, 0], lin('#d8cdb8')); solid(q, H); } shopSigns(G[0].filter(e => { const x = e.ax * .5 + e.bx * .5 + e.nx * 1.5, z = e.az * .5 + e.bz * .5 + e.nz * 1.5; return inPoly(x, z, b.p); }), 3.15, 3.95, 0.93); }
+      for (const g of b.g) { const G = [openShopfronts(world, edgesOf(g.p), H), ...(g.o || []).map(edgesOf)]; for (const q of G) { wall(q, 0, A, e => [8, (seed + e.ax * 0.013) % 1, A, 0], lin('#d8cdb8')); solid(q, H); } shopSigns(G[0].filter(e => { const x = e.ax * .5 + e.bx * .5 + e.nx * 1.5, z = e.az * .5 + e.bz * .5 + e.nz * 1.5; return inPoly(x, z, b.p); }), 3.15, 3.95, 0.93); }
       const arc = E.filter(e => b.c.some(c => { for (let i = 2; i < c.length; i += 2) if (Math.abs(c[i - 2] - e.ax) + Math.abs(c[i - 1] - e.az) < 0.1 && Math.abs(c[i] - e.bx) + Math.abs(c[i + 1] - e.bz) < 0.1) return true; })); shopSigns(arc, A + 0.12, A + 0.92, 0.85, 0.24); for (const e of arc) for (let t = 1; t < e.L - 0.5; t += 0.9 + r() * 1.1) if (r() < 0.8) plants.push([e.ax + (e.bx - e.ax) * t / e.L - e.nx * 0.75, H + 0.85, e.az + (e.bz - e.az) * t / e.L - e.nz * 0.75, r() * 6, 0.55 + r() * 0.75]);
       flat(M, b.p, b.o, A, false, white, seed); for (const q of rings) wall(q, A, H, () => [0, seed, fl, 0], col, A + 0.45);
       band(M, E, A - 0.12, A + 0.32, 0.16, white, seed); band(M, E, H - 0.12, H + 0.28, 0.5, white, seed, 0.3); if (H > 14) for (let y = A + 0.45 + fl; y < H - 1; y += fl) band(M, E, y - 0.1, y + 0.06, 0.18, white, seed);
