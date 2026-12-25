@@ -86,6 +86,8 @@ export const POSE = {
   seat(p, t, k) { return set(p, k, [1.5, 1.45, 1.42, 1.4, .55, .75, .5, .8, .02, Math.sin(t) * .06, .05, .05]); },
   car(p, steer, k) { return set(p, k, [1.76, 1.70, .58, .50, .98 + steer * .2, .62, .98 - steer * .2, .62, -.10, 0, .02, .02]); },
   drive(p, steer, k) { return set(p, k, [1.66, 1.62, 1.62, 1.55, 1.0 + steer * .25, .5, 1.0 - steer * .25, .5, .05, 0, -.05, -.05]); },
+  scoot(p, steer, k) { return set(p, k, [1.42, 1.38, 1.42, 1.38, .86 + steer * .12, .34, .86 - steer * .12, .34, .12, -.04, .06, .06]); },
+  cruise(p, steer, k) { return set(p, k, [1.22, 1.32, 1.22, 1.32, 1.08 + steer * .12, .30, 1.08 - steer * .12, .30, .10, -.03, .16, .16]); },
   ride(p, k) { return set(p, k, [1.15, 1.55, 1.15, 1.55, .95, .3, .95, .3, .28, -.15, .12, .12]); },
   jump(p, k) { return set(p, k, [.7, 1.1, .1, .6, .9, .9, -.5, .9, .12, 0, .5, .5]); },
   // over a wall: reach up, pull and swing a leg over, drop

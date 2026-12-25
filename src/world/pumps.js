@@ -2,6 +2,7 @@
 // size and prices are ours. Everything is built in the pump's own axes: x along the road, +z to the road.
 import { heal } from '../entities/damage.js';
 import { makeLook } from '../entities/peds.js';
+import { TYPES } from '../entities/vehicleModels.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Kit, kitMaterial, EM } from '../core/kit.js';
@@ -84,7 +85,7 @@ export class Pumps {
       this.sites.push({ ...s, L, bays: L.bays.map(([x, z]) => at(s, x, z)), name: BRAND[s.b].name, c: BRAND[s.b].c }); }
   }
   // cars at the pumps and the queue behind them; the front right bay is kept free for the player
-  stock(fleet) { const r = fleet.r, put = (s, type, x, z, h) => { const [X, Z] = at(s, x, z); let ok = true; fleet.grid.near(X, Z, 5, q => { if (fleet.parked.has(q) && Math.hypot(q.x - X, q.z - Z) < 2.2) ok = false; }); if (ok) fleet.park({ type, x: X, z: Z, h: s.h + h + (r() - .5) * .08, col: fleet.paint(type), occ: type === 'bike' && r() < 0.35 ? null : makeLook(type === 'auto' ? 'driver' : 'man') }); }; for (const s of this.sites) { const L = s.L, cars = ['wagonr', 'dzire', 'baleno', 'swift', 'i10', 'creta', 'brezza', 'taxi', 'ertiga', 'punch'], any = () => cars[r() * cars.length | 0]; put(s, any(), -L.ix, L.cz + L.lane + 0.05, Math.PI / 2); if (s.d > 12) { if (r() < .8) put(s, any(), L.ix, L.cz - L.lane - 0.05, Math.PI / 2); put(s, 'bike', -L.ix + 0.6, L.cz - L.lane + 0.3, Math.PI / 2 + .1); put(s, 'bike', -L.ix - 1.6, L.cz - L.lane - 0.2, Math.PI / 2 - .1); } if (s.w > 24) put(s, r() < .5 ? 'auto' : any(), -s.w / 2 + 2.6, L.cz + L.lane + 0.1, Math.PI / 2); } }
+  stock(fleet) { const r = fleet.r, put = (s, type, x, z, h) => { const [X, Z] = at(s, x, z); let ok = true; fleet.grid.near(X, Z, 5, q => { if (fleet.parked.has(q) && Math.hypot(q.x - X, q.z - Z) < 2.2) ok = false; }); if (ok) fleet.park({ type, x: X, z: Z, h: s.h + h + (r() - .5) * .08, col: fleet.paint(type), occ: TYPES[type].bike && r() < 0.35 ? null : makeLook(type === 'auto' ? 'driver' : 'man') }); }; for (const s of this.sites) { const L = s.L, cars = ['wagonr', 'dzire', 'baleno', 'swift', 'i10', 'creta', 'brezza', 'taxi', 'ertiga', 'punch'], any = () => cars[r() * cars.length | 0]; put(s, any(), -L.ix, L.cz + L.lane + 0.05, Math.PI / 2); if (s.d > 12) { if (r() < .8) put(s, any(), L.ix, L.cz - L.lane - 0.05, Math.PI / 2); put(s, 'bike', -L.ix + 0.6, L.cz - L.lane + 0.3, Math.PI / 2 + .1); put(s, r() < .6 ? 'activa' : 'bike', -L.ix - 1.6, L.cz - L.lane - 0.2, Math.PI / 2 - .1); } if (s.w > 24) put(s, r() < .5 ? 'auto' : any(), -s.w / 2 + 2.6, L.cz + L.lane + 0.1, Math.PI / 2); } }
   crew(peds) { for (const s of this.sites) { const L = s.L, add = (x, z, h, st) => { const [X, Z] = at(s, x, z); peds.anchors.push({ x: X, z: Z, h: s.h + h, st, kind: 'pump_' + s.b }); }; add(-L.ix + 1.35, L.cz + 0.92, 0.3, 'talk'); add(L.ix + 0.2, L.cz + 0.95, -0.1, 'idle'); if (s.d > 12) add(L.ix - 1.3, L.cz - 0.92, Math.PI, 'talk'); } }
   // Fuel burns while you drive. Stop beside a dispenser and press E.
   update(dt, G) {

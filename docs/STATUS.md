@@ -47,3 +47,9 @@ Frame time on this Mac (M5, 2600 × 2000 pixel window, High): 20 to 23 ms to dra
 - Pedestrians share a small set of faces
 - In the worst jams cars nudge past each other at walking pace, so that traffic never locks up
 - The Nexon and Fronx are not modelled
+
+## Added on 25 December 2026, second round
+
+- Classic 350, Activa, Ola S1 and the DTC bus: looked at from several sides by day, the bus also after dark. Not ridden or driven since the rebuild
+- Loading screen animation: checked on a test page, not on a slow connection
+- Not started: Hindi street voices. Not rebuilt: Hanuman Mandir, Bangla Sahib, Jantar Mantar, Agrasen ki Baoli, Palika, charkha, flag

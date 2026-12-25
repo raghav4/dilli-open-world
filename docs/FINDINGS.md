@@ -198,3 +198,20 @@ How often each of these happens is tuned by feel **[estimate]**. No traffic stud
 - No reference photos have been studied for Hanuman Mandir, Bangla Sahib, Jantar Mantar, Agrasen ki Baoli, the charkha or the Palika Bazaar entrance. Those models are from general knowledge.
 - Statesman House's height needs a better source than an infographic.
 - Yards and lanes behind the blocks are invented to fill gaps in the map.
+
+## 12. Two-wheelers and the DTC bus (25 December 2026)
+
+Photos are from Wikimedia Commons and were only looked at, not copied into the game.
+
+- **Royal Enfield Classic 350**: 2145 mm long, 785 mm wide and 1090 mm tall without mirrors, wheelbase 1390 mm, seat 805 mm, 195 kg, 100/90-19 front tyre ([maker's sheet](https://www.royalenfield.com/content/dam/open-pdf/royal-enfield-classic-350-technical-specifications.pdf), [2026 brochure](https://www.royalenfield.com/content/dam/open-pdf/the-2026-classic-product-brochure.pdf)). The rear tyre size was not confirmed. Seen in photos: teardrop tank with cream badge and knee pads, headlamp hood with chrome peak, two separate seats, oval side boxes, wire wheels, long silencer on the right.
+- **Honda Activa**: long stepped seat, silver tail panels, black floorboard, chrome guard rails, lamp in the handlebar cover ([sizes](https://www.autocarindia.com/bikes/honda-bikes/activa-6g/specifications)).
+- **Ola S1**: smooth one-piece body, small oval twin headlamp, black alloys ([sizes](https://www.autocarindia.com/bikes/ola-electric/s1-pro/specifications)). Its fuel gauge reads Battery.
+- **DTC low-floor bus**: green body, black window band with a yellow line below, two glazed doors on the kerb side, gas pod on the roof, orange destination boards at front, side and back, black mask round the windscreen, louvred engine cover and warning triangle at the back. Proportions are judged from photos; no size sheet was checked. The route number is made up.
+- **Loading screen**: layered drawings moved by CSS transforms, so it keeps moving while the city loads. Made by `pipeline/draw_title.mjs`.
+
+## 13. Landmark photos studied, models not rebuilt yet
+
+- **Hanuman Mandir**: broad straight-sided spire in red and white bands, crescent moon finial, second spire to the left, white domed kiosks along the parapet, arched canopy over the entrance.
+- **Bangla Sahib**: white marble block with a large ribbed gold dome, smaller gold domes at the corners, scalloped entrance arch, arcaded pool and a tall orange flagpole.
+- **Jantar Mantar**: orange-red plaster with pale stone edges; the Samrat ramp has a central stair, a small drum on top and separate curved quadrants; the Misra front is heart-shaped.
+- **Still to study**: Jai Prakash and Ram Yantra from outside, Agrasen ki Baoli, Palika Bazaar, the charkha, the big flag.

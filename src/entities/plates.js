@@ -11,8 +11,8 @@ const LET = 'ABCDEFGHJKLMNPQRSTUVWXYZ', two = n => String(n).padStart(2, '0');
 // colours: 0 private white · 1 commercial yellow · 2 electric green · 3 electric commercial, green with yellow letters
 export function newPlate(type, r) {
   const L = () => LET[r() * LET.length | 0], N = () => String(1 + (r() * 9998 | 0)).padStart(4, '0'), one = a => a[r() * a.length | 0];
-  const cab = ['dzire', 'wagonr', 'ertiga'].includes(type) && r() < 0.24, kind = type === 'erick' ? 3 : cab || ['auto', 'bus', 'truck', 'taxi'].includes(type) ? 1 : ['punch', 'creta'].includes(type) && r() < 0.16 ? 2 : 0;
-  const cls = { auto: 'R', bus: 'P', truck: one(['L', 'G']), taxi: 'T', bike: 'S', erick: 'ER' }[type] || (cab ? one(['T', 'Y', 'R']) : 'C'), p = r(); let text;
+  const cab = ['dzire', 'wagonr', 'ertiga'].includes(type) && r() < 0.24, kind = type === 'erick' ? 3 : type === 'ola' ? 2 : cab || ['auto', 'bus', 'truck', 'taxi'].includes(type) ? 1 : ['punch', 'creta'].includes(type) && r() < 0.16 ? 2 : 0;
+  const cls = { auto: 'R', bus: 'P', truck: one(['L', 'G']), taxi: 'T', bike: 'S', activa: 'S', ola: 'S', erick: 'ER' }[type] || (cab ? one(['T', 'Y', 'R']) : 'C'), p = r(); let text;
   if (type === 'police') text = 'DL1C' + L() + L() + N(); else if (p < 0.58 || type === 'erick' || kind === 1 && !cab && type !== 'truck') text = 'DL' + (kind === 1 ? 1 : 1 + (r() * (type === 'erick' ? 9 : 13) | 0)) + cls + L() + (type === 'erick' ? '' : L()) + N(); else if (p < 0.78) text = 'UP' + one([16, 16, 14, 14, 80, 32, 13, 15]) + L() + L() + N(); else if (p < 0.94) text = 'HR' + one([26, 26, 51, 29, 13, 10, 72]) + L() + L() + N(); else text = one(['RJ14', 'PB65', 'CH01', 'UK07', 'MH12', 'KA05']) + L() + L() + N();
   if (text.length > 10) text = text.slice(0, 4) + text.slice(5); // two-digit Delhi office: one letter fewer, still ten characters
   const id = [...text].map(c => CH.indexOf(c)); return { text, kind, cab, code: [id[0] + id[1] * 64 + id[2] * 4096, id[3] + id[4] * 64 + id[5] * 4096, id[6] + id[7] * 64 + id[8] * 4096, id[9]] };
