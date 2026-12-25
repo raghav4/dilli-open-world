@@ -19,7 +19,7 @@ export const letterMat = (map, glow = 0.0) => city(new THREE.MeshStandardMateria
 export function buildIcons(world, T, scene, wallMat) {
   const kit = kitMaterial({ side: THREE.DoubleSide });
   const put = (o, shadow = true) => { o.castShadow = shadow; o.receiveShadow = true; o.updateMatrix(); o.matrixAutoUpdate = false; scene.add(o); return o; };
-  statesman(); lic(); regal(); palika();
+  statesman(); lic(); regal();
 
   // ------------------------------------------------------------------ Statesman House
   function statesman() {
@@ -96,11 +96,5 @@ export function buildIcons(world, T, scene, wallMat) {
     sign(letters('REGAL', { w: 1024, h: 256, font: '900 225px Georgia,"Times New Roman",serif', color: '#1c3f9e', spacing: '12px' }), 10.4, 2.5, 4.72, 1.47, 1.6); sign(letters('REGAL   THEATRE', { w: 2048, h: 200, font: '800 150px "Helvetica Neue",Arial,sans-serif', color: '#f2efe8', spacing: '26px' }), 16, 1.5, H + 3, 0.5, 0.8);
     const poster = (x, a, b, title) => { const c = document.createElement('canvas'); c.width = 384; c.height = 256; const q = c.getContext('2d'), G = q.createLinearGradient(0, 0, 384, 256); G.addColorStop(0, a); G.addColorStop(1, b); q.fillStyle = G; q.fillRect(0, 0, 384, 256); q.fillStyle = 'rgba(0,0,0,.45)'; for (let i = 0; i < 4; i++) { const cx = 60 + i * 88; q.beginPath(); q.ellipse(cx, 100, 26, 34, 0, 0, 7); q.fill(); q.fillRect(cx - 40, 138, 80, 70); } q.fillStyle = '#fff3c4'; q.font = '900 44px Impact,Arial'; q.textAlign = 'center'; q.fillText(title, 192, 240, 370); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const o = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.2), city(new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), { fEmis: 'totalEmissiveRadiance+=diffuseColor.rgb*uNight*.35;' })); o.position.set(x, 2.5, 0.98); g.add(o); }; poster(-4.2, '#d9431e', '#f0b429', 'DILLI NIGHTS'); poster(4.2, '#123a6b', '#3bb0a5', 'MONSOON EXPRESS'); poster(-11.8, '#7a1f4f', '#e36414', 'CIRCLE 1931'); poster(11.8, '#20342a', '#c9b04a', 'YAAR RICKSHAW');
     g.updateMatrixWorld(true); g.traverse(o => { o.matrixAutoUpdate = false; }); scene.add(g);
-  }
-
-  // ------------------------------------------------------------------ Palika Bazaar: the low ribbed dome in the lawn
-  function palika() {
-    const [x, z] = [-96, 250], k = new Kit(), R = 10, conc = { color: '#cfc8b8', rough: 0.85 }; k.add(new THREE.SphereGeometry(R, 40, 10, 0, 6.2832, 0, 1.15), { ...conc, scale: [1, 0.42, 1], at: [0, -0.55, 0] }).cyl(R * 0.94, R * 0.98, 0.9, { ...conc, color: '#b9ae99', at: [0, 0.45, 0] }, 40); for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832; k.add(new THREE.TorusGeometry(R + 0.05, 0.16, 5, 14, 1.15), { ...conc, color: '#ded7c7', scale: [1, 0.42, 1], mat: new THREE.Matrix4().makeRotationY(a), at: [0, -0.55, 0], rot: [0, 0, Math.PI / 2 - 1.15] }); } k.cyl(1.2, 1.4, 0.5, { ...conc, at: [0, 3.75, 0] }, 20);
-    const m = new THREE.Mesh(k.geo(), kit); m.position.set(x, 0.15, z); put(m); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832, b = (i + 1) / 18 * 6.2832; world.addWall(x + Math.cos(a) * R * 0.97, z + Math.sin(a) * R * 0.97, x + Math.cos(b) * R * 0.97, z + Math.sin(b) * R * 0.97, 1.4); }
   }
 }

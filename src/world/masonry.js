@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { city } from './shared.js';
 
 // kinds of surface, chosen per part (Kit option `kind`)
-export const RUBBLE = 1, PLASTER = 2, MARBLE = 3, BLOCK = 4, LIME = 5, TILES = 6;
+export const RUBBLE = 1, PLASTER = 2, MARBLE = 3, BLOCK = 4, LIME = 5, TILES = 6, FLAGS = 7, GRANITE = 8;
 let mat = null;
 export const masonry = () => mat ||= city(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), {
   vPars: 'attribute vec3 aCol; attribute vec4 aMat; varying vec3 vKc; varying vec4 vKm;', vPos: 'vKc=aCol; vKm=aMat;',
@@ -12,11 +12,13 @@ export const masonry = () => mat ||= city(new THREE.MeshStandardMaterial({ side:
     vec2 stones(vec3 p,out float id){ vec3 i=floor(p),f=p-i; float a=9.,b=9.; for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){ vec3 g=vec3(x,y,z),c=mod(i+g,289.); float h=fract(sin(dot(c,vec3(12.71,31.17,7.47)))*4375.85); vec3 r=g+.12+.76*fract(vec3(h,h*57.31,h*113.7))-f; float d=dot(r,r); if(d<a){ b=a; a=d; id=h; } else if(d<b) b=d; } return sqrt(vec2(a,b)); }`,
   fColor: /* glsl */`{ vec3 q=vCW,c=vKc; float k=vKm.x,near=1.-smoothstep(22.,75.,distance(q,uEye));
     vec4 n1=texture2D(uNoise,vec2(q.x+q.z*.7,q.y+q.z*.2)*.047),n2=texture2D(uNoise,vec2(q.x-q.z*.8,q.y*.9+q.z*.35)*.31),st=texture2D(uNoise,vec2((q.x+q.z)*.42,q.y*.030)),n3=texture2D(uNoise,vec2(q.x*.9+q.z,q.y-q.x*.3)*1.7);
-    if(k>.5&&k<1.5){ float id=.5; vec3 far=c*(.80+.42*n2.r); if(near>.01){ vec2 F=stones(q*vec3(2.5,4.6,2.5),id); float j=smoothstep(.05,.20,F.y-F.x); vec3 s=c*(.66+.62*fract(id*7.31)); s=mix(s,c*vec3(1.30,1.04,.74),step(.66,fract(id*3.7))*.55); s=mix(s,vec3(dot(c,vec3(.33)))*vec3(.92,.96,1.),step(.74,fract(id*11.3))*.6); s*=.82+.36*n3.g; far=mix(far,mix(c*.44,s,j),near); bump_=j*.020*near; } c=far; c*=1.-.50*smoothstep(.46,.74,st.g*.6+n1.r*.45); wear_=0.; }
-    else if(k>1.5&&k<2.5){ c*=.78+.40*n1.g; c=mix(c,c*vec3(1.22,1.16,1.10)+.012,smoothstep(.52,.78,n2.g)*.55); c*=.92+.16*n3.r; c=mix(c,vec3(.060,.042,.034),smoothstep(.46,.76,st.r*.62+n1.b*.44)*.50); bump_=n3.g*.004*near; }
+    if(k>.5&&k<1.5){ float id=.5; vec3 far=c*(.88+.24*n2.r); if(near>.01){ vec2 F=stones(q*vec3(3.0,6.6,3.0),id); float j=smoothstep(.02,.17,F.y-F.x); vec3 s=c*(.76+.42*fract(id*7.31)); s=mix(s,c*vec3(1.20,1.03,.84),step(.66,fract(id*3.7))*.5); s=mix(s,vec3(dot(c,vec3(.33)))*vec3(.92,.96,1.),step(.74,fract(id*11.3))*.6); s*=.82+.36*n3.g; far=mix(far,mix(c*.80,s,j),near); bump_=j*.012*near; } c=far; c*=1.-.17*smoothstep(.46,.74,st.g*.6+n1.r*.45); wear_=0.; }
+    else if(k>1.5&&k<2.5){ c*=.78+.40*n1.g; c=mix(c,c*vec3(1.22,1.16,1.10)+.012,smoothstep(.52,.78,n2.g)*.55); c*=.92+.16*n3.r; c=mix(c,vec3(.060,.042,.034),smoothstep(.46,.76,st.r*.62+n1.b*.44)*.20); bump_=n3.g*.004*near; }
     else if(k>2.5&&k<3.5){ float v=abs(n1.r-.5+(n2.b-.5)*.22); c*=.94+.10*n2.g; c=mix(c,c*vec3(.83,.85,.88),(1.-smoothstep(.0,.045,v))*.45*near); c*=1.-.16*smoothstep(.55,.8,st.g*.6+n1.g*.4); }
     else if(k>3.5&&k<4.5){ float row=q.y/.34,o=floor(row); vec3 tn=normalize(cross(dFdx(q),dFdy(q))); float u=(abs(tn.x)>abs(tn.z)?q.z:q.x)/.72+.5*mod(o,2.); vec2 e=abs(vec2(fract(u),fract(row))-.5); float j=smoothstep(.490,.474,e.x)*smoothstep(.485,.455,e.y); c*=.84+.30*fract(sin(dot(vec2(floor(u),o),vec2(12.9,78.2)))*437.5); c*=.88+.24*n3.r; c*=mix(1.,mix(.55,1.,j),near); c*=1.-.35*smoothstep(.5,.8,st.r*.6+n1.g*.4); bump_=j*.008*near; }
-    else if(k>4.5&&k<5.5){ c*=.88+.20*n2.r; c=mix(c,vec3(.125,.118,.108),smoothstep(.43,.70,st.g*.52+n1.r*.30+n3.r*.18)*.72); bump_=n3.g*.003*near; }
+    else if(k>4.5&&k<5.5){ c*=.88+.20*n2.r; c=mix(c,vec3(.125,.118,.108),smoothstep(.46,.74,st.g*.52+n1.r*.30+n3.r*.18)*.38); bump_=n3.g*.003*near; }
+    else if(k>7.5){ vec3 g=floor(q*95.); float h=fract(sin(dot(mod(g,289.),vec3(12.71,31.17,7.47)))*4375.85),fine=1.-smoothstep(4.,16.,distance(q,uEye)); c*=mix(1.,.72+.56*h,fine); c*=.95+.10*n2.g; c*=1.-.12*smoothstep(.5,.8,st.g*.6+n1.r*.4); }
+    else if(k>6.5){ float o=floor(q.x/.86),h1=fract(sin(o*12.9)*437.5),l=1.05+.7*h1,u=q.z/l+h1*7.; vec2 e=abs(vec2(fract(q.x/.86),fract(u))-.5); float id=fract(sin(dot(vec2(o,floor(u)),vec2(12.9,78.2)))*437.5),j=max(step(.487,e.x),step(.5-.013*.86/l,e.y)); c*=.80+.34*id; c=mix(c,c*vec3(1.16,1.22,1.18),step(.86,fract(id*9.7))); c*=mix(1.,.55,j*near); c*=.90+.18*n2.g; c*=1.-.18*smoothstep(.5,.8,n1.r); }
     else if(k>5.5){ vec2 r=vec2(q.x*.848+q.z*.531,-q.x*.531+q.z*.848); vec2 t=r/.9,e=abs(fract(t)-.5); c*=.90+.16*fract(sin(dot(floor(t),vec2(12.9,78.2)))*437.5); c*=mix(1.,.62,step(.487,max(e.x,e.y))*near); c*=.93+.12*n2.g; c*=1.-.14*smoothstep(.5,.8,n1.r); }
     else c*=.82+.32*n2.g;
     diffuseColor.rgb=c; }`,
