@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Kit } from '../core/kit.js';
+import { badge } from './nameplate.js';
 import { M, range } from './carBody.js';
 import { TAU, lerp } from '../core/util.js';
 
@@ -253,29 +254,6 @@ function cabin(k, box, disc) {
   box(CLAD, [-0.37, 1.148, 0.195], 0.342, 0.047, 0.054, 0.019);
   box(BLACK, [-0.37, 1.145, 0.181], 0.168, 0.123, 0.076, 0.033);
   box(GRAPHITE, [-0.37, 1.04, 0.149], 0.051, 0.116, 0.024, 0, [0.379, 0, 0]);
-}
-
-// A few stamped metal nameplates, drawn in the same body batch as the panels.
-const glyphs = {
-  M: ['0009458980'], A: ['004980', '2464'], H: ['0009', '8089', '0484'],
-  I: ['4049'], N: ['00098089'], D: ['00095987725000'], R: ['00096987856404', '4480'],
-  T: ['0989', '4049'], '4': ['6960', '690383'], '×': ['1771', '1177'],
-};
-function badge(k, name, at, w, h, side = 0) {
-  const advance = w / name.length, line = h * 0.14;
-  const point = (i, x, y) => {
-    const u = (i + x / 10 - name.length / 2) * advance, v = (y / 9 - 0.5) * h;
-    return [at[0] + (side ? 0 : at[2] < 0 ? -u : u), at[1] + v, at[2] - side * u];
-  };
-  [...name].forEach((letter, i) => {
-    for (const path of glyphs[letter]) for (let j = 2; j < path.length; j += 2) {
-      const a = point(i, path[j - 2], path[j - 1]), b = point(i, path[j], path[j + 1]);
-      const dx = side ? side * (a[2] - b[2]) : b[0] - a[0], dy = b[1] - a[1];
-      const r = line / (2 * Math.hypot(dx, dy));
-      const p = (v, d) => [v[0] - (side ? 0 : d * dy * r), v[1] + d * dx * r, v[2] + side * d * dy * r];
-      k.quadPts(p(a, -1), p(b, -1), p(b, 1), p(a, 1), M.SILVER);
-    }
-  });
 }
 
 function nose(k, box, disc, hi) {
