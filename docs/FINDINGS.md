@@ -170,7 +170,7 @@ Sources: [Wikipedia](https://en.wikipedia.org/wiki/Rajiv_Chowk_metro_station), [
 
 ## 8. Petrol pumps
 
-- The first, smaller map had 12 pumps; the map to India Gate has 20: 9 IndianOil, 9 Bharat Petroleum or unbranded, 1 Hindustan Petroleum and 1 Indraprastha Gas (IGL). 19 of them fit beside a road and are built **[map]**
+- The first, smaller map had 12 pumps; the map to India Gate has 20: 9 IndianOil, 9 Bharat Petroleum or unbranded, 1 Hindustan Petroleum and 1 Indraprastha Gas (IGL). 19 are built; the one on Church Road falls inside the closed grounds of Gurdwara Rakab Ganj and is left out **[map]**
 - Most are mapped as single points, so the forecourt shape is ours. `pipeline/fuel_sites.mjs` slides each one along the nearest road until it misses every building. Nine land within 7 m of the mapped spot; the other three are 15.5 to 18.6 m off.
 - Canopy colours, price boards and the "please check zero" notice follow general knowledge of each brand **[memory]**. No reference photos of the CP pumps were studied.
 - Fuel prices on the boards (petrol ₹94.77, diesel ₹87.67) are **[memory]** and may be out of date.
@@ -179,7 +179,7 @@ Sources: [Wikipedia](https://en.wikipedia.org/wiki/Rajiv_Chowk_metro_station), [
 
 - CNG costs ₹86.98 a kilo in Delhi since 29 August 2026 **[text]**: [Outlook](https://www.outlookindia.com/national/delhi-cng-prices-hiked-by-rs-389-per-kg-as-igl-cites-high-global-lng-costs), [Deccan Herald](https://www.deccanherald.com/business/cng-price-hiked-by-rs-389-per-kg-in-delhi-igl-4127780), [Angel One](https://www.angelone.in/news/economy/igl-raises-delhi-cng-rates-to-86-98-kg-on-rising-lng-input-costs), [All India Radio](https://newsonair.gov.in/cng-price-hiked-by-rs-3-89-kg-in-delhi-ncr/)
 - Autos, black-and-yellow taxis and buses take CNG only; private cars take petrol; e-rickshaws and the Ola are electric **[memory]**
-- One CNG station is on the map: IGL near New Delhi station **[map]**. [IndianOil's locator](https://locator.iocl.com/amp/indianoil-motorades-adhoc-petrol-pump-connaught-place-new-delhi-518427/Home) lists CNG for its pump near Shankar Market, which is weak evidence. The CNG machines at three more pumps (Janpath, and two to the west and south-west) are our choice, so that no part of the map is far from one **[estimate]**
+- One CNG station is on the map: IGL near New Delhi station **[map]**. [IndianOil's locator](https://locator.iocl.com/amp/indianoil-motorades-adhoc-petrol-pump-connaught-place-new-delhi-518427/Home) lists CNG for its pump near Shankar Market, which is weak evidence. The CNG machines at two more pumps (Janpath, and one to the west) are our choice **[estimate]**. That makes four; the area round India Gate and the Secretariat has none
 - The look of the CNG machines, the cylinder cage and the IGL station is ours. No logo is copied
 
 ## 9. Traffic

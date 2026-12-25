@@ -20,7 +20,7 @@ export const RATE = { petrol: 94.77, diesel: 87.67, cng: 86.98 }; // Delhi: rupe
 const GAS = { auto: 1, taxi: 1, bus: 1 }, FREE = { temerario: 1, porsche911: 1 }; // the two sports cars fill up and get repaired on the house
 export const fuelOf = v => v.T?.ev || TYPES[v.type].ev ? 'ev' : GAS[v.type] ? 'cng' : 'petrol';
 const NAME = { petrol: 'petrol', cng: 'CNG' }, TANK = { petrol: 300, cng: 240 }, UNIT = { petrol: 'L', cng: 'kg' }, cap = t => t[0].toUpperCase() + t.slice(1);
-// Which forecourts have CNG machines: 2 = nothing else (the mapped IGL station), 1 = the left island. Only IGL's own is on the map; IndianOil's locator lists CNG near Shankar Market, the other three are ours so that every quarter has one.
+// Which forecourts have CNG machines: 2 = nothing else (the mapped IGL station), 1 = the left island. Only IGL's own is on the map; IndianOil's locator lists CNG near Shankar Market, the others are ours, and the last falls on closed gurdwara grounds, so it is never built.
 const CNG_AT = [[445, -20], [-67, 915], [-697, 391], [-1397, 1697]];
 const cngOf = s => s.b === 'igl' ? 2 : CNG_AT.some(([x, z]) => Math.hypot(s.x - x, s.z - z) < 12) ? 1 : 0, sells = (s, e, kind) => (kind === 'cng') === (s.cng === 2 || s.cng === 1 && e < 0);
 const at = (s, x, z) => { const c = Math.cos(s.h), n = Math.sin(s.h); return [s.x + x * c + z * n, s.z - x * n + z * c]; };

@@ -14,7 +14,7 @@ Play: `npm start`, then open http://localhost:5173. After changing code, run `np
 | Kerbs | Bold yellow and black | |
 | Regal | Blue letters on a white board, posters, dark red base | Trees hide much of the front |
 | Rajiv Chowk | Walk in at any gate, buy entry, take a train, walk out elsewhere | Sizes and passages are ours |
-| Petrol pumps and CNG | 19 pumps at their mapped places, five of them with CNG | Layouts are ours, and so are three of the five CNG places |
+| Petrol pumps and CNG | 19 pumps at their mapped places, four of them with CNG | Layouts are ours, and so are two of the four CNG places. South of Janpath there is no CNG |
 | India Gate, canopy, War Memorial | Built on their mapped spots from photos | Figure under the canopy is a plain stand-in |
 | Secretariat, Parliament, Hyderabad House | Mapped outlines, shapes from photos; fenced and guarded | Raisina Hill is flat; no national emblem |
 | Other places of worship | Clean plain stone on the mapped outlines, closed | Sacred Heart Cathedral and Rakab Ganj do not look like the real ones yet |
