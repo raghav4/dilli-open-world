@@ -1,0 +1,26 @@
+[out:json][timeout:120][bbox:28.6235,77.2080,28.6410,77.2300];
+(
+  way["building"];
+  relation["building"];
+  way["building:part"];
+  way["highway"];
+  way["leisure"];
+  relation["leisure"];
+  way["landuse"];
+  way["natural"];
+  way["barrier"];
+  way["amenity"];
+  way["railway"];
+  node["natural"="tree"];
+  node["railway"];
+  node["highway"];
+  node["amenity"];
+  node["shop"];
+  node["tourism"];
+  node["historic"];
+  way["historic"];
+  way["tourism"];
+  node["man_made"];
+  way["man_made"];
+);
+out body geom;

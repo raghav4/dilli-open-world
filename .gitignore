@@ -1,0 +1,7 @@
+node_modules
+dist
+pipeline/raw/*.png
+pipeline/raw/*.svg
+assets-src
+.claude
+.DS_Store
