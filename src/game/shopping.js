@@ -71,7 +71,7 @@ export class Shopping {
         p.hold = null; this.snack = null;
       } else {
         const lift = Math.sin(this.time / 1.55 * Math.PI) ** .7;
-        p.hold = { only: 1, hand: [.32 - lift * .23, .97 + lift * .54, .27 - .055 * lift],
+        p.hold = { only: 1, hand: [.32 - lift * .23, .97 + lift * .54, .27 - .115 * lift],
           elbow: [.55,-1,.25], yaw: -.4, pitch: -.22 };
       }
     }
@@ -140,10 +140,10 @@ export class Shopping {
     if (action === 'pack') {
       hud.message(item.name + ' packed · Press B to eat later');
     } else if (item.hp) {
-      const gain = bag.eat(item);
+      const gain = Math.round(bag.eat(item));
       this.snack = item; this.time = 0;
       p.hold = { only: 1, hand: [.32,.97,.27], elbow: [.55,-1,.25], yaw: -.4, pitch: -.22 };
-      hud.message(item.name + (gain ? '  ·  +' + Math.round(gain) + ' HP' : '  ·  Full health'), 2.4);
+      hud.message(item.name + (gain ? '  ·  +' + gain + ' HP' : '  ·  Full health'), 2.4);
     } else if (item.color) {
       bag.wear(bag.worn === item.id ? null : item);
       hud.message(bag.worn ? 'Wearing ' + item.name : 'Back in your original shirt', 2.4);
@@ -158,6 +158,8 @@ export class Shopping {
     const { p } = this.G, { shop, bag, rows, index } = this;
     const item = rows[index], owned = item && bag.stock.has(item.id);
     const buy = shop && (item?.hp || !owned);
+    const hint = buy && p.money < item?.price ? 'You need ' + rupees(item.price - p.money) + ' more' :
+      item?.hp && Math.round(100 - p.hp) < 1 ? 'Health is already full. ' + (shop ? 'Take it away for later' : 'Keep it for later') : '';
     const title = shop?.name || 'Your bag';
     const detail = i => i.hp ? '+' + i.hp + ' HP' : i.color ? 'Shirt' : 'Short story';
     const label = item?.hp ? (item.drink ? 'Drink' : 'Eat') : item?.color ?
@@ -176,7 +178,7 @@ export class Shopping {
           <span>${j+1}</span><span>${i.name}<small>${i.color ? '<i style="background:' + i.color + '"></i>' : ''}${detail(i)}</small></span><b>${tag}</b></button>`;
       }).join('') || '<p>Your bag is empty. Find food, books and clothing on the map with M.</p>'}</div>
       ${item?.text && owned ? '<blockquote>' + item.text + '</blockquote>' : ''}
-      <div class="receipt" role="status">${note || (buy && p.money < item?.price ? 'You need ' + rupees(item.price - p.money) + ' more' : '')}</div>
+      <div class="receipt" role="status">${note || hint}</div>
       ${item ? `<footer><button data-action="use"><kbd>Enter</kbd>${buy ? 'Buy & ' + label.toLowerCase() : label}</button>
         ${shop && item.hp ? '<button data-action="pack"><kbd>T</kbd>Take away</button>' : ''}</footer>` : ''}
       <div class="ticket-help">↑ ↓ Choose  ·  Esc Close</div></section>`;

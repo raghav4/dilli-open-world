@@ -111,7 +111,7 @@ async function boot() {
     for (const { s, b } of hud.places) b.classList.toggle('selected', G.way?.shop?.id === s.id);
     input.unlock();
   } else input.lock(); };
-  el('.go').onclick = play; el('.new').onclick = () => { if (!G.sure) { G.sure = true; el('.new').textContent = 'Erase saved game?'; return; } try { localStorage.removeItem('dilli-save'); } catch { /* private mode */ } location.reload(); }; input.onUnlock = () => { if (!G.mapOpen && !shopping.active && G.state === 'play') open(); }; hud.onWaypoint = (x, z) => { G.way = G.way && Math.hypot(G.way.x - x, G.way.z - z) < 25 ? null : { x, z }; route = 0; };
+  el('.go').onclick = play; el('.new').onclick = () => { if (!G.sure) { G.sure = true; el('.new').textContent = 'Erase saved game?'; return; } G.began = false; /* or the page saves again as it closes */ try { localStorage.removeItem('dilli-save'); } catch { /* private mode */ } location.reload(); }; input.onUnlock = () => { if (!G.mapOpen && !shopping.active && G.state === 'play') open(); }; hud.onWaypoint = (x, z) => { G.way = G.way && Math.hypot(G.way.x - x, G.way.z - z) < 25 ? null : { x, z }; route = 0; };
   hud.onShop = shop => {
     G.way = { x: shop.x, z: shop.z, shop }; route = 0;
     toggleMap();

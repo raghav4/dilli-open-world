@@ -64,10 +64,12 @@ Frame time on this Mac (M5, 2600 × 2000 pixel window, High): 20 to 23 ms to dra
 - The landmarks in the table above, each compared with photos side by side
 - Places of worship closed and protected ([rules](CONTENT_RULES.md))
 - Traffic follows the clock: calm at midday and at night, heavy at rush hour
-- Walk-in shops with a directory and a bag, the Mahindra Thar and a detailed Porsche 911, made by another agent. Checked here: walking to a shop counter, both cars on the road, 12 seconds of live traffic, no errors. Buying was not tested here
+- Walk-in shops with a directory and a bag, the Mahindra Thar and a detailed Porsche 911, made by another agent. Checked here: walking to a shop counter, both cars on the road, 12 seconds of live traffic, no errors
+- Buying in all 20 shops, by script: 99 purchases covering all 60 items, eaten on the spot or taken away and eaten from the bag, shirts worn, stories read, too little money, exact money, saving and reloading. Real key presses and clicks were tried in one shop, Neel Looms
+- Fixed from that test: New game during play kept the old money, bag and shirt; food at full health now says so before you pay; no more "+0 HP"; each food has its own shape in the hand instead of one brown box
 
 Walk-tested by script: Samrat stair to the top, both court stairs down and up, the baoli to the bottom and back, the Palika steps, the charkha terrace, the flag's railing, and the closed gates of the gurdwara and Hanuman Mandir.
 
 Frame time: the new landmarks add up to about 8 % where they stand (Jantar Mantar 70 to 76 ms, Central Park 67 to 71 ms). Both the old and the new build ran about three times slower in this test than in the one above; why was not looked into.
 
-Not checked: sounds by ear, bus doors in live traffic, a police chase after the driving changes.
+Not checked: sounds by ear, bus doors in live traffic, a police chase after the driving changes, the mouse being captured again after a shop closes (the app's browser does not capture it).

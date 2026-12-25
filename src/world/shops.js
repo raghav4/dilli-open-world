@@ -360,18 +360,47 @@ export function buildShops(world, scene) {
   };
 }
 
+// What each thing on the menus looks like in the hand. Sizes are in metres.
+const SNACK = {
+  cup: (k, c) => k.cyl(.043, .033, .125, { color: c }, 20).cyl(.046, .046, .01, { color: cream, at: [0, .066, 0] }, 20),
+  kulhad: (k, c) => k.cyl(.038, .025, .075, { color: '#b0643c', at: [0, -.01, 0] }, 18).cyl(.041, .039, .012, { color: '#bd7148', at: [0, .03, 0] }, 18).cyl(.034, .034, .003, { color: c, at: [0, .036, 0] }, 18),
+  puff: (k, c) => k.box(.1, .016, .066, { color: '#a8662b' }).box(.094, .014, .06, { color: c, at: [0, .014, 0] }).box(.082, .008, .05, { color: '#e0a458', at: [0, .024, 0] }),
+  samosa: (k, c) => k.cyl(.005, .046, .072, { color: c, at: [0, .02, 0] }, 3).cyl(.047, .041, .01, { color: '#a9682c', at: [0, -.018, 0] }, 3),
+  eclair: (k, c) => k.add(sphere, { at: [0, 0, 0], scale: [.062, .02, .024], color: '#c98d48' }).add(sphere, { at: [0, .009, 0], scale: [.056, .015, .021], color: c }),
+  slice: (k, c, d) => k.box(.082, .015, .054, { color: d }).box(.082, .008, .054, { color: cream, at: [0, .012, 0] }).box(.082, .015, .054, { color: d, at: [0, .023, 0] }).box(.084, .009, .056, { color: c, at: [0, .035, 0] }).add(cherry, { at: [.02, .046, 0], scale: .009, color: '#b3202c' }),
+  toast: (k, c) => k.cyl(.052, .052, .012, { color: '#c98f4e' }, 3).cyl(.053, .053, .011, { color: c, at: [0, .011, 0] }, 3).cyl(.052, .052, .012, { color: '#d39a58', at: [0, .022, 0] }, 3),
+  bun: (k, c) => k.add(sphere, { at: [0, 0, 0], scale: [.044, .02, .044], color: '#d9a35c' }).cyl(.042, .042, .008, { color: cream, at: [0, .01, 0] }, 18).add(sphere, { at: [0, .016, 0], scale: [.045, .026, .045], color: c }),
+  ball: (k, c) => k.add(sphere, { at: [0, .012, 0], scale: [.027, .024, .027], color: c, rough: .3 }),
+  katli: (k, c) => k.box(.04, .009, .04, { at: [0, .01, 0], rot: [0, Math.PI / 4, 0], color: c, rough: .35 }),
+  biscuit: (k, c) => k.cyl(.03, .03, .008, { color: c, at: [0, .008, 0] }, 18).cyl(.03, .03, .008, { color: '#c08b4b', at: [.005, .017, .003] }, 18),
+  tart: (k, c) => k.cyl(.042, .034, .022, { color: '#c48743' }, 18).cyl(.037, .037, .004, { color: c, at: [0, .012, 0] }, 18).add(cherry, { at: [-.012, .018, .008], scale: .011, color: '#b3202c' }).add(cherry, { at: [.013, .018, -.006], scale: .011, color: '#5d8a34' }),
+  kulfi: (k, c) => k.cyl(.012, .021, .085, { color: c, at: [0, .075, 0] }, 14).box(.009, .07, .004, { color: '#d8b98a', at: [0, 0, 0] }),
+  bowl: (k, c, d) => k.cyl(.058, .038, .036, { color: '#ece5d5' }, 20).cyl(.053, .053, .006, { color: c, at: [0, .017, 0] }, 20).add(sphere, { at: [.006, .022, 0], scale: [.034, .02, .03], color: d }),
+  roll: (k, c) => k.cyl(.02, .02, .1, { color: c, at: [0, .05, 0] }, 14).cyl(.022, .02, .06, { color: '#d9dcdd', metal: .5, rough: .35, at: [0, 0, 0] }, 14),
+};
+const LOOKS = {
+  'Paneer patty': ['puff', '#cf8e42'], 'Paneer puff': ['puff', '#cf8e42'], 'Chocolate éclair': ['eclair', '#3a1c11'], 'Pineapple pastry': ['slice', '#f4d469', '#f0dca6'],
+  'Truffle cake': ['slice', '#2c140d', '#4a2618'], 'Walnut brownie': ['slice', '#3b1d12', '#4a2618'], 'Fruit tart': ['tart', '#f2d983'], 'Jeera biscuits': ['biscuit', '#cf9d5b'], 'Cinnamon roll': ['bun', '#b7743a'],
+  'Bun maska': ['bun', '#b9722f'], 'Chilli cheese toast': ['toast', '#e6b13c'], 'Paneer club sandwich': ['toast', '#79a04a'], 'Bombay toast': ['toast', '#7f9b45'], 'Bread pakora': ['toast', '#c8802f'],
+  'Jumbo samosa': ['samosa', '#c98338'], 'Dal makhani & naan': ['bowl', '#6d3a20', '#e8cf9f'], 'Raj kachori': ['bowl', '#f1ead9', '#cf8f42'], 'Chole bhature': ['bowl', '#7b4722', '#dfa65a'],
+  'Gulab jamun': ['ball', '#6b2c14'], 'Balushahi': ['ball', '#c98c43'], 'Kaju katli': ['katli', '#dcd9cf'], 'Malai kulfi': ['kulfi', '#f3e4bd'], 'Pista kulfi': ['kulfi', '#b9c98a'], 'Rose falooda': ['bowl', '#efa3b4', '#f6dbe0'],
+  'Aloo paratha': ['roll', '#c9924c'], 'Masala tea': ['kulhad', '#b07a4a'], 'Cutting chai': ['kulhad', '#b07a4a'], 'Adrak chai': ['kulhad', '#b07a4a'], 'Filter coffee': ['kulhad', '#7a4a2c'], 'Sweet lassi': ['kulhad', '#f6efdf'],
+};
+function snackKit(item) {
+  const [shape, ...colors] = LOOKS[item.name] || (item.drink ? ['cup', '#ad4229'] : ['bun', '#b9722f']);
+  return SNACK[shape](new Kit(), ...colors);
+}
 // Simple hand props follow the same wrist targets as the character's arm.
 export function makeSnack(scene) {
   const material = kitMaterial();
-  const bite = new Kit().box(.115,.06,.095,{ color:'#c58239' }).box(.118,.015,.098,{ color:cream, at:[0,.035,0] });
-  const cup = new Kit().cyl(.047,.036,.154,{ color:'#ad4229' }).cyl(.051,.051,.012,{ color:cream, at:[0,.08,0] });
-  const prop = new THREE.Mesh(cup.geo(), material), food = bite.geo(), drink = prop.geometry;
+  const made = new Map(), prop = new THREE.Mesh(new THREE.BufferGeometry(), material);
+  const model = item => made.get(item.id) || made.set(item.id, snackKit(item).geo()).get(item.id);
   scene.add(prop); prop.visible = false;
   return (p, snack) => {
     prop.visible = !!snack;
     if (!snack) return;
     const [x,y,z] = p.hold.hand, a = -x + .045, b = z + .062, sn = Math.sin(p.h), cs = Math.cos(p.h);
-    prop.geometry = snack.drink ? drink : food;
+    prop.geometry = model(snack);
     prop.position.set(p.x + cs*a + sn*b, p.y + y + .04 + (p.bob || 0), p.z - sn*a + cs*b);
     prop.rotation.set(snack.drink ? -.34 : 0, p.h, 0, 'YXZ');
   };
