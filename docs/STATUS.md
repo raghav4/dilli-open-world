@@ -15,7 +15,11 @@ Play: `npm start`, then open http://localhost:5173. After changing code, run `np
 | Regal | Blue letters on a white board, posters, dark red base | Trees hide much of the front |
 | Rajiv Chowk | Walk in at any gate, buy entry, take a train, walk out elsewhere | Sizes and passages are ours |
 | Petrol pumps | 12 pumps at their mapped places, with working fuel | Layouts are ours |
-| Other landmarks | Hanuman Mandir, Bangla Sahib, Jantar Mantar, Agrasen ki Baoli, Palika Bazaar | Not compared with photos |
+| Hanuman Mandir, Bangla Sahib | Rebuilt from photos; seen from outside only | Heights judged by eye; the gurdwara's forecourt is level with the road |
+| Jantar Mantar | All four kinds of instrument; climb the Samrat stair, walk down into its court | Small side instruments |
+| Agrasen ki Baoli | 103 steps you can walk down to the water | Stone pattern |
+| Palika Bazaar | Gate 1 with steps, sign and cooling plant | Gate's exact spot; no market below |
+| Charkha, national flag | Steel wheel and lions on granite; 63 m pole at its mapped place | Terrace size and direction |
 
 ## Play-tested on 25 December 2026
 
@@ -52,4 +56,18 @@ Frame time on this Mac (M5, 2600 × 2000 pixel window, High): 20 to 23 ms to dra
 
 - Classic 350, Activa, Ola S1 and the DTC bus: looked at from several sides by day, the bus also after dark. Not ridden or driven since the rebuild
 - Loading screen animation: checked on a test page, not on a slow connection
-- Not started: Hindi street voices. Not rebuilt: Hanuman Mandir, Bangla Sahib, Jantar Mantar, Agrasen ki Baoli, Palika, charkha, flag
+- Not started: Hindi street voices
+
+## Added on 25 December 2026, third round
+
+- Doors open with a sound, drivers are pulled out and get up again, passengers wait before leaving, real people in the bus, steering skids less, knees in on the Classic 350
+- The landmarks in the table above, each compared with photos side by side
+- Places of worship closed and protected ([rules](CONTENT_RULES.md))
+- Traffic follows the clock: calm at midday and at night, heavy at rush hour
+- Walk-in shops with a directory and a bag, the Mahindra Thar and a detailed Porsche 911, made by another agent. Checked here: walking to a shop counter, both cars on the road, 12 seconds of live traffic, no errors. Buying was not tested here
+
+Walk-tested by script: Samrat stair to the top, both court stairs down and up, the baoli to the bottom and back, the Palika steps, the charkha terrace, the flag's railing, and the closed gates of the gurdwara and Hanuman Mandir.
+
+Frame time: the new landmarks add up to about 8 % where they stand (Jantar Mantar 70 to 76 ms, Central Park 67 to 71 ms). Both the old and the new build ran about three times slower in this test than in the one above; why was not looked into.
+
+Not checked: sounds by ear, bus doors in live traffic, a police chase after the driving changes.

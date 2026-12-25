@@ -209,9 +209,51 @@ Photos are from Wikimedia Commons and were only looked at, not copied into the g
 - **DTC low-floor bus**: green body, black window band with a yellow line below, two glazed doors on the kerb side, gas pod on the roof, orange destination boards at front, side and back, black mask round the windscreen, louvred engine cover and warning triangle at the back. Proportions are judged from photos; no size sheet was checked. The route number is made up.
 - **Loading screen**: layered drawings moved by CSS transforms, so it keeps moving while the city loads. Made by `pipeline/draw_title.mjs`.
 
-## 13. Landmark photos studied, models not rebuilt yet
+## 13. Landmarks rebuilt from photos (25 December 2026)
 
-- **Hanuman Mandir**: broad straight-sided spire in red and white bands, crescent moon finial, second spire to the left, white domed kiosks along the parapet, arched canopy over the entrance.
-- **Bangla Sahib**: white marble block with a large ribbed gold dome, smaller gold domes at the corners, scalloped entrance arch, arcaded pool and a tall orange flagpole.
-- **Jantar Mantar**: orange-red plaster with pale stone edges; the Samrat ramp has a central stair, a small drum on top and separate curved quadrants; the Misra front is heart-shaped.
-- **Still to study**: Jai Prakash and Ram Yantra from outside, Agrasen ki Baoli, Palika Bazaar, the charkha, the big flag.
+Positions and footprints come from OpenStreetMap. Heights, ornament and colours are judged by eye from the photos unless a source is named. Photos were only looked at; none are in this repo.
+
+| Place | What the photos and sources show | Still judged or simplified |
+|---|---|---|
+| Hanuman Mandir | Tall spire in red and white bands, crescent finial, white spire to the left, domed kiosks, tile panels, arched entrance canopy, stalls outside | Heights. No deity figure is modelled, on purpose |
+| Bangla Sahib | White marble, ribbed gold dome on two arcaded drums, small gold domes, long gilded vault on slim posts to the door, red carpet, arcaded tank, saffron mast | The real forecourt stands on a high flight of steps; ours is level with the road |
+| Samrat Yantra | Stair between two walls rising at Delhi's latitude (28.6°), three tiers of see-through arches, small drum on top, two quadrants with a white scale, sunken court | Arch sizes |
+| Ram Yantra (two) | Roofless drums with three rows of arches, central pillar, wedge slabs with gaps to walk between | Pillar flutes |
+| Jai Prakash Yantra (two) | Sunken bowls of marble panels with gaps between, in a red block with a small arched room | Closed to the player |
+| Misra Yantra | Sloping red front with nested white loops, stairs on both side ramps, two arched doors, pink stone forecourt, royal palms | Small side instruments |
+| Agrasen ki Baoli | About 60 x 15 m, 103 steps (some sources say 108), two tiers of niches along each wall, four arches one above another at the end, a round well behind | Stone pattern; the niches are empty |
+| Palika Bazaar, gate 1 | Four grey steps, granite ends, folding steel gates, wide green board in Hindi and English with a 1, name board in four scripts, two globe lamps, red stone and grey panel cooling plant with a steel frame on top | The map has no gate positions, so the gate's place and direction are ours. The market below is not built |
+| Charkha | Steel wheel of paired blades, no rim, thread from tip to tip, wire lions, dark granite block with lower wings, fluted posts and a heavy chain. About 26 x 13 ft | Its direction, and the size of the terrace |
+| National flag | 207 ft (63 m) pole, 90 x 60 ft (27.4 x 18.3 m) cloth, which usually hangs at a slant. It stands at the mapped spot, not in the middle of the park | Railing round the base |
+
+The plaza beside the charkha is a lawn over the underground car park. It was bare paving in the game before.
+
+**Mistake worth remembering:** the first Misra Yantra was built from a wrong idea of its shape (two upright rings). It was redone by measuring a real photo. Since then every landmark is compared with photos side by side before it is called done.
+
+Sources:
+- Flag: [Deccan Herald](https://www.deccanherald.com/archives/largest-tricolour-flutters-tallest-flagpole-2180183), [Business Standard](https://business-standard.com/article/government-press-release/hoisting-of-national-flag-permanently-in-connaught-place-delhi-114112600950_1.html), [Desi Traveler](https://desitraveler.com/largest-national-flag-india-connaught-place-new-delhi)
+- Charkha: [Wikipedia](https://en.wikipedia.org/wiki/National_Charkha_Museum), [Delhi Tourism](https://delhitourism.gov.in/dt/explore_the_city/national_charkha_museum.html), [Business Standard](https://business-standard.com/article/pti-stories/amit-shah-unveils-12-feet-tall-charkha-a-museum-at-cp-117052100729_1.html), [photo on Commons](https://commons.wikimedia.org/wiki/File:National_Charkha_mesusum_..jpg)
+- Palika: [photo on Commons](https://commons.wikimedia.org/wiki/File:Palika_Bazar,_Connaught_Place,_Delhi.jpg)
+- Jantar Mantar: [Wikipedia](https://en.wikipedia.org/wiki/Jantar_Mantar,_New_Delhi) and Commons photos of each instrument
+- Baoli: [Wikipedia](https://en.wikipedia.org/wiki/Agrasen_ki_Baoli), [Atlas Obscura](https://www.atlasobscura.com/places/agrasen-ki-baoli), [Lonely Planet](https://www.lonelyplanet.com/points-of-interest/agrasen-ki-baoli/1357635)
+- Hanuman Mandir: [Wikipedia](https://en.wikipedia.org/wiki/Hanuman_Temple,_Connaught_Place), [The Indian Express](https://www.pressreader.com/india/the-indian-express/20240429/281711209718415)
+- Bangla Sahib: Commons photo "Gurudwara Bangla Sahib in New Delhi 03-2016 img3.jpg" by A.Savin
+
+## 14. Places of worship
+
+The rules are in [CONTENT_RULES.md](CONTENT_RULES.md): nobody can enter, and no fighting, stealing, ramming or blasts work near them.
+
+The map extract holds 34 places of worship and related sites of all faiths: temples, gurdwaras, mosques, dargahs, churches, Jain temples, a cemetery, Chabad House and a Buddhist rest house. With the Bangla Sahib yard added by hand, 35 areas are protected and 23 of them are walled off completely.
+
+Tested by dropping people and vehicles at 10,657 random points: none stayed inside. Walking and jumping at eight of the buildings from ten directions never got closer than 0.59 m.
+
+## 15. Traffic through the day
+
+Real CP is busiest around the morning and evening office rush, so the game now follows the clock. The peak times (9:45 and 19:00) and the amounts are our choice, not measured data.
+
+| Hour | Vehicles near you | Horns a minute | Average speed |
+|---|---|---|---|
+| 2 pm, before the change | 91 | 591 | not noted |
+| 2 pm | 57 | 84 | 28 km/h |
+| 7 pm | 91 | 383 | 26 km/h |
+| 11 pm | 47 | 30 | not noted |
