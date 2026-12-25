@@ -6,6 +6,7 @@ import { clamp, lerp, wrap, pick } from '../core/util.js';
 import { TYPES } from './vehicleModels.js';
 import { pickType } from './vehicles.js';
 import { makeLook } from './peds.js';
+import { SEATS, STAND } from './bus.js';
 
 const R = Math.random, between = (a, b) => a + R() * (b - a);
 // pace, side clearance (m), bumper gap (m), nerve 0-1, sideways speed (m/s), chance to jump a red, metres past the stop line, chance of riding on the wrong side
@@ -18,6 +19,7 @@ const CHAR = {
   bus: { k: .85, side: .26, gap: .8, nerve: [.8, 1], slew: 1.1, jump: .08, over: [-.3, 1.2], wrong: 0, cap: 11 },
   car: { k: 1, side: .22, gap: .7, nerve: [.15, .9], slew: 1.7, jump: .05, over: [-.6, 1.6], wrong: 0, cap: 16 }
 };
+const load = r => { const k = 0.3 + r() * 0.35; return [...SEATS.map(() => r() < k ? makeLook() : null), ...STAND.map(() => r() < k * 0.6 ? makeLook() : null)]; }; // who is on the bus
 const FARE = { auto: 26, erick: 20, bus: 40 }; // average seconds between stops for passengers
 
 export class Traffic {
@@ -52,7 +54,7 @@ export class Traffic {
     const near = this.local(f); if (!near.L.length) return null; for (let tries = 0; tries < 12; tries++) { let v = R() * near.t, d = near.L[0]; for (const q of near.L) if ((v -= q.len * this.weight(q)) < 0) { d = q; break; } if (d.len < 9) continue; const s = 3 + R() * (d.len - 6), o = this.at(d, s, {}), D = Math.hypot(o.x - f.x, o.z - f.z); if (D < min || D > max) continue; const ahead = (o.x - f.x) * Math.sin(cam) + (o.z - f.z) * Math.cos(cam); if (min > 60 && D < 140 && ahead > D * 0.45 && this.w.sees(f.x, f.z, o.x, o.z)) continue;
       const type = d.w >= 9 && R() < 0.05 ? 'bus' : pickType(R), T = TYPES[type], ai = { k: 'civ', d, s, stuck: 0, spd: between(0.8, 1.2), ghost: 0, rev: 0, horn: R() * 5, panic: 0, wrong: R() < (CHAR[type] || CHAR.car).wrong }; let h = Math.atan2(o.ux, o.uz); if (ai.wrong && d.ow) { const q = this.back1[d.b].find(q => q.b === d.a && Math.abs(q.len - d.len) < 0.5); if (q) { ai.d = q; ai.s = d.len - s; h += Math.PI; } } const E = ai.d, r = this.range(E, T.W, ai), off = lerp(r[2], r[1], R()), e = this.at(E, ai.s, {}), x = e.x + e.uz * off, z = e.z - e.ux * off;
       if (this.fleet.live.some(q => Math.hypot(q.x - x, q.z - z) < (q.T.L + T.L) / 2 + 1.5)) continue; let bad = false; this.fleet.grid.near(x, z, T.L / 2 + 3, q => { if (this.fleet.parked.has(q) && Math.hypot(q.x - x, q.z - z) < T.L / 2 + 2.6) bad = true; }); if (bad) continue;
-      const car = this.fleet.spawn(type, x, z, h), sp = d.v * 0.45; car.vx = e.ux * sp; car.vz = e.uz * sp; car.driver = T.scoot && R() < 0.45 ? makeLook() : makeLook(type === 'auto' || type === 'erick' ? 'driver' : 'man'); car.pass = type === 'erick' ? [0, 1, 2, 3].map(() => R() < 0.6 ? makeLook() : null) : type === 'auto' && R() < 0.7 ? [makeLook(), R() < 0.5 ? makeLook() : null] : T.bike && R() < 0.4 ? [makeLook()] : null; ai.q = ai.lat = ai.goal = off; car.ai = ai; ai.next = this.choose(E, ai); this.temper(car); return car; } return null;
+      const car = this.fleet.spawn(type, x, z, h), sp = d.v * 0.45; car.vx = e.ux * sp; car.vz = e.uz * sp; car.driver = T.scoot && R() < 0.45 ? makeLook() : makeLook(type === 'auto' || type === 'erick' ? 'driver' : 'man'); car.pass = type === 'erick' ? [0, 1, 2, 3].map(() => R() < 0.6 ? makeLook() : null) : type === 'auto' && R() < 0.7 ? [makeLook(), R() < 0.5 ? makeLook() : null] : type === 'bus' ? load(R) : T.bike && R() < 0.4 ? [makeLook()] : null; ai.q = ai.lat = ai.goal = off; car.ai = ai; ai.next = this.choose(E, ai); this.temper(car); return car; } return null;
   }
   fill(f, cam) { for (let i = 0; i < this.target * 3 && this.count() < this.target; i++) this.spawnOne(f, cam, 16, 175); }
   count() { let n = 0; for (const v of this.fleet.live) if (v.ai?.k === 'civ') n++; return n; }
@@ -85,7 +87,7 @@ export class Traffic {
     // crossings without a light: whoever pushes in first goes first
     if (this.arms[d.b] > 2 && dn < 10 + sp && !this.lit.has(d.b)) { if (!this.claim(d.b, v, d)) { A.wait += dt; const gap = dn - T.L / 2 - lerp(3.2, 0.8, K.nerve); if (gap > -2) want = Math.min(want, A.wait * (0.5 + K.nerve) > 0.9 ? 2.6 : Math.max(0.9 * K.nerve, Math.sqrt(5 * Math.max(0, gap)))); } }
     // picking up a fare: no signal, no warning, just stops
-    if (A.halt > 0) { A.halt -= dt; hold = true; const at = A.lat > r[1] - 0.6 || (A.pull -= dt) < 0; want = Math.min(want, at ? 0 : 3.4); v.blink = 1; if (A.halt <= 0) { v.blink = 0; A.fare = (FARE[v.type] || 190) * between(0.5, 1.6); A.habT = 0; if (v.type === 'auto') v.pass = v.pass && R() < 0.6 ? null : [makeLook(), R() < 0.4 ? makeLook() : null]; else if (v.type === 'erick') { const i = R() * 4 | 0; v.pass = [...(v.pass || [null, null, null, null])]; v.pass[i] = v.pass[i] ? null : makeLook(); } } }
+    if (A.halt > 0) { A.halt -= dt; hold = true; const at = A.lat > r[1] - 0.6 || (A.pull -= dt) < 0; want = Math.min(want, at ? 0 : 3.4); v.blink = 1; if (A.halt <= 0) { v.blink = 0; A.fare = (FARE[v.type] || 190) * between(0.5, 1.6); A.habT = 0; if (v.type === 'auto') v.pass = v.pass && R() < 0.6 ? null : [makeLook(), R() < 0.4 ? makeLook() : null]; else if (v.type === 'erick') { const i = R() * 4 | 0; v.pass = [...(v.pass || [null, null, null, null])]; v.pass[i] = v.pass[i] ? null : makeLook(); } else if (v.type === 'bus') { v.pass ||= load(R); for (let n = 0; n < 6; n++) { const i = R() * v.pass.length | 0; v.pass[i] = v.pass[i] ? null : makeLook(); } } } if (v.type === 'bus') { if (A.halt > 1.6 && v.speed < 0.3 && !v.doorTo) this.fleet.open(v, A.halt - 0.9); } }
     else if ((A.fare -= dt) < 0) { if (dn > 14 && A.s > 6 && d.w > 5.5 && !A.wrong && !hold && !d.mid && !v.keep) { A.halt = between(4, v.type === 'bus' ? 9 : 11); A.pull = v.type === 'bus' ? 1.2 : 2.4; A.hab = r[1]; A.habT = 60; } else A.fare = 1.5; }
     // somebody on foot walking up to us: brake, and wait for them until patience runs out
     A.fed = (A.fed || 0) - dt; if (!player.veh && player.hp > 0 && !v.siren && A.panic <= 0 && !this.w.under) { const dx = player.x - v.x, dz = player.z - v.z, sh = Math.sin(v.h), ch = Math.cos(v.h), lz = dx * sh + dz * ch, lx = dx * ch - dz * sh, gap = Math.hypot(Math.max(0, Math.abs(lx) - T.W / 2), Math.max(0, Math.abs(lz) - T.L / 2)), ps = Math.sin(player.h), pc = Math.cos(player.h), D = Math.hypot(dx, dz) || 1, face = -(dx * ps + dz * pc) / D, miss = Math.abs(dx * pc - dz * ps), by = gap < 1.7 && face > -0.2;

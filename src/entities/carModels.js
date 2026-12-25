@@ -2,7 +2,7 @@
 // tyre sizes (sources in docs/FINDINGS.md) and shaped by eye against photographs. Badges are plain.
 // Outlines are [degrees round the corner, height]; past 90 the number runs on along the side in cm.
 import * as THREE from 'three';
-import { body, plateZ, M } from './carBody.js';
+import { body, driverDoor, plateZ, M } from './carBody.js';
 import { EM } from '../core/kit.js';
 const { PAINT, GLOSS, BLACK, CLAD, CHROME, SILVER, SEAM, LENS, HEAD, DRL, AMBER, TAIL, SMOKE, CLEAR, WHITE } = M;
 const DARKCHROME = { color: '#4a4e52', rough: 0.22, metal: 0.9 }, MESH = { color: '#2b2d30', rough: 0.35, metal: 0.4 }, RED = { color: '#7a0d0c', rough: 0.12, em: EM.tail }, SKID = { color: '#b9bdc0', rough: 0.45, metal: 0.4 };
@@ -120,6 +120,25 @@ export const CARSPEC = {
       F.pair(-1, [[44, 0.880], [62, 0.835], [86, 0.835], [100, 0.88]], [[44, 0.955], [62, 0.985], [86, 0.990], [106, 0.985]], SMOKE, 0.006); F.pair(-1, [[48, 0.935], [96, 0.945]], [[48, 0.955], [96, 0.965]], TAIL, 0.011); for (const w of [56, 68, 80]) F.pair(-1, [[w, 0.855], [w + 7, 0.855]], [[w + 3, 0.920], [w + 10, 0.920]], TAIL, 0.010);
       hatchDoor(F, 50, 0.68, 1.05); wiper(F, F.S); badge(F, -1, 0.955, 0.038, 1.4); F.span(-1, [[0, 0.26], [76, 0.275]], [[0, 0.600], [70, 0.59]], CLAD, 0.006); reflect(F, 56, 70, 0.52);
     } },
+  // 911 Carrera (992): rear-engined silhouette, low nose, wide rear haunches and the full-width tail lamp.
+  // Dimensions follow Porsche's 2024 Carrera technical sheet: 4542 x 1852 x 1302 mm, 2450 mm wheelbase.
+  porsche911: { L: 4.542, W: 1.852, H: 1.302, wr: 0.340, ww: 0.225, zf: 1.225, zr: -1.225, sill: 0.145, kf: 0.58, kr: 0.31, nf: 4.2, nr: 4.6, cab: [-1.84, -1.50, 0.28, 1.28], kF: 0.22, kR: 0.11, roofW: 1.36, crown: 0.040, ribs: 0.008, flare: 0.026, bulge: 0.055, beltIn: 0.955,
+    belt: [[-2.271, 0.735], [-2.06, 0.815], [-1.72, 0.895], [-1.25, 0.935], [-0.64, 0.945], [-0.02, 0.925], [0.56, 0.885], [1.05, 0.820], [1.48, 0.735], [1.82, 0.635], [2.08, 0.505], [2.271, 0.405]], front: [[0.13, 0.10], [0.22, 0.040], [0.38, 0.008], [0.58, 0], [0.75, 0.018], [0.89, 0.062], [1.0, 0.145]], rear: [[0.13, 0.085], [0.25, 0.018], [0.43, 0], [0.61, 0.008], [0.80, 0.030], [0.98, 0.075]], rail: [[-1.84, 1.055], [-1.52, 1.195], [-0.98, 1.275], [-0.28, 1.300], [0.20, 1.275], [0.56, 1.190], [0.86, 1.070]],
+    win: { a: 0.035, b: 0.975, lo: [[0, 0.028], [0.64, 0.045], [0.82, 0.14], [0.975, 0.52]], hi: [[0, 0.90], [0.57, 0.90], [0.82, 0.82], [0.975, 0.66]], pillars: [[0.47, 0.505]] }, rearGlass: [0.075, 0.915, 60], doors: [0.78, -1.08, -1.32], handles: [-0.18], handleY: 0.76, pelvis: 0.46, hipZ: 0.10, legroom: 0.70, trim: { color: '#232326', rough: 0.72 }, mirror: GLOSS, dPillar: GLOSS,
+    face(F) {
+      // Four-point LED headlamps in the front fenders, plus the three low intake openings.
+      for (const r of [[0.158, LENS], [0.138, GLOSS], [0.106, HEAD], [0.066, DRL], [0.036, GLOSS]]) F.disc(1, 56, 0.735, r[0], r[1], 0.010);
+      F.mid(1, 20, 0.285, 0.405, GLOSS, 0.006); F.bars(1, [[0, 0.295], [19, 0.300]], [[0, 0.392], [19, 0.397]], 3, 0.010, MESH, 0.012);
+      F.pair(1, [[29, 0.265], [43, 0.225], [60, 0.230], [72, 0.285]], [[29, 0.405], [45, 0.445], [62, 0.435], [73, 0.350]], GLOSS, 0.006); F.bars(1, [[32, 0.280], [44, 0.247], [60, 0.250]], [[32, 0.390], [46, 0.425], [62, 0.418]], 4, 0.010, MESH, 0.012);
+      F.pair(1, [[70, 0.305], [78, 0.285]], [[70, 0.365], [78, 0.330]], BLACK, 0.005); badge(F, 1, 0.710, 0.036, 1.18);
+
+      // Slim 911 light bar, dark engine grille and a black diffuser with four round exhausts.
+      F.span(-1, [[0, 0.875], [84, 0.845]], [[0, 0.900], [84, 0.870]], SMOKE, 0.008); F.span(-1, [[0, 0.884], [84, 0.854]], [[0, 0.897], [84, 0.867]], TAIL, 0.013);
+      F.pair(-1, [[36, 0.770], [54, 0.735], [83, 0.750]], [[36, 0.865], [54, 0.895], [83, 0.850]], SMOKE, 0.006); F.pair(-1, [[41, 0.790], [56, 0.755], [78, 0.770]], [[41, 0.808], [56, 0.778], [78, 0.790]], TAIL, 0.012);
+      F.span(-1, [[0, 0.952], [57, 0.925]], [[0, 0.990], [57, 0.962]], GLOSS, 0.006); F.bars(-1, [[0, 0.954], [54, 0.928]], [[0, 0.986], [54, 0.960]], 5, 0.008, MESH, 0.011);
+      F.mid(-1, 24, 0.205, 0.335, GLOSS, 0.007); F.pair(-1, [[37, 0.215], [48, 0.185], [70, 0.205]], [[37, 0.345], [48, 0.370], [70, 0.330]], BLACK, 0.006); badge(F, -1, 0.815, 0.032, 1.18);
+      if (F.hi) { for (const w of [-36, -18, 18, 36]) { const p = F.on(-1, w, 0.250, 0.018); F.k.cyl(0.043, 0.043, 0.10, { ...DARKCHROME, at: p, rot: [Math.PI / 2, 0, 0] }, 12); } F.k.box(1.10, 0.040, 0.135, { ...GLOSS, at: [0, 1.010, -2.02] }).box(0.08, 0.075, 0.070, { ...GLOSS, at: [-0.43, 0.972, -2.01] }).box(0.08, 0.075, 0.070, { ...GLOSS, at: [0.43, 0.972, -2.01] }); }
+    } },
 };
 // Delhi Police patrol car on the same people carrier the force uses for patrols
 CARSPEC.police = { ...CARSPEC.ertiga, fuel: false, face(F) {
@@ -127,7 +146,7 @@ CARSPEC.police = { ...CARSPEC.ertiga, fuel: false, face(F) {
 } };
 const sw = (S, ww) => { const h = S.W / 2 - ww / 2 - 0.022; return [[h, S.wr, S.zf, 1], [-h, S.wr, S.zf, 1], [h, S.wr, S.zr, 0], [-h, S.wr, S.zr, 0]]; };
 // name shown in the game, mass, pull, top speed (m/s), grip, wheel style, front and rear plate heights, colours sold in India
-const T = (key, name, m, acc, top, grip, wt, fy, ry, cols, o = {}) => { const S = CARSPEC[key], ww = S.ww ?? 0.185; return { name, L: S.L, W: S.W, H: S.H, m, acc, top, grip, steer: 0.61, wb: S.zf - S.zr, ww, wt, wheels: sw(S, ww), seat: [-0.35, S.pelvis - 0.93, S.hipZ], plates: [[0, fy, plateZ(S, 1, fy) + 0.020, 0, 0], [0, ry, plateZ(S, -1, ry) - 0.016, 1, 0]], make: hi => body(S, hi), cols, eng: 1.0, car: 1, ...o }; };
+const T = (key, name, m, acc, top, grip, wt, fy, ry, cols, o = {}) => { const S = CARSPEC[key], ww = S.ww ?? 0.185; return { name, L: S.L, W: S.W, H: S.H, m, acc, top, grip, steer: 0.61, wb: S.zf - S.zr, ww, wt, wheels: sw(S, ww), seat: [-0.35, S.pelvis - 0.93, S.hipZ], plates: [[0, fy, plateZ(S, 1, fy) + 0.020, 0, 0], [0, ry, plateZ(S, -1, ry) - 0.016, 1, 0]], make: hi => body(S, hi), doors: () => driverDoor(S), cols, eng: 1.0, car: 1, ...o }; };
 export const CARS = {
   wagonr: T('wagonr', 'Maruti Suzuki Wagon R', 870, 5.0, 40, 8.4, 1, 0.500, 0.775, ['#70767a', '#70767a', '#70767a', '#d8d8d3', '#d8d8d3', '#5d6266', '#22304c', '#6b1216', '#7a6a56'], { eng: 1.15 }),
   baleno: T('baleno', 'Maruti Suzuki Baleno', 940, 5.9, 46, 9.6, 2, 0.435, 0.470, ['#16294f', '#16294f', '#dadad5', '#dadad5', '#70767a', '#54585c', '#7f1016', '#b5a98f', '#0d0f13']),
@@ -138,5 +157,6 @@ export const CARS = {
   brezza: T('brezza', 'Maruti Suzuki Brezza', 1140, 5.9, 46, 9.2, 2, 0.590, 0.795, ['#a4121a', '#a4121a', '#d9dad6', '#d9dad6', '#4f5356', '#70767a', '#1c3a68', '#5b4a36'], { steer: 0.58 }),
   ertiga: T('ertiga', 'Maruti Suzuki Ertiga', 1180, 5.4, 45, 9.2, 2, 0.485, 0.800, ['#dadad5', '#dadad5', '#dadad5', '#70767a', '#4d4a45', '#57151a', '#20304f']),
   punch: T('punch', 'Tata Punch', 1020, 5.2, 42, 9.0, 2, 0.425, 0.505, ['#1c5590', '#1c5590', '#dadad5', '#dadad5', '#5a5f63', '#8c1a17', '#c96f1b', '#4b5a45'], { steer: 0.60 }),
+  porsche911: T('porsche911', 'Porsche 911 Carrera', 1520, 15.4, 82, 12.8, 2, 0.555, 0.585, ['#d7d9d5', '#101216', '#173a70', '#8d1017', '#696d70'], { steer: 0.70, eng: 0.58 }),
   police: T('police', 'Delhi Police patrol car', 1260, 7.2, 47, 9.9, 2, 0.485, 0.800, ['#dcdcd8'], { eng: 0.85 }),
 };

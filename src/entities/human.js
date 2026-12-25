@@ -5,7 +5,7 @@ import { city, cityDepth } from '../world/shared.js';
 import { clamp, lerp } from '../core/util.js';
 import { makeHats, HAT_NAMES } from './hats.js';
 
-const NB = 22, ROWS = 160, SRC = ['walk', 'run', 'idle', 'phone', 'talk', 'sit'], PROC = SRC.length, TAU = Math.PI * 2, LOD = [11, 27], CAP = [26, 48, 90];
+const NB = 22, ROWS = 300, SRC = ['walk', 'run', 'idle', 'phone', 'talk', 'sit'], PROC = SRC.length, TAU = Math.PI * 2, LOD = [11, 27], CAP = [26, 48, 90];
 const PELVIS = 0, SPINE = [1, 2, 3], NECK = 4, HEAD = 5, ARM = [[6, 7, 8, 9], [10, 11, 12, 13]], LEG = [[14, 15, 16, 17], [18, 19, 20, 21]];
 export const _c = new THREE.Color();
 export const rgb = h => { _c.set(h); return [_c.r, _c.g, _c.b]; };
@@ -44,17 +44,17 @@ export class Crowd {
   // h: { av, x,y,z,h, tilt, roll, scale, pose, skin:[r,g,b], top/bot:[r,g,b,strength], hat, hatCol }
   draw(h) {
     const A = this.av[h.av] || this.av.m08; if (this.rows >= ROWS) return; const d = Math.hypot(h.x - this.eye.x, h.y + 1 - this.eye.y, h.z - this.eye.z); let k = h.isPlayer || d < LOD[0] ? 0 : d < LOD[1] ? 1 : 2; while (k < 2 && A.lods[k].n >= CAP[k]) k++; const e = A.lods[k]; if (e.n >= e.cap) return;
-    const row = this.rows++, i = e.n++; this.pose(A, h.pose, row); this.E.set(h.tilt || 0, h.h, h.roll || 0); const s = h.scale || 1; this.M.compose(this.P.set(h.x, h.y, h.z), this.Q.setFromEuler(this.E), this.S.set(s, s, s)); e.m.setMatrixAt(i, this.M); e.at.iRow.array[i] = row; e.at.iSkin.array.set(h.skin, i * 3); const t = e.at.iTop.array, b = e.at.iBot.array; for (let j = 0; j < 3; j++) { t[i * 4 + j] = h.top ? h.top[j] : 0; b[i * 4 + j] = h.bot ? h.bot[j] : 0; } t[i * 4 + 3] = h.top ? h.top[3] ?? 1 : 0; b[i * 4 + 3] = h.bot ? h.bot[3] ?? 1 : 0;
+    const row = this.rows++, i = e.n++; this.pose(A, h.pose, row, h.hold, h.scale || 1); this.E.set(h.tilt || 0, h.h, h.roll || 0); const s = h.scale || 1; this.M.compose(this.P.set(h.x, h.y, h.z), this.Q.setFromEuler(this.E), this.S.set(s, s, s)); e.m.setMatrixAt(i, this.M); e.at.iRow.array[i] = row; e.at.iSkin.array.set(h.skin, i * 3); const t = e.at.iTop.array, b = e.at.iBot.array; for (let j = 0; j < 3; j++) { t[i * 4 + j] = h.top ? h.top[j] : 0; b[i * 4 + j] = h.bot ? h.bot[j] : 0; } t[i * 4 + 3] = h.top ? h.top[3] ?? 1 : 0; b[i * 4 + 3] = h.bot ? h.bot[3] ?? 1 : 0;
     if (h.hat) { const T = this.hats[h.hat]; if (T.n < T.cap) { const o = (row * NB * 3 + HEAD * 3) * 4, B = this.bones; this.H.set(B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5], B[o + 6], B[o + 7], B[o + 8], B[o + 9], B[o + 10], B[o + 11], 0, 0, 0, 1); this.H.multiply(_m.makeTranslation(A.rest[HEAD * 3], A.rest[HEAD * 3 + 1], A.rest[HEAD * 3 + 2])); this.H.premultiply(this.M); T.m.setMatrixAt(T.n, this.H); T.m.setColorAt(T.n, _c.setRGB(...(h.hatCol || [1, 1, 1]))); T.n++; } }
   }
   end() { this.tex.needsUpdate = true; for (const e of this.meshes) { e.m.count = e.n; e.m.visible = e.n > 0; if (e.n) { e.m.instanceMatrix.needsUpdate = true; for (const a in e.at) e.at[a].needsUpdate = true; } } for (const n of HAT_NAMES) { const T = this.hats[n]; T.m.count = T.n; T.m.visible = T.n > 0; if (T.n) { T.m.instanceMatrix.needsUpdate = true; if (T.m.instanceColor) T.m.instanceColor.needsUpdate = true; } } }
   // Blend the active animations into one skeleton and write it to the bone texture
-  pose(A, p, row) {
+  pose(A, p, row, hold, size) {
     const C = this.d.clips, R = this.R, X = this.X; R.fill(0); let px = 0, py = 0, pz = 0, tot = 0; const w = p.w;
     const add = (Q, o, k) => { for (let b = 0; b < NB; b++) { const i = b * 4, j = o + i, s = R[i] * Q[j] + R[i + 1] * Q[j + 1] + R[i + 2] * Q[j + 2] + R[i + 3] * Q[j + 3] < 0 ? -k : k; R[i] += Q[j] * s; R[i + 1] += Q[j + 1] * s; R[i + 2] += Q[j + 2] * s; R[i + 3] += Q[j + 3] * s; } };
     for (let s = 0; s < PROC; s++) { if (w[s] < .004) continue; const c = C[SRC[s]][A.sex]; let f; if (c.loop) f = ((p.ph / TAU - .25) % 1 + 1) % 1 * c.n; else { const u = (p.t / c.dur) % 2, t = (u + 2) % 2; f = (t > 1 ? 2 - t : t) * (c.n - 1); } const a = Math.floor(f) % c.n, b = c.loop ? (a + 1) % c.n : Math.min(a + 1, c.n - 1), k = f - Math.floor(f); add(c.W, a * NB * 4, w[s] * (1 - k)); add(c.W, b * NB * 4, w[s] * k); const P = c.P, u = w[s] * A.leg; px += (P[a * 3] * (1 - k) + P[b * 3] * k) * u; py += (P[a * 3 + 1] * (1 - k) + P[b * 3 + 1] * k) * u; pz += (P[a * 3 + 2] * (1 - k) + P[b * 3 + 2] * k) * u; tot += w[s]; }
     if (w[PROC] > .004) { add(joints(C.idle[A.sex].W, p), 0, w[PROC]); py += A.rest[1] * w[PROC]; tot += w[PROC]; }
-    if (tot < .004) { add(C.idle[A.sex].W, 0, 1); py = A.rest[1]; tot = 1; } if (p.up > .02) { const I = C.idle[A.sex].W, [, up, fo, ha] = ARM[1], mix = (b, Q) => { const i = b * 4, s = (R[i] * Q[0] + R[i + 1] * Q[1] + R[i + 2] * Q[2] + R[i + 3] * Q[3] < 0 ? -1 : 1) * p.up * tot; for (let j = 0; j < 4; j++) R[i + j] = R[i + j] * (1 - p.up) + Q[j] * s; }; qmul(_d, 0, rx(_a, -1.15), 0, rz(_b, -.55), 0); mix(up, (qmul(_q, 0, _d, 0, I, up * 4), _q)); qmul(_a, 0, _d, 0, rx(_b, -1.05), 0); mix(fo, (qmul(_q, 0, _a, 0, I, fo * 4), _q)); mix(ha, (qmul(_q, 0, _a, 0, I, ha * 4), _q)); } X[0] = px / tot; X[1] = py / tot; X[2] = pz / tot; const B = this.bones, V = A.inv, par = this.d.parent; let o = row * NB * 12;
+    if (tot < .004) { add(C.idle[A.sex].W, 0, 1); py = A.rest[1]; tot = 1; } if (p.up > .02) { const I = C.idle[A.sex].W, [, up, fo, ha] = ARM[1], mix = (b, Q) => { const i = b * 4, s = (R[i] * Q[0] + R[i + 1] * Q[1] + R[i + 2] * Q[2] + R[i + 3] * Q[3] < 0 ? -1 : 1) * p.up * tot; for (let j = 0; j < 4; j++) R[i + j] = R[i + j] * (1 - p.up) + Q[j] * s; }; qmul(_d, 0, rx(_a, -1.15), 0, rz(_b, -.55), 0); mix(up, (qmul(_q, 0, _d, 0, I, up * 4), _q)); qmul(_a, 0, _d, 0, rx(_b, -1.05), 0); mix(fo, (qmul(_q, 0, _a, 0, I, fo * 4), _q)); mix(ha, (qmul(_q, 0, _a, 0, I, ha * 4), _q)); } X[0] = px / tot; X[1] = py / tot; X[2] = pz / tot; if (hold) this.reach(A, hold, size); const B = this.bones, V = A.inv, par = this.d.parent; let o = row * NB * 12;
     for (let b = 0; b < NB; b++, o += 12) {
       const i = b * 4, l = 1 / (Math.hypot(R[i], R[i + 1], R[i + 2], R[i + 3]) || 1); R[i] *= l; R[i + 1] *= l; R[i + 2] *= l; R[i + 3] *= l;
       if (b) { const j = par[b], q = j * 4, x = A.off[b * 3], y = A.off[b * 3 + 1], z = A.off[b * 3 + 2], qx = R[q], qy = R[q + 1], qz = R[q + 2], qw = R[q + 3], tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x); X[b * 3] = X[j * 3] + x + qw * tx + qy * tz - qz * ty; X[b * 3 + 1] = X[j * 3 + 1] + y + qw * ty + qz * tx - qx * tz; X[b * 3 + 2] = X[j * 3 + 2] + z + qw * tz + qx * ty - qy * tx; }
@@ -63,6 +63,18 @@ export class Crowd {
     }
   }
 }
+// Put hands and feet exactly where they belong. hold: hand / foot = [x, y, z] of the left wrist and ankle measured from
+// the body's own origin (the right side is mirrored), knee / elbow = the way the joint points, yaw / pitch = how the hand lies on a grip, toe = foot tilt, only = just the left (0) or right (1) side
+Crowd.prototype.reach = function (A, hold, size) {
+  const R = this.R, X = this.X, par = this.d.parent, I = this.d.clips.idle[A.sex].W; for (let b = 0; b < NB; b++) { const i = b * 4, l = 1 / (Math.hypot(R[i], R[i + 1], R[i + 2], R[i + 3]) || 1); for (let j = 0; j < 4; j++) R[i + j] *= l; }
+  const at = b => { const j = par[b]; _v.set(A.off[b * 3], A.off[b * 3 + 1], A.off[b * 3 + 2]).applyQuaternion(_r.fromArray(R, j * 4)); for (let e = 0; e < 3; e++) X[b * 3 + e] = X[j * 3 + e] + _v.getComponent(e); }; for (let b = 1; b < NB; b++) at(b);
+  const get = (b, v) => v.fromArray(X, b * 3), turn = (b, to, a, c) => { _r.setFromUnitVectors(get(c, _u).sub(get(a, _v)).normalize(), to); _s.fromArray(R, b * 4).premultiply(_r).toArray(R, b * 4); };
+  const limb = (a, b, c, t, pole, s) => { get(a, _A); const la = get(b, _u).distanceTo(_A), lb = get(c, _v).distanceTo(_u); _D.set(t[0] * s, t[1], t[2]).divideScalar(size).sub(_A); const d = Math.min(_D.length(), la + lb - 0.004); _D.normalize(); _P.set(pole[0] * s, pole[1], pole[2]); _P.addScaledVector(_D, -_P.dot(_D)).normalize(); const k = clamp((la * la + d * d - lb * lb) / (2 * la * d), -1, 1); _K.copy(_A).addScaledVector(_D, la * k).addScaledVector(_P, la * Math.sqrt(1 - k * k)); _T.copy(_A).addScaledVector(_D, d);
+    turn(a, _N.copy(_K).sub(_A).normalize(), a, b); at(b); at(c); turn(b, _N.copy(_T).sub(_K).normalize(), b, c); at(c); };
+  for (let q = 0; q < 2; q++) { if (hold.only !== undefined && hold.only !== q) continue; const s = q ? -1 : 1; if (hold.foot) { const [th, ca, ft, to] = LEG[q]; limb(th, ca, ft, hold.foot, hold.knee, s); _s.setFromEuler(_e.set(hold.toe || 0, s * (hold.out || 0), 0)); for (const b of [ft, to]) _r.fromArray(I, b * 4).premultiply(_s).toArray(R, b * 4); }
+    if (hold.hand) { const [, up, fo, ha] = ARM[q]; limb(up, fo, ha, hold.hand, hold.elbow, s); /* fingers over the grip, palm down */ const a = hold.yaw * s, c = Math.cos(hold.pitch), n = Math.sin(hold.pitch); _F.set(Math.sin(a) * c, -n, Math.cos(a) * c); _N.set(Math.sin(a) * -n, -c, Math.cos(a) * -n); _T.crossVectors(_F, _N).negate(); _m.makeBasis(_u.copy(_N).multiplyScalar(-s), _v.copy(_F).negate(), _T.multiplyScalar(s)); _s.setFromRotationMatrix(_m); _r.fromArray(I, ha * 4).premultiply(_s).toArray(R, ha * 4); } }
+};
+const _v = new THREE.Vector3(), _u = new THREE.Vector3(), _A = new THREE.Vector3(), _D = new THREE.Vector3(), _P = new THREE.Vector3(), _K = new THREE.Vector3(), _T = new THREE.Vector3(), _N = new THREE.Vector3(), _F = new THREE.Vector3(), _r = new THREE.Quaternion(), _s = new THREE.Quaternion(), _e = new THREE.Euler();
 const _m = new THREE.Matrix4(), _q = new Float32Array(4), J = new Float32Array(NB * 4), _a = new Float32Array(4), _b = new Float32Array(4), _d = new Float32Array(4);
 // Hand-set joint angles, bent away from the relaxed standing pose
 const rx = (o, a) => { o[0] = Math.sin(a / 2); o[1] = o[2] = 0; o[3] = Math.cos(a / 2); return o; }, rz = (o, a) => { o[0] = o[1] = 0; o[2] = Math.sin(a / 2); o[3] = Math.cos(a / 2); return o; };
@@ -80,6 +92,8 @@ const go = (p, k, i, v = 1) => { G.fill(0); G[i] = v; k = clamp(k); for (let j =
 const set = (p, k, a) => { T.set(a); const fresh = p.w[PROC] < .05, q = fresh ? 1 : clamp(k); for (let i = 0; i < 12; i++) p[i] = lerp(p[i], T[i], q); go(p, k, PROC); return 0; };
 // One full step cycle covers this many metres
 export const stride = (run, scale = 1) => lerp(1.5, 3.15, run) * scale;
+// time, hip height, hip distance from where the feet were, tilt, joint angles
+const RISE = [[0, .11, -.93, -1.571, [.15, .3, -.1, .5, .4, .4, -.3, .6, 0, .1, .9, .7]], [.30, .14, -.93, -.38, [1.22, .40, 1.32, 1.0, -.75, .15, -.8, .2, .22, .1, .32, .32]], [.50, .20, -.88, -.02, [1.85, 2.0, 1.65, 1.6, -.4, .3, -.85, .15, .35, 0, .25, .35]], [.70, .42, -.76, .32, [2.02, 2.28, 1.55, 2.02, .75, .5, .45, .7, .35, -.2, .12, .15]], [1, .93, -.55, 0, [.05, .1, -.05, .08, .08, .25, .06, .3, .02, 0, .06, .06]]];
 export const POSE = {
   walk(p, ph, run, k = 1) { p.ph = ph; G.fill(0); G[0] = 1 - run; G[1] = run; k = clamp(k); for (let j = 0; j <= PROC; j++) p.w[j] = lerp(p.w[j], G[j], k); return 0; },
   idle(p, t, k) { p.t = t; return go(p, k, 2); }, phone(p, t, k) { p.t = t; return go(p, k, 3); }, talk(p, t, k) { p.t = t; return go(p, k, 4); }, sit(p, t, k) { p.t = t; return go(p, k, 5); },
@@ -95,5 +109,11 @@ export const POSE = {
   punch(p, t, right) { const e = Math.sin(Math.min(1, t) * Math.PI), a = .7 + e * .75, b = 1.9 - e * 1.75; set(p, .45, [.3, .25, -.35, .3, right ? .7 : a, right ? 1.9 : b, right ? a : .7, right ? b : 1.9, .12 + e * .12, 0, .05, .05]); return -.03; },
   lying(p, k) { return set(p, k, [.15, .3, -.1, .5, .4, .4, -.3, .6, 0, .1, .9, .7]); },
   fall(p, t, k) { return set(p, k, [.5 + Math.sin(t * 9) * .6, .9, -.3 - Math.sin(t * 8) * .6, .7, 1.4 + Math.sin(t * 11) * .8, .6, .9 + Math.cos(t * 10) * .9, .5, -.1, .2, .9, .9]); },
+  // getting up off your back: sit, gather the feet in, squat, stand. Returns how to place the body: tilt, height, metres forward
+  rise(p, t) { const K = RISE; let i = 1; while (i < K.length - 1 && t > K[i][0]) i++; const a = K[i - 1], b = K[i], u = clamp((t - a[0]) / (b[0] - a[0])), e = u * u * (3 - 2 * u), m = j => lerp(a[j], b[j], e); set(p, 1, a[4].map((v, j) => lerp(v, b[4][j], e))); const tilt = m(3), r = 0.93; return { tilt, y: m(1) - r * Math.cos(tilt), z: m(2) - r * Math.sin(tilt) }; },
+  // both hands on somebody, haul them out, let go to the side
+  pull(p, t, k) { const a = clamp(t / .35), b = clamp((t - .35) / .3), c = clamp((t - .7) / .3), m = (x, y, z, w) => lerp(lerp(lerp(x, y, a), z, b), w, c); return set(p, k, [m(.1, .55, .1, .05), m(.1, .6, .3, .1), m(0, -.35, .45, 0), m(.1, .35, .6, .1), m(.3, 1.45, 1.1, .2), m(.4, .12, .75, .3), m(.3, 1.4, 1.5, .2), m(.4, .15, .35, .3), m(.02, .38, -.08, .02), 0, m(.1, .08, .35, .08), m(.1, .08, .55, .08)]); },
+  // hand to a door handle
+  handle(p, t, k) { const e = Math.sin(clamp(t) * Math.PI * .5); return set(p, k, [.08, .12, -.10, .15, .15, .3, .35 + e * .55, .75 - e * .45, .06, .15, .06, .10]); },
   hands(p, t, k) { return set(p, k, [.05, .1, -.05, .05, 2.6, .7, 2.6, .7, .05, 0, .25, .25]); },
 };

@@ -98,5 +98,10 @@ export function body(S, hi) {
   if (S.antenna && hi) k.cyl(0.0025, 0.004, 0.40, { ...BLACK, at: [0, H + 0.13, S.antenna], rot: [S.antRot ?? -0.75, 0, 0] }, 5);
   S.face(F); orient(); return k;
 }
+// Outline of the driver's door: panel below the window line, window frame above it, sloping with the windscreen
+export function driverDoor(S) {
+  const belt = curve(S.belt), rail = curve(S.rail), [c0, c1, c2, c3] = S.cab, kF = S.kF ?? 0.34, kR = S.kR ?? 0.20, [z1, z0] = S.doors, HW = S.W / 2, y0 = (S.sill ?? 0.21) + 0.10, zAt = (u, h) => lerp(lerp(c3, c2, h) + 0.035 * Math.sin(Math.PI * h) - kF, lerp(c0, c1, h) - (S.bulge ?? 0.03) * Math.sin(Math.PI * h) + kR, u), a = S.win.a * 0.55, b0 = belt(z0) - 0.002, b1 = belt(z1) - 0.002, bz = Math.min(z1, zAt(a, 0)), top = 0.955, zt = zAt(a, top), yt = z => lerp(belt(z), rail(z), top), H = z => rail(z) - belt(z);
+  return [{ side: -1, zones: [[[z0, y0], [z1, y0], [z1, b1], [z0, b0]], [[z0, b0], [bz, lerp(b0, b1, (bz - z0) / (z1 - z0))], [zt, yt(zt)], [z0, yt(z0)]]], out: y => { const h = clamp((y - b0) / H(z0)); return lerp(HW * 0.80, S.roofW / 2 * 0.88, h); }, whole: (x, y, z) => x > HW + 0.012 && y > b1 - 0.07 && z > z0 && z < z1 + 0.3, hx: -HW * 0.965, hz: z1, turn: 1.10, card: { d: 0.055, y: b1 - 0.01, col: [0.035, 0.032, 0.029] } }];
+}
 // Where the driver's hips and the plates go
 export const plateZ = (S, end, y) => end > 0 ? S.L / 2 - curve(S.front)(y) : -(S.L / 2 - curve(S.rear)(y));

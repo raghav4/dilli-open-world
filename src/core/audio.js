@@ -24,6 +24,13 @@ export class Audio {
   // fist or boot on sheet metal
   thud() { this.burst({ t: 0.16, f: 240, to: 70, type: 'lowpass', g: 0.8 }); this.tone(196, 0.22, 0.10, 'triangle', 150); this.tone(417, 0.10, 0.04, 'square', 380); }
   glass(k = 1) { for (let i = 0; i < 7; i++) this.tone(2400 + Math.random() * 4200, 0.05 + Math.random() * 0.16, 0.022 * k, 'triangle', 1900 + Math.random() * 2000, Math.random() * 0.28); this.burst({ t: 0.22, f: 5200, to: 3000, Q: 0.7, g: 0.16 * k }); }
+  // car door: click of the handle, the latch letting go and a creak; then the slam. Buses hiss and fold
+  handle() { this.burst({ t: 0.035, f: 3200, to: 1800, Q: 2, g: 0.35 }); this.tone(1250, 0.03, 0.05, 'square', 700); }
+  doorOpen(bus, d = 0) { const k = 1 / (1 + d * 0.12); if (bus) { this.burst({ t: 0.55, f: 5200, to: 2300, Q: 0.6, g: 0.42 * k }); this.burst({ t: 0.30, f: 420, to: 160, type: 'lowpass', g: 0.35 * k }); [0.05, 0.33].forEach(w => this.tone(310, 0.07, 0.06 * k, 'square', 190, w)); return; } this.burst({ t: 0.07, f: 1500, to: 420, Q: 1.2, g: 0.75 * k }); this.tone(145, 0.09, 0.30 * k, 'triangle', 80); this.tone(520, 0.20, 0.020 * k, 'sawtooth', 690, 0.06); this.tone(780, 0.14, 0.012 * k, 'sawtooth', 930, 0.10); }
+  doorShut(bus, d = 0) { const k = 1 / (1 + d * 0.12); if (bus) { this.burst({ t: 0.45, f: 2600, to: 4600, Q: 0.6, g: 0.34 * k }); this.tone(170, 0.12, 0.25 * k, 'square', 90, 0.32); this.tone(120, 0.14, 0.25 * k, 'sine', 60, 0.34); return; } this.burst({ t: 0.16, f: 340, to: 60, type: 'lowpass', g: 1.5 * k }); this.tone(92, 0.16, 0.55 * k, 'sine', 44); this.burst({ t: 0.05, f: 2100, to: 900, Q: 1, g: 0.5 * k }); this.tone(236, 0.06, 0.09 * k, 'square', 150, 0.012); this.burst({ t: 0.10, f: 900, to: 500, Q: 3, g: 0.10 * k }); }
+  // settling on to a seat, a body landing on tarmac
+  sit() { this.burst({ t: 0.16, f: 620, to: 180, type: 'lowpass', g: 0.28 }); this.tone(330, 0.10, 0.012, 'sawtooth', 250, 0.03); }
+  land(v, d = 0) { const k = clamp(v / 6, 0.25, 1) / (1 + d * 0.10); this.burst({ t: 0.20, f: 260, to: 55, type: 'lowpass', g: 1.3 * k }); this.tone(78, 0.14, 0.5 * k, 'sine', 40); this.burst({ t: 0.32, f: 1500, to: 700, Q: 0.5, g: 0.16 * k }); }
   door() { this.burst({ t: 0.09, f: 300, to: 90, type: 'lowpass', g: 0.6 }); this.tone(180, 0.07, 0.15, 'square', 90); }
   ok() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.28, 0.14, 'triangle', f, i * 0.09)); }
   bad() { [330, 277, 220, 165].forEach((f, i) => this.tone(f, 0.4, 0.16, 'sawtooth', f * 0.97, i * 0.16)); }
