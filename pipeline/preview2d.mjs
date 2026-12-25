@@ -1,10 +1,11 @@
 // Quick 2D sanity plot of the raw OSM data -> SVG
 import fs from 'fs';
+import { gunzipSync } from 'zlib';
 const R = +(process.argv[2] || 420), out = process.argv[3] || 'pipeline/raw/preview.svg';
 const LAT0 = 28.63282, LON0 = 77.21954;
 const kx = 111320 * Math.cos(LAT0 * Math.PI / 180), kz = 110800;
 const P = g => [(g.lon - LON0) * kx, -(g.lat - LAT0) * kz];
-const E = JSON.parse(fs.readFileSync('pipeline/raw/cp_osm.json')).elements;
+const E = JSON.parse(gunzipSync(fs.readFileSync('pipeline/raw/delhi_osm.json.gz'))).elements;
 let s = '';
 const path = (g, close) => 'M' + g.map(q => P(q).map(v => v.toFixed(1)).join(',')).join('L') + (close ? 'Z' : '');
 const W = { secondary: 12, tertiary: 10, residential: 6, living_street: 5, service: 3, pedestrian: 4, unclassified: 6, secondary_link: 6 };

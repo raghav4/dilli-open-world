@@ -8,6 +8,7 @@ html,body{margin:0;height:100%;background:#0c0e0f;overflow:hidden;font-family:va
 .clock{font-size:20px;font-weight:600}
 .cash{font-size:32px;font-weight:700;line-height:1.1;color:#a9e0b0}
 .stars{font-size:26px;letter-spacing:3px;line-height:1.2;margin-right:-3px}
+.hunt{display:none;margin-top:2px;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000c;color:#9fe0b4} .hunt.on{display:block} .hunt.hot{color:#ff8b8b} .hunt u{display:block;width:118px;height:4px;margin:5px 0 0 auto;border-radius:2px;background:#0008;overflow:hidden;text-decoration:none} .hunt u i{display:block;height:100%;background:#7fd39a} .hunt.hot u i{background:#e5484d}
 .stars i{font-style:normal;color:rgba(255,255,255,.22)} .stars i.on{color:var(--haldi)} .stars.none{visibility:hidden} .stars.blink i.on{animation:bl .8s steps(2) infinite}
 @keyframes bl{50%{opacity:.25}}
 .mini{position:absolute;left:24px;bottom:24px;width:200px}
@@ -16,6 +17,7 @@ html,body{margin:0;height:100%;background:#0c0e0f;overflow:hidden;font-family:va
 .where{position:absolute;left:246px;bottom:32px;font-size:20px;font-weight:600}
 .speed{position:absolute;right:26px;bottom:24px;text-align:right;opacity:0;transition:opacity .25s;font-variant-numeric:tabular-nums} .speed.on{opacity:1}
 .speed b{font-size:54px;line-height:.9;font-weight:700} .speed span{font-size:17px;margin-left:6px} .speed em{display:block;font-style:normal;font-size:16px;margin-top:6px}
+.speed u{display:block;width:150px;height:6px;margin:7px 0 0 auto;border-radius:3px;background:#0008;overflow:hidden;text-decoration:none} .speed u i{display:block;height:100%;background:#f3b63f;border-radius:3px} .speed u.low i{background:#e5484d}
 .goal,.timer,.hint,.note,.sub{opacity:0;transition:opacity .25s} .goal.on,.timer.on,.hint.on,.note.on,.sub.on{opacity:1}
 .goal{position:absolute;top:24px;left:26px;max-width:38vw;font-size:21px;font-weight:600;padding-left:14px;border-left:4px solid var(--haldi)}
 .timer{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}

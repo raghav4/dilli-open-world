@@ -1,6 +1,6 @@
 // Trees grown branch by branch, blades of grass around the camera, and fallen leaves.
 import * as THREE from 'three';
-import { city, cityDepth, U, MAP_SIZE } from './shared.js';
+import { city, cityDepth, U, mapUV } from './shared.js';
 import { rng, Grid } from '../core/util.js';
 
 const NEAR = 46; // metres within which a tree gets its full set of leaves and branches
@@ -66,14 +66,14 @@ export function buildTrees(world, T, scene) {
   const tiles = new Map(); for (const t of world.trees) { const h = Math.abs((Math.sin(t[0] * 12.9 + t[1] * 78.2) * 43758.5) % 1), k = h < .28 ? 0 : h < .55 ? 1 : h < .83 ? 2 : 3, key = Math.floor(t[0] / 280) + ',' + Math.floor(t[1] / 280) + ',' + k; if (!tiles.has(key)) tiles.set(key, []); tiles.get(key).push(t); combos[k].at.add(t, t[0], t[1]); world.addPost(t[0], t[1], k === 2 ? .42 : k === 3 ? .2 : .27, 6); }
   const L = []; for (const [key, list] of tiles) { const c = combos[+key.split(',')[2]], a = inst(c.mid, c.lm, ld[0], list.length), b = inst(c.far, c.lm, ld[0], list.length), s = inst(c.stem, bm[0], bd[0], list.length); for (const o of [a, b, s]) { list.forEach((t, i) => o.setMatrixAt(i, mat(t))); o.computeBoundingSphere(); scene.add(o); } L.push({ a, b, s, x: a.boundingSphere.center.x, z: a.boundingSphere.center.z, r: a.boundingSphere.radius }); }
   for (const c of combos) { c.L = inst(c.near, c.ln, ld[1], 90); c.B = inst(c.trunk, bm[1], bd[1], 90); for (const o of [c.L, c.B]) { o.frustumCulled = false; o.count = 0; scene.add(o); } }
-  let lx = 1e9, lz = 1e9; return (x, z) => { for (const t of L) { const d = Math.hypot(t.x - x, t.z - z) - t.r; t.a.visible = d < 90; t.b.visible = !t.a.visible; t.s.visible = d < 330; } if (Math.hypot(x - lx, z - lz) < 4) return; lx = x; lz = z; for (const c of combos) { let n = 0; c.at.near(x, z, NEAR + 6, t => { if (n < 90 && Math.hypot(t[0] - x, t[1] - z) < NEAR + 6) { mat(t); c.L.setMatrixAt(n, M); c.B.setMatrixAt(n++, M); } }); c.L.count = c.B.count = n; c.L.visible = c.B.visible = n > 0; c.L.instanceMatrix.needsUpdate = c.B.instanceMatrix.needsUpdate = true; } };
+  let lx = 1e9, lz = 1e9; return (x, z) => { for (const t of L) { const d = Math.hypot(t.x - x, t.z - z) - t.r; t.a.visible = d < 90; t.b.visible = !t.a.visible && d < 1500; t.b.castShadow = d < 260; t.s.visible = d < 330; } if (Math.hypot(x - lx, z - lz) < 4) return; lx = x; lz = z; for (const c of combos) { let n = 0; c.at.near(x, z, NEAR + 6, t => { if (n < 90 && Math.hypot(t[0] - x, t[1] - z) < NEAR + 6) { mat(t); c.L.setMatrixAt(n, M); c.B.setMatrixAt(n++, M); } }); c.L.count = c.B.count = n; c.L.visible = c.B.visible = n > 0; c.L.instanceMatrix.needsUpdate = c.B.instanceMatrix.needsUpdate = true; } };
 }
 
 // ---- grass: every blade belongs to a square that follows the camera; the ground map says where it may stand
 export function buildGrass(scene) {
   const PARS = `attribute vec3 aOff; uniform sampler2D uMap,uNoise; uniform vec3 uEye; uniform float uL,uH; varying vec4 vG;`, group = [];
   const pos = /* glsl */`
-    vec2 g0=aOff.xy*uL, wp=g0+floor((uEye.xz-g0)/uL+.5)*uL; vec4 gm=texture2D(uMap,wp/${MAP_SIZE}.+.5); float gs=(gm.g*255.-128.)/15.8, rd=(gm.r*255.-128.)/15.8, dd=distance(wp,uEye.xz);`;
+    vec2 g0=aOff.xy*uL, wp=g0+floor((uEye.xz-g0)/uL+.5)*uL; vec4 gm=texture2D(uMap,${mapUV('wp')}); float gs=(gm.g*255.-128.)/15.8, rd=(gm.r*255.-128.)/15.8, dd=distance(wp,uEye.xz);`;
   const layer = (count, L, H, blades, w) => {
     const r = rng(count), g = new THREE.InstancedBufferGeometry(), p = [], h = []; for (let b = 0; b < blades; b++) { const a = b / blades * 6.283 + r() * 1.5, x = Math.cos(a + 1.9) * .035 * (b ? 1 : 0), z = Math.sin(a + 1.9) * .035 * (b ? 1 : 0), dx = Math.cos(a) * w, dz = Math.sin(a) * w, bx = -Math.sin(a) * .5, bz = Math.cos(a) * .5, q = (s, y, k) => { p.push(x + dx * s + bx * H * k * y, y * (.75 + .25 * Math.cos(b * 2.1)), z + dz * s + bz * H * k * y); h.push(y); }; q(-1, 0, 0); q(1, 0, 0); q(.72, .55, .5); q(-1, 0, 0); q(.72, .55, .5); q(-.72, .55, .5); q(-.72, .55, .5); q(.72, .55, .5); q(0, 1, 1.1); }
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); const o = new Float32Array(count * 3); for (let i = 0; i < o.length; i++) o[i] = r(); g.setAttribute('aOff', new THREE.InstancedBufferAttribute(o, 3)); g.instanceCount = count;

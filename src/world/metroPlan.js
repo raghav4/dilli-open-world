@@ -8,7 +8,6 @@ export const ZV = Math.sqrt(VR * VR - VX * VX), CW = 2.2, LR = 3.6, SW = 1.95, S
 export const PX = 12.5, PZ = 93, BX = 92, BZ0 = 4.1, BZ1 = 10.5; // platform edges
 export const dome = r => -0.75 - 3.65 * Math.pow(Math.min(1, r / RD), 1.9);
 export const HOLES = [[-10, -3.5, 5.8, 9.2, 1], [3.5, 10, -9.2, -5.8, -1]]; // stair openings from Yellow to Blue: x0 x1 z0 z1, way down
-const STATIONS = { 8: 'Shivaji Stadium', 9: 'Janpath', 17: 'Janpath', 19: 'Janpath', 10: 'Barakhamba Road', 11: 'Barakhamba Road', 12: 'Barakhamba Road', 13: 'Barakhamba Road', 14: 'Barakhamba Road', 15: 'Barakhamba Road' };
 
 // Turn each street gate so its mouth is clear, and work out where its stairs and passage go
 export function planGates(world) {
@@ -16,7 +15,7 @@ export function planGates(world) {
     const hub = Math.hypot(m[0], m[1]) < 165; let best = null;
     for (const f of [0, Math.PI]) { const h = m[2] + f, s = Math.sin(h), c = Math.cos(h), at = (x, z) => [m[0] + x * c + z * s, m[1] - x * s + z * c]; let bad = f ? 0.2 : 0; for (const [x, z] of [[0, 4.5], [0, 6], [1.5, 5], [-1.5, 5]]) { const p = at(x, z); if (world.roadSD(...p) < 0.6) bad += 1; if (world.buildSD(...p) < 1) bad += 1; } if (!best || bad < best.bad) best = { bad, h, s, c, at }; }
     m[2] = best.h; const L = best.at(0, LC), l = Math.hypot(...L), d = hub ? [-L[0] / l, -L[1] / l] : [-best.s, -best.c];
-    const g = { i, x: m[0], z: m[1], h: best.h, s: best.s, c: best.c, at: best.at, L, d, hub, len: hub ? l - RO : 15, no: hub ? (i === 18 ? 'A' : i === 16 ? 'B' : m[3]) : m[3], name: hub ? 'Rajiv Chowk' : STATIONS[i] || 'Metro' };
+    const g = { i, x: m[0], z: m[1], h: best.h, s: best.s, c: best.c, at: best.at, L, d, hub, len: hub ? l - RO : 15, no: hub ? (Math.hypot(m[0] + 77.5, m[1] + 139.2) < 6 ? 'A' : Math.hypot(m[0] + 156.8, m[1] - 21.9) < 6 ? 'B' : m[3]) : m[3], name: hub ? 'Rajiv Chowk' : m[4] || 'Metro' };
     const inPit = (x, z, o = 0.6) => { const [a, b] = local(g, x, z); return Math.abs(a) < 2.3 + o && b > -3.6 - o && b < 6; };
     world.trees = world.trees.filter(t => !inPit(t[0], t[1], 1.2)); world.lamps = world.lamps.filter(t => !inPit(t[0], t[1])); world.parked = world.parked.filter(t => !inPit(t[0], t[1], 2)); return g;
   });

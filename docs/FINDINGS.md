@@ -4,7 +4,7 @@ What we learned about the map data, the real buildings and the technology, and w
 
 Each fact is marked by where it comes from:
 
-- **[map]** measured from the OpenStreetMap data in `pipeline/raw/cp_osm.json`
+- **[map]** measured from the OpenStreetMap data in `pipeline/raw/delhi_osm.json.gz` (sections 1 to 14 were first written from a smaller extract of Connaught Place)
 - **[photo]** seen in a photo linked below
 - **[text]** stated by the linked source
 - **[estimate]** our own judgement; check before relying on it
@@ -170,10 +170,17 @@ Sources: [Wikipedia](https://en.wikipedia.org/wiki/Rajiv_Chowk_metro_station), [
 
 ## 8. Petrol pumps
 
-- OpenStreetMap marks 12 pumps in our area: 5 IndianOil, 6 Bharat Petroleum (one is named Sondhi Motors) and 1 Hindustan Petroleum **[map]**
+- The first, smaller map had 12 pumps; the map to India Gate has 20: 9 IndianOil, 9 Bharat Petroleum or unbranded, 1 Hindustan Petroleum and 1 Indraprastha Gas (IGL). 19 of them fit beside a road and are built **[map]**
 - Most are mapped as single points, so the forecourt shape is ours. `pipeline/fuel_sites.mjs` slides each one along the nearest road until it misses every building. Nine land within 7 m of the mapped spot; the other three are 15.5 to 18.6 m off.
 - Canopy colours, price boards and the "please check zero" notice follow general knowledge of each brand **[memory]**. No reference photos of the CP pumps were studied.
 - Fuel prices on the boards (petrol ₹94.77, diesel ₹87.67) are **[memory]** and may be out of date.
+
+### CNG
+
+- CNG costs ₹86.98 a kilo in Delhi since 29 August 2026 **[text]**: [Outlook](https://www.outlookindia.com/national/delhi-cng-prices-hiked-by-rs-389-per-kg-as-igl-cites-high-global-lng-costs), [Deccan Herald](https://www.deccanherald.com/business/cng-price-hiked-by-rs-389-per-kg-in-delhi-igl-4127780), [Angel One](https://www.angelone.in/news/economy/igl-raises-delhi-cng-rates-to-86-98-kg-on-rising-lng-input-costs), [All India Radio](https://newsonair.gov.in/cng-price-hiked-by-rs-3-89-kg-in-delhi-ncr/)
+- Autos, black-and-yellow taxis and buses take CNG only; private cars take petrol; e-rickshaws and the Ola are electric **[memory]**
+- One CNG station is on the map: IGL near New Delhi station **[map]**. [IndianOil's locator](https://locator.iocl.com/amp/indianoil-motorades-adhoc-petrol-pump-connaught-place-new-delhi-518427/Home) lists CNG for its pump near Shankar Market, which is weak evidence. The CNG machines at three more pumps (Janpath, and two to the west and south-west) are our choice, so that no part of the map is far from one **[estimate]**
+- The look of the CNG machines, the cylinder cage and the IGL station is ours. No logo is copied
 
 ## 9. Traffic
 
@@ -195,7 +202,6 @@ How often each of these happens is tuned by feel **[estimate]**. No traffic stud
 ## 11. Not checked yet
 
 - Delhipedia (bot check) and Wikimedia Commons search (too busy) could not be read in the first round.
-- No reference photos have been studied for Hanuman Mandir, Bangla Sahib, Jantar Mantar, Agrasen ki Baoli, the charkha or the Palika Bazaar entrance. Those models are from general knowledge.
 - Statesman House's height needs a better source than an infographic.
 - Yards and lanes behind the blocks are invented to fill gaps in the map.
 
@@ -222,7 +228,7 @@ Positions and footprints come from OpenStreetMap. Heights, ornament and colours 
 | Jai Prakash Yantra (two) | Sunken bowls of marble panels with gaps between, in a red block with a small arched room | Closed to the player |
 | Misra Yantra | Sloping red front with nested white loops, stairs on both side ramps, two arched doors, pink stone forecourt, royal palms | Small side instruments |
 | Agrasen ki Baoli | About 60 x 15 m, 103 steps (some sources say 108), two tiers of niches along each wall, four arches one above another at the end, a round well behind | Stone pattern; the niches are empty |
-| Palika Bazaar, gate 1 | Four grey steps, granite ends, folding steel gates, wide green board in Hindi and English with a 1, name board in four scripts, two globe lamps, red stone and grey panel cooling plant with a steel frame on top | The map has no gate positions, so the gate's place and direction are ours. The market below is not built |
+| Palika Bazaar, gate 1 (first version; its place was corrected, see section 16) | Four grey steps, granite ends, folding steel gates, wide green board in Hindi and English with a 1, name board in four scripts, two globe lamps, red stone and grey panel cooling plant with a steel frame on top | The market below is not built |
 | Charkha | Steel wheel of paired blades, no rim, thread from tip to tip, wire lions, dark granite block with lower wings, fluted posts and a heavy chain. About 26 x 13 ft | Its direction, and the size of the terrace |
 | National flag | 207 ft (63 m) pole, 90 x 60 ft (27.4 x 18.3 m) cloth, which usually hangs at a slant. It stands at the mapped spot, not in the middle of the park | Railing round the base |
 
@@ -257,3 +263,31 @@ Real CP is busiest around the morning and evening office rush, so the game now f
 | 2 pm | 57 | 84 | 28 km/h |
 | 7 pm | 91 | 383 | 26 km/h |
 | 11 pm | 47 | 30 | not noted |
+
+## 16. From Connaught Place to India Gate (25 and 26 December 2026)
+
+**Map.** The box is now 3.3 km × 4 km: 3,211 buildings, 2,932 road pieces, 791 footpaths and 50 metro gates **[map]**. The four Palika Bazaar gates and the block letters of Connaught Place are on this map, so both now stand where they really are. The look of the block signs is ours.
+
+**Heights.** The invented towers people noticed came from guessed heights. Heights are now read from [Google Open Buildings 2.5D Temporal](https://sites.research.google/gr/open-buildings/temporal/) (mid 2023, CC BY 4.0). For each outline we keep the median, the upper quarter and the top tenth of the measured metres in `pipeline/raw/heights.json`. Buildings finished after mid 2023 are missing from it, and those without a clear reading keep a guess by building type.
+
+| Place | What it is based on | Still judged or left out |
+|---|---|---|
+| India Gate | Mapped position and direction; 42 m high, 9.1 m archway; steps, cornice and bowl from photos | Small ornament. The names on the walls are not copied |
+| Canopy | Red plinth, paired cream columns, low dome, granite figure saluting | The figure is a plain stand-in, not a portrait |
+| National War Memorial | Rings of granite tablets and the central pillar at their mapped places | Tablets are blank; the lower level is not dug out |
+| North and South Block | Mapped outlines; red foot, cream upper floors, deep eaves, domes and towers from photos | Raisina Hill is flat here: everything stands at street level |
+| Old and new Parliament, Hyderabad House | Mapped outlines, shapes from photos | The national emblem is left out on purpose |
+| Rashtrapati Bhavan | Only its outline in the distance, beyond the edge of the map | Everything else |
+| Fences and guarded gates | None are taken from a source | Lines and gates are ours, a few metres outside each building |
+
+**Places of worship.** The list now has 81 entries, 54 of them closed off completely. Sacred Heart Cathedral, Gurdwara Rakab Ganj and the others without a model are plain stone buildings on their real outlines. They do not look like the real ones yet.
+
+**Tests on 26 December 2026.** Walking, driving and dropping in at each closed outline from 16 sides: 2,640 tries at places of worship and 1,872 at government buildings, and nobody got inside.
+
+## 17. Police, lamps and wrecks
+
+- The siren was measured from a recording the project owner linked: every 457 ms the pitch jumps to about 840 Hz and slides down to about 650 Hz, close to a plain whistle. The game works the sound out from those numbers; no recording is used.
+- The police light bar follows a photo of a Delhi police patrol car. The flash rhythm is **[estimate]**.
+- A burnt-out car keeps no whole tyres. Rubber burns away and leaves a bent rim and steel cords, and one wheel is thrown clear **[memory]**.
+- Exhaust flames above 120 km/h are a request of the project owner, not something these road cars do.
+- Where a Lamborghini or a Porsche appears (CP, Janpath and everything south of it) and how often (every four to five minutes) is our choice.

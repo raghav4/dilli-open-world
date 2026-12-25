@@ -1,6 +1,8 @@
 // All sound is synthesised: engines, horns, tyres, crashes, steps, sirens, street hum and a
 // small generative radio. No audio files.
 import { clamp, lerp } from './util.js';
+import { TemerarioSound } from './temerarioSound.js';
+import { Sirens } from './siren.js';
 export class Audio {
   constructor() { this.ctx = null; this.vol = 0.8; this.station = 0; this.next = 0; this.step = 0; }
   start() {
@@ -9,7 +11,7 @@ export class Audio {
     const loop = (buf, type, f, Q, g) => { const s = C.createBufferSource(); s.buffer = buf; s.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = Q; const a = C.createGain(); a.gain.value = g; s.connect(fl).connect(a).connect(M); s.start(); return { s, fl, a }; };
     this.hum = loop(bb, 'lowpass', 420, 0.4, 0.22); this.air = loop(nb, 'bandpass', 2600, 0.6, 0.006); this.wind = loop(nb, 'bandpass', 700, 0.5, 0); this.skid = loop(nb, 'bandpass', 1500, 5, 0); this.road = loop(bb, 'bandpass', 180, 0.7, 0); this.rail = loop(bb, 'lowpass', 240, 0.8, 0); this.rail2 = loop(nb, 'bandpass', 3100, 2.5, 0);
     const e = this.eng = { g: C.createGain(), f: C.createBiquadFilter(), o: [] }; e.g.gain.value = 0; e.f.type = 'lowpass'; e.f.frequency.value = 500; e.f.Q.value = 1.2; const sh = C.createWaveShaper(), cv = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; cv[i] = Math.tanh(x * 2.6); } sh.curve = cv; for (const [t, m, g] of [['sawtooth', 1, .5], ['square', .5, .32], ['sawtooth', 2.01, .16], ['triangle', .25, .4]]) { const o = C.createOscillator(), a = C.createGain(); o.type = t; o.frequency.value = 40; a.gain.value = g; o.connect(a).connect(sh); o.start(); e.o.push([o, m]); } sh.connect(e.f).connect(e.g).connect(M);
-    const s = this.sir = { g: C.createGain(), o: C.createOscillator() }; s.g.gain.value = 0; s.o.type = 'triangle'; s.o.frequency.value = 700; const sf = C.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 1100; s.o.connect(sf).connect(s.g).connect(M); s.o.start();
+    this.sir = new Sirens(C, M);
     const h = this.hornN = { g: C.createGain(), a: C.createOscillator(), b: C.createOscillator() }; h.g.gain.value = 0; h.a.type = h.b.type = 'sawtooth'; const hf = C.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 1300; hf.Q.value = 0.8; h.a.connect(hf); h.b.connect(hf); hf.connect(h.g).connect(M); h.a.start(); h.b.start();
     const ev = this.ev = { g: C.createGain(), a: C.createOscillator(), b: C.createOscillator() }; ev.g.gain.value = 0; ev.a.type = 'sine'; ev.b.type = 'triangle'; ev.a.connect(ev.g); ev.b.connect(ev.g); ev.g.connect(M); ev.a.start(); ev.b.start(); // the thin whine of a hub motor
     this.rad = C.createGain(); this.rad.gain.value = 0; const rf = C.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 160; this.rad.connect(rf).connect(M);
@@ -48,11 +50,38 @@ export class Audio {
   // the horns that never stop, from streets you cannot see
   far(dt, night) { if (!this.ctx) return; if ((this.farT = (this.farT || 0) - dt) > 0) return; this.farT = (0.12 + Math.random() * 0.75) * (1 + night * 1.6); this.honkFar(); }
   honkFar() { const f = [545, 610, 440, 470, 400, 255, 760, 420][Math.random() * 8 | 0] * (0.97 + Math.random() * 0.06), n = 1 + (Math.random() * 3 | 0), L = Math.random() < 0.25 ? 0.6 : 0.13, g = 0.006 + Math.random() * 0.014, out = this.spot(Math.random() * 1.8 - 0.9, 110); for (let i = 0; i < n; i++) { this.tone(f, L, g, 'sawtooth', f, i * (L + 0.06), out); this.tone(f * 1.26, L, g * 0.6, 'square', f * 1.26, i * (L + 0.06), out); } }
-  frame(s) { // s: { veh, speed, thr, slip, horn, siren, night, talk }
-    if (!this.ctx) return; const v = s.veh, e = this.eng, n = this.ctx.currentTime; if (v) { const T = v.T, r = Math.abs(s.speed), gears = v.type === 'bus' || v.type === 'truck' ? [4, 9, 15, 24] : [6, 12, 20, 29, 60]; let g = 0; while (g < gears.length - 1 && r > gears[g]) g++; const lo = g ? gears[g - 1] : 0, rpm = 0.28 + 0.72 * clamp((r - lo * 0.55) / (gears[g] - lo * 0.55)), f = 34 * T.eng * (0.8 + rpm * 2.3); for (const [o, m] of e.o) o.frequency.setTargetAtTime(f * m, n, 0.05); e.f.frequency.setTargetAtTime(260 + rpm * 900 + Math.abs(s.thr) * 700, n, 0.05); this.set(e.g.gain, v.hp > 0 && !T.ev ? 0.055 + Math.abs(s.thr) * 0.07 + rpm * 0.03 : 0); if (T.ev) { this.ev.a.frequency.setTargetAtTime(260 + r * 92, n, 0.06); this.ev.b.frequency.setTargetAtTime(131 + r * 46.4, n, 0.06); } this.set(this.ev.g.gain, T.ev && v.hp > 0 ? clamp(r / 5) * (0.0022 + Math.abs(s.thr) * 0.0055) : 0); this.set(this.skid.a.gain, clamp((s.slip - 2.4) / 7) * 0.32 * (r > 2 ? 1 : 0)); this.set(this.road.a.gain, clamp(r / 30) * 0.5); this.set(this.wind.a.gain, clamp(r / 42) * 0.12); } else { this.set(e.g.gain, 0); this.set(this.ev.g.gain, 0); this.set(this.skid.a.gain, 0); this.set(this.road.a.gain, 0); this.set(this.wind.a.gain, 0); }
+  frame(s) { // s: { veh, speed, thr, slip, horn, sirens, night, talk }
+    if (!this.ctx) return;
+    const v = s.veh, e = this.eng, n = this.ctx.currentTime, r = Math.abs(s.speed);
+    const spyder = v?.type === 'temerario' && v.hp > 0;
+    if (spyder) {
+      this.v8 ??= new TemerarioSound(this);
+      this.v8.update(v);
+    } else if (this.v8) {
+      this.v8.stop();
+      this.v8 = null;
+    }
+    if (v && !spyder && v.hp > 0 && !v.T.ev) {
+      const gears = v.type === 'bus' || v.type === 'truck' ? [4, 9, 15, 24] : [6, 12, 20, 29, 60];
+      let g = 0;
+      while (g < gears.length - 1 && r > gears[g]) g++;
+      const lo = g ? gears[g - 1] : 0, rpm = 0.28 + 0.72 * clamp((r - lo * 0.55) / (gears[g] - lo * 0.55));
+      const f = 34 * v.T.eng * (0.8 + rpm * 2.3);
+      for (const [o, m] of e.o) o.frequency.setTargetAtTime(f * m, n, 0.05);
+      e.f.frequency.setTargetAtTime(260 + rpm * 900 + Math.abs(s.thr) * 700, n, 0.05);
+      this.set(e.g.gain, 0.055 + Math.abs(s.thr) * 0.07 + rpm * 0.03);
+    } else this.set(e.g.gain, 0);
+    if (v?.T.ev) {
+      this.ev.a.frequency.setTargetAtTime(260 + r * 92, n, 0.06);
+      this.ev.b.frequency.setTargetAtTime(131 + r * 46.4, n, 0.06);
+    }
+    this.set(this.ev.g.gain, v?.T.ev && v.hp > 0 ? clamp(r / 5) * (0.0022 + Math.abs(s.thr) * 0.0055) : 0);
+    this.set(this.skid.a.gain, v && r > 2 ? clamp((s.slip - 2.4) / 7) * 0.32 : 0);
+    this.set(this.road.a.gain, v ? clamp(r / 30) * 0.5 : 0);
+    this.set(this.wind.a.gain, v ? clamp(r / 42) * 0.12 : 0);
     // a big single: every firing stroke is its own soft thud
     if (v && v.T.thump && v.hp > 0) { const r = Math.abs(s.speed), g = [7, 13, 20, 27, 60].find(q => r < q), hz = 7.5 + 13 * clamp(r / g) + Math.abs(s.thr) * 2.5; if (!(this.thT > n - 0.2)) this.thT = n + 0.02; while (this.thT < n + 0.09) { const w = this.thT - n, k = 0.8 + Math.random() * 0.4; this.tone(74, 0.075, 0.30 * k, 'sine', 40, w); this.tone(148, 0.045, 0.10 * k * (0.6 + Math.abs(s.thr)), 'triangle', 84, w); this.thT += (0.94 + Math.random() * 0.12) / hz; } }
-    if (v) { const f = { auto: 620, bike: 560, activa: 600, ola: 640, bus: 250, truck: 320 }[v.type] || 430; this.hornN.a.frequency.value = f; this.hornN.b.frequency.value = f * 1.26; } this.set(this.hornN.g.gain, v && s.horn ? 0.16 : 0, 0.012); this.sir.o.frequency.setTargetAtTime(760 + 420 * Math.sin(n * 2.2 * Math.PI) * (Math.sin(n * 0.5) > 0 ? 1 : 0.6), n, 0.02); this.set(this.sir.g.gain, s.siren * 0.16); this.set(this.hum.a.gain, lerp(0.24, 0.12, s.night)); this.radio(v ? 1 : 0);
+    if (v) { const f = { auto: 620, bike: 560, activa: 600, ola: 640, bus: 250, truck: 320 }[v.type] || 430; this.hornN.a.frequency.value = f; this.hornN.b.frequency.value = f * 1.26; } this.set(this.hornN.g.gain, v && s.horn ? 0.16 : 0, 0.012); this.sir.update(s.sirens || []); this.set(this.hum.a.gain, lerp(0.24, 0.12, s.night)); this.radio(v ? 1 : 0);
   }
   radio(on) { // three little stations: tabla groove, film-song strings, late-night drone
     if (!this.station || !on) { this.set(this.rad.gain, 0, 0.1); this.next = 0; return; } this.set(this.rad.gain, 0.5, 0.2); const C = this.ctx, st = this.station, bpm = [0, 104, 126, 78][st], S = 60 / bpm / 4; if (!this.next || this.next < C.currentTime - 0.3) this.next = C.currentTime + 0.05;

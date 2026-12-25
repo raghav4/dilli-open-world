@@ -3,7 +3,7 @@
 // Broad gauge is 1,676 mm. The ground here is flat, so the tracks climb to clear the road at the bridge.
 import * as THREE from 'three';
 import { Grid, clamp, rng } from '../core/util.js';
-import { Kit, kitMaterial, instanced, EM } from '../core/kit.js';
+import { Kit, kitMaterial, instanced, tiles, EM } from '../core/kit.js';
 import { city } from './shared.js';
 
 const TOP = 5.05, DIR = [0.515, 0.857], GAUGE = 1.676, BED = 0.34;
@@ -74,7 +74,6 @@ export class Railway {
     const k = new Kit(), W = this.world, sm = { color: '#8f8a80', rough: 0.85 }, ye = { color: '#d9a514', rough: 0.7 }, roof = { color: '#7f8b8f', rough: 0.6, metal: 0.4 }; for (const p of W.platforms || []) { const s = new THREE.Shape(); for (let i = 0; i < p.length; i += 2) s.lineTo ? (i ? s.lineTo(p[i], -p[i + 1]) : s.moveTo(p[i], -p[i + 1])) : 0; const g = new THREE.ExtrudeGeometry(s, { depth: 0.95, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, 0.12, 0); k.add(g, sm); for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) { const ax = p[j], az = p[j + 1], bx = p[i], bz = p[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.5) continue; W.addWall(ax, az, bx, bz, 1.0, false, 99); k.box(0.32, 0.02, L, { ...ye, at: [(ax + bx) / 2, 1.08, (az + bz) / 2], rot: [0, Math.atan2(bx - ax, bz - az), 0] }); } } if (k.p.length) { const o = new THREE.Mesh(k.geo(), this.kit); o.castShadow = o.receiveShadow = true; o.matrixAutoUpdate = false; scene.add(o); }
   }
 }
-function tiles(list, z = 2, size = 220) { const m = new Map(); for (const q of list) { const k = Math.floor(q[0] / size) + ',' + Math.floor(q[z] / size); if (!m.has(k)) m.set(k, []); m.get(k).push(q); } return [...m.values()]; }
 function along(q, d, s) { if (s < 0 || s > d.at(-1)) return null; let lo = 0, hi = d.length - 1; while (hi - lo > 1) { const m = lo + hi >> 1; if (d[m] <= s) lo = m; else hi = m; } const t = (s - d[lo]) / (d[hi] - d[lo] || 1); return [q[lo][0] + (q[hi][0] - q[lo][0]) * t, q[lo][1] + (q[hi][1] - q[lo][1]) * t]; }
 const DK = { color: '#1c1d1f', rough: 0.8 }, GL = { color: '#0b0f12', rough: 0.12, metal: 0.2 };
 function bogie(k, z) { k.box(2.5, 0.28, 2.9, { ...DK, at: [0, 0.62, z] }); for (const w of [-1.25, 1.25]) for (const s of [-1, 1]) k.cyl(0.457, 0.457, 0.13, { color: '#4a4340', rough: 0.5, metal: 0.6, at: [s * 0.84, 0.457, z + w], rot: [0, 0, Math.PI / 2] }, 16).box(0.16, 0.30, 0.36, { ...DK, at: [s * 1.16, 0.50, z + w] }); }

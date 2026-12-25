@@ -2,7 +2,8 @@
 // the sky, and baked street-light glow at night.
 import * as THREE from 'three';
 
-export const MAP_SIZE = 2048; // metres covered by the ground data map
+export const MAP_SIZE = 4096, MAP_Z = 555; // metres covered by the ground data map, and how far south its middle lies
+export const mapUV = w => `(${w}-vec2(0.,${MAP_Z}.))/${MAP_SIZE}.+.5`;
 export const U = {
   uTime: { value: 0 }, uNight: { value: 0 }, uMap: { value: null }, uNoise: { value: null },
   uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.3) }, uSunCol: { value: new THREE.Color(1, 0.9, 0.7) },
@@ -38,7 +39,7 @@ export function city(mat, o = {}) {
       .replace('#include <map_fragment>', `#include <map_fragment>\n${o.fColor || ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${o.fRough || ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${o.fNormal || ''}`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fEmis || ''}\n${o.lamp === false ? '' : `{ float lm=texture2D(uMap,vCW.xz/${MAP_SIZE}.+.5).a; vec3 ln=inverseTransformDirection(normal,viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*uNight*(uLampCol*lm*lm*1.7*exp(-max(vCW.y-5.,0.)*.30)*(.62+.38*ln.y)+vec3(.082,.066,.056)*(.75+.25*ln.y)); }`}`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${o.fEmis || ''}\n${o.lamp === false ? '' : `{ float lm=texture2D(uMap,${mapUV('vCW.xz')}).a; vec3 ln=inverseTransformDirection(normal,viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*uNight*(uLampCol*lm*lm*1.7*exp(-max(vCW.y-5.,0.)*.30)*(.62+.38*ln.y)+vec3(.082,.066,.056)*(.75+.25*ln.y)); }`}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${o.fLight || ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${o.fEnd || ''}`)
       .replace('#include <fog_fragment>', FOG);

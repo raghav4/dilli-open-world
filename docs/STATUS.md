@@ -1,6 +1,6 @@
 # Status
 
-Last updated 25 December 2026. `FINDINGS.md` holds the evidence behind each item.
+Last updated 26 December 2026. `FINDINGS.md` holds the evidence behind each item.
 
 Play: `npm start`, then open http://localhost:5173. After changing code, run `npx vite build` and refresh.
 
@@ -14,11 +14,14 @@ Play: `npm start`, then open http://localhost:5173. After changing code, run `np
 | Kerbs | Bold yellow and black | |
 | Regal | Blue letters on a white board, posters, dark red base | Trees hide much of the front |
 | Rajiv Chowk | Walk in at any gate, buy entry, take a train, walk out elsewhere | Sizes and passages are ours |
-| Petrol pumps | 12 pumps at their mapped places, with working fuel | Layouts are ours |
+| Petrol pumps and CNG | 19 pumps at their mapped places, five of them with CNG | Layouts are ours, and so are three of the five CNG places |
+| India Gate, canopy, War Memorial | Built on their mapped spots from photos | Figure under the canopy is a plain stand-in |
+| Secretariat, Parliament, Hyderabad House | Mapped outlines, shapes from photos; fenced and guarded | Raisina Hill is flat; no national emblem |
+| Other places of worship | Clean plain stone on the mapped outlines, closed | Sacred Heart Cathedral and Rakab Ganj do not look like the real ones yet |
 | Hanuman Mandir, Bangla Sahib | Rebuilt from photos; seen from outside only | Heights judged by eye; the gurdwara's forecourt is level with the road |
 | Jantar Mantar | All four kinds of instrument; climb the Samrat stair, walk down into its court | Small side instruments |
 | Agrasen ki Baoli | 103 steps you can walk down to the water | Stone pattern |
-| Palika Bazaar | Gate 1 with steps, sign and cooling plant | Gate's exact spot; no market below |
+| Palika Bazaar | Four gates at their mapped places | No market below |
 | Charkha, national flag | Steel wheel and lions on granite; 63 m pole at its mapped place | Terrace size and direction |
 
 ## Play-tested on 25 December 2026
@@ -73,3 +76,25 @@ Walk-tested by script: Samrat stair to the top, both court stairs down and up, t
 Frame time: the new landmarks add up to about 8 % where they stand (Jantar Mantar 70 to 76 ms, Central Park 67 to 71 ms). Both the old and the new build ran about three times slower in this test than in the one above; why was not looked into.
 
 Not checked: sounds by ear, bus doors in live traffic, a police chase after the driving changes, the mouse being captured again after a shop closes (the app's browser does not capture it).
+
+## Added on 25 and 26 December 2026, fourth round
+
+- The map reaches India Gate, with measured building heights in place of invented towers, block letters, footpaths and canals
+- Light poles fall after two or three hits; benches, bins and barricades go over at once
+- Pumps fill the tank, and without money you can drive off without paying, which brings the police. Autos, taxis and buses fill up at green CNG machines only. The Lamborghini and the Porsche are filled and repaired free
+- Police siren and light bar redone, brake and reversing lamps, hiding from the police (crouch, crowd, new shirt, other vehicle), taking a police vehicle
+- Lifts near places of worship. Government buildings fenced, guarded and closed
+- Blown-up cars burn down to bare rims, lose a wheel and throw torn tyres
+- Exhaust flames above 120 km/h on the Lamborghini and the Porsche, and one of the two driving past every four to five minutes in the posh areas
+- Lamborghini Temerario, Fortuner Legender, a new Porsche 911 body and a sharper Thar, made by another agent
+- Fixed on the way: the bigger map had put ordinary buildings on top of Bangla Sahib and drawn other places of worship as shops and offices
+
+Checked by script on 26 December, with pictures of the visual parts:
+
+- All 22 vehicle types blown up; flames start at 121 km/h and stop when braking below 116
+- Filling up: both sports cars free, also with no money; petrol car charged; auto and taxi refused at petrol machines and filled at CNG; petrol car refused at CNG
+- Sports cars turned up at all seven posh places tried, from CP to India Gate, and never in Paharganj. In heavy traffic they can pass a street away instead of right past you
+- 24 spots beside places of worship: 15 gave a lift within 40 seconds; most of the others are quiet lanes
+- Stealing petrol gives one star, taking a police car one star, and two stars were gone 18 seconds after getting out of sight
+
+Not checked: any sound by ear, a long play session, how fast the bigger map runs on a weaker computer, the phone.

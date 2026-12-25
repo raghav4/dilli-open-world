@@ -11,7 +11,7 @@ export class Missions {
   constructor(G) {
     this.G = G; this.run = null; this.done = new Set(); this.props = []; this.goal = null; this.t = 0; this.fare = null; const W = G.world, P = W.places, near = (x, z, road) => this.spot(x, z, road);
     const g = new THREE.CylinderGeometry(1, 1, 1, 40, 1, true).translate(0, 0.5, 0); this.mk = Array.from({ length: 8 }, () => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uC: { value: new THREE.Color(GOLD) }, uTime: U.uTime, uNight: U.uNight }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vUv; uniform vec3 uC; uniform float uTime,uNight; void main(){ float a=pow(1.-vUv.y,2.2); a*=.75+.25*sin(vUv.y*18.-uTime*4.); a+=smoothstep(.06,.0,vUv.y)*1.2; gl_FragColor=vec4(uC*a*mix(1.5,.75,uNight),1.); }' })); m.visible = false; m.renderOrder = 4; G.scene.add(m); return m; });
-    const c = near(20, 88), s = near(-40, 84);
+    const c = near(33.5, 112.4), s = near(-40, 84); // On the footpath beside the Inner Circle SUVs.
     this.jobs = [
       { id: 'parcel', name: 'The Parcel', by: 'Sharma ji', at: near(190, -78), pay: 1500, fn: () => this.parcel() },
       { id: 'race', name: 'Inner Circle Sprint', by: 'Bittu', at: this.ring(-1.2, 1), veh: true, pay: 1000, fn: () => this.race() },
@@ -19,7 +19,7 @@ export class Missions {
       { id: 'getaway', name: 'Lose the Sirens', by: 'Pinky', at: near(P.regal[0] - 18, P.regal[1] + 24), pay: 2000, fn: () => this.getaway() },
     ]; this.home = c;
   }
-  spot(x, z, road) { const W = this.G.world; for (let r = 0; r < 70; r += 1) for (let a = 0; a < 6.28; a += r ? 1.6 / r : 7) { const p = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }, sd = W.roadSD(p.x, p.z); if (W.holy.within(p.x, p.z, road ? 8 : 24)) continue; if (road ? sd < -1.3 && sd > -3.4 : sd > 1.2 && sd < 5 && W.buildSD(p.x, p.z) > 1.4) { const q = { ...p }; if (!W.collide(q, 0.6)) return p; } } return { x, z }; }
+  spot(x, z, road) { const W = this.G.world; for (let r = 0; r < 70; r += 1) for (let a = 0; a < 6.28; a += r ? 1.6 / r : 7) { const p = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r }, sd = W.roadSD(p.x, p.z); if (W.holy.within(p.x, p.z, road ? 8 : 24) || W.gov.within(p.x, p.z, 2.5)) continue; if (road ? sd < -1.3 && sd > -3.4 : sd > 1.2 && sd < 5 && W.buildSD(p.x, p.z) > 1.4) { const q = { ...p }; if (!W.collide(q, 0.6)) return p; } } return { x, z }; }
   ring(a, off = 0) { const R = this.R ||= (() => { const p = this.G.world.roads.find(r => r.n === 'Inner Circle').p; let s = 0; for (let i = 0; i < p.length; i += 2) s += Math.hypot(p[i], p[i + 1]); return s / (p.length / 2); })(); return { x: Math.cos(a) * (R + off), z: Math.sin(a) * (R + off) }; }
 
   // ---- building blocks

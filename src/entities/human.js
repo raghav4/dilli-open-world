@@ -103,6 +103,9 @@ export const POSE = {
   scoot(p, steer, k) { return set(p, k, [1.42, 1.38, 1.42, 1.38, .86 + steer * .12, .34, .86 - steer * .12, .34, .12, -.04, .06, .06]); },
   cruise(p, steer, k) { return set(p, k, [1.22, 1.32, 1.22, 1.32, 1.08 + steer * .12, .30, 1.08 - steer * .12, .30, .10, -.03, .16, .16]); },
   ride(p, k) { return set(p, k, [1.15, 1.55, 1.15, 1.55, .95, .3, .95, .3, .28, -.15, .12, .12]); },
+  // down on the haunches, still or creeping along; and folded over behind a dashboard
+  crouch(p, ph, m, k) { const s = Math.sin(ph) * m, c = Math.cos(ph) * m; set(p, k, [1.30 + s * .32 + (1 - m) * .15, 2.02 + Math.max(0, c) * .25, 1.30 - s * .32 - (1 - m) * .15, 2.02 + Math.max(0, -c) * .25 + (1 - m) * .08, .62 - s * .2, 1.05, .62 + s * .2, 1.05, .46, 0, .14, .14]); return -.42; },
+  duck(p, k) { return set(p, k, [1.76, 1.70, .90, .80, .75, 1.5, .75, 1.5, 1.02, .28, .05, .05]); },
   jump(p, k) { return set(p, k, [.7, 1.1, .1, .6, .9, .9, -.5, .9, .12, 0, .5, .5]); },
   // over a wall: reach up, pull and swing a leg over, drop
   climb(p, t, k) { const a = clamp(t / .34), b = clamp((t - .34) / .3), c = clamp((t - .68) / .32), m = (x, y, z, w) => lerp(lerp(lerp(x, y, a), z, b), w, c); return set(p, k, [m(.2, 1.5, 1.9, .5), m(.3, 1.9, 1.5, .7), m(-.2, .25, 1.3, .2), m(.3, .7, 1.9, .6), m(2.5, 1.5, .35, .7), m(.5, 1.5, .25, .8), m(2.6, 1.6, .45, .6), m(.5, 1.5, .3, .8), m(-.05, .30, .62, .12), m(-.25, 0, -.2, .1), m(.08, .1, .25, .3), m(.08, .1, .2, .3)]); },

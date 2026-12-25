@@ -12,7 +12,7 @@ export const M = {
 export const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 const lin = pts => z => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (z - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0])); return pts[pts.length - 1][1]; };
 // smooth curve through points (no overshoot)
-const curve = pts => { const n = pts.length, d = pts.map((p, i) => i ? (p[1] - pts[i - 1][1]) / (p[0] - pts[i - 1][0]) : 0), m = pts.map((_, i) => i === 0 ? d[1] : i === n - 1 ? d[i] : d[i] * d[i + 1] <= 0 ? 0 : 2 / (1 / d[i] + 1 / d[i + 1])); return z => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < n; i++) if (z <= pts[i][0]) { const a = pts[i - 1], b = pts[i], h = b[0] - a[0], t = (z - a[0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * m[i - 1] + (3 * t2 - 2 * t3) * b[1] + (t3 - t2) * h * m[i]; } return pts[n - 1][1]; }; };
+export const curve = pts => { const n = pts.length, d = pts.map((p, i) => i ? (p[1] - pts[i - 1][1]) / (p[0] - pts[i - 1][0]) : 0), m = pts.map((_, i) => i === 0 ? d[1] : i === n - 1 ? d[i] : d[i] * d[i + 1] <= 0 ? 0 : 2 / (1 / d[i] + 1 / d[i + 1])); return z => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < n; i++) if (z <= pts[i][0]) { const a = pts[i - 1], b = pts[i], h = b[0] - a[0], t = (z - a[0]) / h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * a[1] + (t3 - 2 * t2 + t) * h * m[i - 1] + (3 * t2 - 2 * t3) * b[1] + (t3 - t2) * h * m[i]; } return pts[n - 1][1]; }; };
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, RAD = Math.PI / 180, uniq = a => [...new Set(a.map(v => +v.toFixed(4)))].sort((x, y) => x - y);
 
 export function body(S, hi) {
@@ -53,8 +53,22 @@ export function body(S, hi) {
 
   orient();
   // ---- under the skin
-  k.box(W * 0.74, 0.10, L * 0.78, { ...RUBBER, at: [0, sill + 0.07, 0] }); for (const z of [zf, zr]) { k.add(new THREE.CylinderGeometry(AR, AR, W * 0.90, hi ? 20 : 8, 1, true, -Math.PI / 2, Math.PI), { ...RUBBER, at: [0, wr, z], rot: [0, 0, Math.PI / 2] }).box(W * 0.56, AR * 0.9, AR * 1.9, { ...RUBBER, at: [0, sill + 0.04 + AR * 0.45, z] }); }
-
+  k.box(W * 0.74, 0.10, L * 0.78, { ...RUBBER, at: [0, sill + 0.07, 0] });
+  // Close the wheel wells against the chassis. The liner follows the upper
+  // half of the opening, including the part that wraps around the bumper.
+  for (const hub of [zf, zr]) {
+    k.add(new THREE.CylinderGeometry(AR, AR, W * 0.54, hi ? 16 : 6, 1, false, 0, Math.PI),
+      { ...RUBBER, at: [0, wr, hub], rot: [0, 0, Math.PI / 2] });
+    const rim = range(0, Math.PI, hi ? 16 : 6).map(a => {
+      const z = hub + AR * Math.cos(a), y = wr + AR * Math.sin(a);
+      const end = z > z0f ? 1 : z < z0r ? -1 : 0;
+      const x = end ? raw(end, angAt(end, z, y), y)[0] : wide(y, z);
+      return [x - 0.003, y, z];
+    });
+    if (wr > sill) rim.unshift([rim[0][0], sill, hub + AR]);
+    if (wr > sill) rim.push([rim.at(-1)[0], sill, hub - AR]);
+    for (const q of [1, -1]) k.surf(rim.map(([x, y, z]) => [[q * W * 0.268, y, z], [q * x, y, z]]), RUBBER, q < 0);
+  }
   // ---- tools for the face of each model
   const strip = (end, lo, hi_, o, m, gap = 0) => {
     const a = lo.length > 2 ? curve(lo) : lin(lo), b = hi_.length > 2 ? curve(hi_) : lin(hi_), w0 = Math.max(lo[0][0], hi_[0][0]) - gap * 60, w1 = Math.min(lo[lo.length - 1][0], hi_[hi_.length - 1][0]) + gap * 60, h = Math.max(...[w0, (w0 + w1) / 2, w1].map(w => b(w) - a(w))), rw = Math.min((w1 - w0) * 0.4, 3.2), rh = h > 0.035 && w1 - w0 > 3 ? Math.min(h * 0.45, 0.028) : 0, ends = hi && rh ? [0.03, 0.12, 0.3, 0.55].flatMap(t => [w0 + rw * t, w1 - rw * t]) : [];

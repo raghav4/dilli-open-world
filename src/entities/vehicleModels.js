@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Kit, EM } from '../core/kit.js';
 import { clamp, lerp } from '../core/util.js';
 import { CARS } from './carModels.js';
+import { sportsWheel } from './sportsCar.js';
+import { TEMERARIO } from './temerario.js';
 import { THAR, tharWheel } from './thar.js';
 import { auto, erick } from './rickshaws.js';
 import { scooter } from './scooters.js';
@@ -62,8 +64,9 @@ function truck(hi) { // small goods carrier
 }
 // unit wheel: radius 1, width 1, axle along x. style 0 five-spoke steel look, 1 seven double-spoke cover, 2 two-tone alloy
 function wheel(hi, style = 0) {
+  if (style === TEMERARIO.wt || style === CARS.porsche911.wt) return sportsWheel(hi, style === CARS.porsche911.wt);
   if (style === THAR.wt) return tharWheel(hi);
-  const k = new Kit(), n = hi ? 38 : 20, R0 = style ? 0.665 : 0.61, ring = range(0, Math.PI * 2, n);
+  const k = new Kit(), n = hi ? 38 : 20, R0 = style === 7 ? 0.590 : style ? 0.665 : 0.61, ring = range(0, Math.PI * 2, n);
   // the tyre: bead at the rim, bulging sidewall with a raised band, rounded shoulder, then a tread with three grooves
   const half = style === 5 ? (hi ? [[0.725, 0.34], [0.752, 0.41], [0.80, 0.465], [0.845, 0.485], [0.90, 0.478], [0.95, 0.43], [0.982, 0.36], [0.997, 0.29], [1, 0.25]] : [[0.725, 0.36], [0.84, 0.48], [0.95, 0.43], [0.99, 0.34], [1, 0.22]]) : hi ? [[R0 - 0.01, 0.40], [R0 + 0.035, 0.455], [0.755, 0.492], [0.80, 0.505], [0.835, 0.505], [0.845, 0.494], [0.905, 0.484], [0.955, 0.452], [0.985, 0.395], [0.997, 0.32], [1, 0.25]] : [[R0 - 0.01, 0.41], [0.80, 0.5], [0.94, 0.46], [0.99, 0.36], [1, 0.22]], tread = hi ? [[0.968, 0.235], [0.968, 0.195], [1, 0.18], [1, 0.03], [0.968, 0.018]] : [], P = [...half.map(([r, x]) => [r, -x]), ...tread.map(([r, x]) => [r, -x]), ...tread.slice().reverse(), ...half.slice().reverse()];
   const RUB = { color: '#1a1b1c', rough: 0.94 }, WALL = { color: '#212223', rough: 0.80 }, GROOVE = { color: '#070707', rough: 1 }, m0 = P.length - 1; k.surf(P.map(([r, x]) => ring.map(a => [x, Math.cos(a) * r, Math.sin(a) * r])), i => { const r = Math.min(P[i][0], P[i + 1][0]), x = Math.max(Math.abs(P[i][1]), Math.abs(P[i + 1][1])); return hi && r < 0.99 && x < 0.26 ? GROOVE : i < 5 || i > m0 - 6 ? WALL : RUB; }, true);
@@ -72,7 +75,7 @@ function wheel(hi, style = 0) {
     const C = { color: '#d5d9dc', metal: 0.95, rough: 0.16 }, W = { color: '#c4c8cb', metal: 0.9, rough: 0.25 }; for (const s of [1, -1]) k.surf([[0.738, 0.335], [0.722, 0.36], [0.700, 0.345], [0.682, 0.24], [0.672, 0]].map(([r, x]) => ring.map(a => [x * s, Math.cos(a) * r, Math.sin(a) * r])), C, s > 0);
     k.cyl(0.115, 0.115, 0.62, { ...W, rot: [0, 0, Math.PI / 2] }, hi ? 18 : 8); for (const s of [1, -1]) k.cyl(0.150, 0.150, 0.05, { ...W, at: [s * 0.29, 0, 0], rot: [0, 0, Math.PI / 2] }, hi ? 18 : 8); k.cyl(0.42, 0.42, 0.030, { color: '#7f8487', metal: 0.9, rough: 0.28, at: [-0.44, 0, 0], rot: [0, 0, Math.PI / 2] }, hi ? 30 : 10).cyl(0.30, 0.30, 0.034, { color: '#1a1b1d', rough: 0.6, at: [-0.44, 0, 0], rot: [0, 0, Math.PI / 2] }, hi ? 24 : 8);
     const m = hi ? 36 : 14; for (let i = 0; i < m; i++) { const s = i % 2 ? 1 : -1, d = (i >> 1) % 2 ? 1 : -1, L = 0.575; k.box(0.045, L, hi ? 0.0085 : 0.014, { ...W, mat: new THREE.Matrix4().makeRotationX(i * Math.PI * 2 / m), at: [s * 0.15, 0.40, 0], rot: [d * 0.22, 0, s * 0.46] }); } return k; }
-  if (style > 2) { const M = style === 3 ? { color: '#b4b8ba', metal: 0.75, rough: 0.34 } : { color: '#1a1b1d', metal: 0.5, rough: 0.35 }, m = style === 3 ? 8 : 5; for (const s of [1, -1]) k.surf([[0.675, 0.40], [0.655, 0.42], [0.60, 0.36], [0.575, 0.12]].map(([r, x]) => ring.map(a => [x * s, Math.cos(a) * r, Math.sin(a) * r])), M, s > 0);
+  if (style === 3 || style === 4) { const M = style === 3 ? { color: '#b4b8ba', metal: 0.75, rough: 0.34 } : { color: '#1a1b1d', metal: 0.5, rough: 0.35 }, m = style === 3 ? 8 : 5; for (const s of [1, -1]) k.surf([[0.675, 0.40], [0.655, 0.42], [0.60, 0.36], [0.575, 0.12]].map(([r, x]) => ring.map(a => [x * s, Math.cos(a) * r, Math.sin(a) * r])), M, s > 0);
     k.cyl(0.24, 0.24, 0.66, { ...M, rot: [0, 0, Math.PI / 2] }, hi ? 20 : 8).cyl(0.10, 0.10, 0.92, { color: '#6d7174', metal: 0.8, rough: 0.35, rot: [0, 0, Math.PI / 2] }, 10); if (style === 4) k.cyl(0.44, 0.44, 0.035, { color: '#8a8f92', metal: 0.9, rough: 0.25, at: [0.46, 0, 0], rot: [0, 0, Math.PI / 2] }, hi ? 26 : 10);
     for (let i = 0; i < m; i++) for (const q of style === 3 ? [0] : [-1, 1]) k.box(0.44, 0.40, style === 3 ? 0.13 : 0.055, { ...M, mat: new THREE.Matrix4().makeRotationX(i * Math.PI * 2 / m + q * 0.13), at: [0, 0.41, q * -0.02], rot: [q * -0.10, 0, 0] }); return k; }
   for (const s of [1, -1]) {
@@ -82,8 +85,19 @@ function wheel(hi, style = 0) {
     k.surf([[R0 + 0.012, 0.415], [R0 - 0.012, 0.445], [R0 - 0.05, 0.40], [R0 - 0.07, 0.10]].map(([r, x]) => ring.map(a => [x * s, Math.cos(a) * r, Math.sin(a) * r])), style === 1 ? COV : ALU); k.cyl(R0 - 0.05, R0 - 0.05, 0.02, { ...bore, at: [s * 0.10, 0, 0], rot: [0, 0, Math.PI / 2] }, n);
     if (hi) { k.cyl(0.42, 0.42, 0.05, { color: '#5b5f62', metal: 0.8, rough: 0.35, at: [s * 0.14, 0, 0], rot: [0, 0, Math.PI / 2] }, 24);
       if (style === 1) for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; for (const q of [-0.155, 0.155]) spoke(a + q, 0.17, R0 - 0.03, 0.055, 0.062, 0.36, 0.405, COV); spoke(a, 0.18, 0.40, 0.05, 0.10, 0.345, 0.355, COV); }
+      else if (style === 7) { // Legender: six swept, diamond-cut faces over a black spider.
+        for (let i = 0; i < 6; i++) {
+          const a = i * Math.PI / 3;
+          spoke(a, 0.125, 0.326, 0.084, 0.091, 0.34, 0.384, DARK);
+          for (const q of [-1, 1]) {
+            spoke(a + q * 0.16, 0.238, 0.572, 0.065, 0.089, 0.369, 0.41, DARK, q * 0.68);
+            spoke(a + q * 0.105, 0.257, 0.576, 0.034, q > 0 ? 0.068 : 0.047, 0.399, 0.437, ALU, q * 0.79);
+          }
+        }
+      }
       else for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4; for (const q of [-1, 1]) { spoke(a + q * 0.20, 0.13, R0 - 0.03, 0.050, 0.060, 0.33, 0.395, DARK, q * 0.10); spoke(a + q * 0.20 + q * 0.012, 0.16, R0 - 0.035, 0.026, 0.040, 0.352, 0.412, ALU, q * 0.10); } }
-      for (let i = 0; i < 4; i++) k.cyl(0.026, 0.026, 0.03, { ...DARK, at: [s * 0.375, Math.cos(i * 1.571 + 0.4) * 0.105, Math.sin(i * 1.571 + 0.4) * 0.105], rot: [0, 0, Math.PI / 2] }, 6); }
+      const bolts = style === 7 ? 6 : 4;
+      for (let i = 0; i < bolts; i++) k.cyl(0.026, 0.026, 0.03, { ...(style === 7 ? ALU : DARK), at: [s * (style === 7 ? 0.405 : 0.375), Math.cos(i * 2 * Math.PI / bolts + 0.4) * 0.105, Math.sin(i * 2 * Math.PI / bolts + 0.4) * 0.105], rot: [0, 0, Math.PI / 2] }, 6); }
     else k.cyl(R0 - 0.06, R0 - 0.06, 0.02, { color: style === 1 ? '#8d9194' : '#6b6f72', metal: 0.7, rough: 0.4, at: [s * 0.33, 0, 0], rot: [0, 0, Math.PI / 2] }, n);
     k.cyl(0.155, 0.175, 0.08, { ...(style === 1 ? COV : DARK), at: [s * 0.355, 0, 0], rot: [0, 0, s * -Math.PI / 2] }, hi ? 18 : 8).cyl(0.062, 0.062, 0.02, { ...CHROME, at: [s * 0.40, 0, 0], rot: [0, 0, Math.PI / 2] }, 12); }
   return k;
@@ -94,6 +108,7 @@ const sw = (S, half) => [[half, S.wr, S.zf, 1], [-half, S.wr, S.zf, 1], [half, S
 export const TYPES = {
   ...CARS,
   thar: THAR,
+  temerario: TEMERARIO,
   taxi: { name: 'Kaali-Peeli taxi', L: 4.54, W: 1.68, H: 1.6, m: 1200, acc: 4.4, top: 32, grip: 7.8, steer: 0.58, wb: 2.46, ww: 0.17, wheels: sw(SPEC.taxi, 0.72), seat: [-0.36, 0.25, -0.05], plates: [[0, 0.44, 2.352, 0, 0], [0, 0.60, -2.285, 1, 0]], make: hi => car(SPEC.taxi, hi), doors: taxiDoor, cols: ['#ffffff'], eng: 0.85 },
   auto: { name: 'Auto-rickshaw', L: 2.64, W: 1.30, H: 1.70, m: 420, acc: 3.8, top: 20, grip: 7.0, steer: 0.75, wb: 2.0, ww: 0.10, wheels: [[0, 0.20, 1.02, 1], [0.56, 0.20, -0.98, 0], [-0.56, 0.20, -0.98, 0]], seat: [0, 0.32, -0.02], open: 1, plates: [[0, 0.665, 1.092, 0, 2], [-0.40, 0.475, -1.322, 1, 2]], make: auto, cols: ['#ffffff'], eng: 1.7 },
   erick: { name: 'E-rickshaw', ev: 1, L: 2.79, W: 1.0, H: 1.78, m: 360, acc: 2.6, top: 9.5, grip: 6.4, steer: 0.78, wb: 2.02, ww: 0.09, wheels: [[0, 0.235, 1.10, 1], [0.42, 0.235, -0.92, 0], [-0.42, 0.235, -0.92, 0]], seat: [0, 0.32, 0.05], open: 1, plates: [[0, 0.60, 0.752, 0, 2], [0, 0.50, -1.352, 1, 2]], make: erick, cols: ['#a5121a', '#a5121a', '#123f9c', '#0c6b52', '#c65a10', '#5a1030', '#0f7d8c'], eng: 0.55, ev: 1 },

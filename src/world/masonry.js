@@ -5,8 +5,9 @@ import { city } from './shared.js';
 
 // kinds of surface, chosen per part (Kit option `kind`)
 export const RUBBLE = 1, PLASTER = 2, MARBLE = 3, BLOCK = 4, LIME = 5, TILES = 6, FLAGS = 7, GRANITE = 8;
-let mat = null;
-export const masonry = () => mat ||= city(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), {
+const mats = {};
+// flood: how strongly floodlights wash the stone after dark
+export const masonry = (flood = 0) => mats[flood] ||= city(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide }), {
   vPars: 'attribute vec3 aCol; attribute vec4 aMat; varying vec3 vKc; varying vec4 vKm;', vPos: 'vKc=aCol; vKm=aMat;',
   fPars: /* glsl */`varying vec3 vKc; varying vec4 vKm; float bump_=0.; float wear_=0.;
     vec2 stones(vec3 p,out float id){ vec3 i=floor(p),f=p-i; float a=9.,b=9.; for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){ vec3 g=vec3(x,y,z),c=mod(i+g,289.); float h=fract(sin(dot(c,vec3(12.71,31.17,7.47)))*4375.85); vec3 r=g+.12+.76*fract(vec3(h,h*57.31,h*113.7))-f; float d=dot(r,r); if(d<a){ b=a; a=d; id=h; } else if(d<b) b=d; } return sqrt(vec2(a,b)); }`,
@@ -23,7 +24,7 @@ export const masonry = () => mat ||= city(new THREE.MeshStandardMaterial({ side:
     else c*=.82+.32*n2.g;
     diffuseColor.rgb=c; }`,
   fRough: 'roughnessFactor=vKm.y;', fNormal: /* glsl */`metalnessFactor=vKm.z; if(bump_!=0.){ vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx); float dt=dot(sx,R1); vec3 g=sign(dt)*(dFdx(bump_)*R1+dFdy(bump_)*R2); normal=normalize(abs(dt)*normal-clamp(g,-abs(dt)*1.2,abs(dt)*1.2)); }`,
-  fEmis: 'if(vKm.w>4.5) totalEmissiveRadiance+=vKc*(vKm.w>5.5?mix(.15,2.6,uNight):1.6);' });
+  fEmis: 'if(vKm.w>4.5) totalEmissiveRadiance+=vKc*(vKm.w>5.5?mix(.15,2.6,uNight):1.6);' + (flood ? ` else { vec3 fn=inverseTransformDirection(normal,viewMatrix); totalEmissiveRadiance+=diffuseColor.rgb*uNight*vec3(1.,.66,.36)*${flood.toFixed(2)}*(.62-.38*fn.y+.14*fn.x)*mix(1.15,.62,smoothstep(2.,46.,vCW.y)); }` : '') });
 
 export const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 // a frame standing at x, y, z whose front (+z) looks along heading h

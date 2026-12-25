@@ -8,9 +8,9 @@ Every faith on the map is treated the same way: temples, mosques, dargahs, gurdw
 
 1. **They are closed.** Nobody goes inside the building or its grounds: not the player, not people on foot, not police, not vehicles. This holds at any height and however they got there (walking, jumping, climbing, driving, being thrown, or being placed there by a mission).
 2. **They are seen from outside.** Doors stay shut or dark. We do not model interiors, altars, idols or scriptures.
-3. **Sixteen metres around them is a calm area.** No punching, no stealing vehicles, nobody is hurt or run over, explosions do no harm, police do not hit anyone, and strangers do not start fights.
+3. **Sixteen metres around them is a calm area.** No punching, no stealing vehicles, nobody is hurt or run over, explosions do no harm, police do not hit anyone, and strangers do not start fights. Sports cars do not spit flames there, street furniture does not break, and it is no place to hide from the police. A driver who has stopped may give you a lift.
 4. **No mission starts, ends or fights there.** No crime story mentions one.
-5. **No crude likeness of a deity, guru, prophet or saint,** and no hand-drawn holy symbol that could come out wrong. If it can't be done respectfully, leave it plain. Signs carry only the name of the place.
+5. **No crude likeness of a deity, guru, prophet or saint,** and no hand-drawn holy symbol that could come out wrong. If it can't be done respectfully, leave it plain. Signs carry only the name of the place. A place without a model of its own is drawn as a plain pale stone building with arched windows, the same for every faith, never as a shop or office with adverts, air conditioners or tanks (`src/world/shrines.js`).
 6. **No jokes, slang, horns, litter, liquor or adverts** at or about them.
 
 ### How it is enforced
@@ -28,6 +28,12 @@ Every faith on the map is treated the same way: temples, mosques, dargahs, gurdw
 `building` and `grounds` in the data are closed. `calm` marks places the map gives only as a point, so there is no outline to close: those keep the calm area but have no building of their own in the game.
 
 If you add a new way to move, hurt or damage, check it against `world.holy.peace(x, z)` and `world.holy.within(x, z, 0, true)`.
+
+## Government buildings and memorials
+
+1. **Government buildings are closed.** They are fenced and guarded, and nobody gets in, on foot or by vehicle, at any height (`src/world/security.js`, list in `src/world/govData.js`, made by `node pipeline/government.mjs --write`). Leaning on a fence earns a warning; keeping at it or ramming a gate brings the police.
+2. **The national emblem is left out,** and no office, party or living politician is shown or named in a story.
+3. **India Gate and the National War Memorial** are open to walk around, with the same calm area as a place of worship. No names of the fallen are copied, and the figure under the canopy is a plain stand-in, not a portrait.
 
 ## People
 

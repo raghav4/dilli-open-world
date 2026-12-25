@@ -1,7 +1,9 @@
 // Asphalt, pavements, kerbs, lawns and painted road markings.
 import * as THREE from 'three';
-import { city, MAP_SIZE } from './shared.js';
+import { city, MAP_SIZE, MAP_Z, mapUV } from './shared.js';
+import { lod } from '../core/lod.js';
 import { KERB } from './worldData.js';
+import { Grid } from '../core/util.js';
 import { CUT_GLSL } from './sites.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -15,9 +17,9 @@ const NORMAL = `normal=normalize((viewMatrix*vec4(normalize(gN),0.)).xyz);`;
 
 export function buildGround(world, T, scene) {
   const uniforms = { tA: { value: T.asphalt.map }, tAn: { value: T.asphalt.nor }, tP: { value: T.paver.map }, tPn: { value: T.paver.nor }, tG: { value: T.grass.map }, tGn: { value: T.grass.nor }, tD: { value: T.dirt.map }, tDn: { value: T.dirt.nor } };
-  const plane = new THREE.PlaneGeometry(MAP_SIZE + 1400, MAP_SIZE + 1400).rotateX(-Math.PI / 2);
+  const plane = new THREE.PlaneGeometry(MAP_SIZE + 1400, MAP_SIZE + 1400).rotateX(-Math.PI / 2).translate(0, 0, MAP_Z);
   const roadM = city(new THREE.MeshStandardMaterial({ roughness: 1 }), { uniforms, fPars: COMMON, fColor: /* glsl */`
-    vec2 w=vCW.xz; if(pit(w)) discard; cm=texture2D(uMap,w/${MAP_SIZE}.+.5); float sd=(cm.r*255.-128.)/15.8;
+    vec2 w=vCW.xz; if(pit(w)) discard; cm=texture2D(uMap,${mapUV('w')}); float sd=(cm.r*255.-128.)/15.8;
     vec4 n1=texture2D(uNoise,w*.011),n2=texture2D(uNoise,w*.07+.3); float near=1.-smoothstep(25.,90.,distance(vCW,uEye));
     vec3 a=texture2D(tA,w*.31).rgb; a=mix(a,texture2D(tA,w.yx*.083+.2).rgb,.45);
     float patchy=smoothstep(.62,.66,n1.g)*.35+smoothstep(.58,.8,n1.r)*.25; a*=1.-patchy*.55; a*=.82+n2.r*.4;
@@ -30,7 +32,7 @@ export function buildGround(world, T, scene) {
   const road = new THREE.Mesh(plane, roadM); road.receiveShadow = true; road.matrixAutoUpdate = false; scene.add(road);
 
   const walkM = city(new THREE.MeshStandardMaterial({ roughness: 1 }), { uniforms, fPars: COMMON, fColor: /* glsl */`
-    vec2 w=vCW.xz; cm=texture2D(uMap,w/${MAP_SIZE}.+.5); float sd=(cm.r*255.-128.)/15.8; if(sd<.02||pit(w)) discard;
+    vec2 w=vCW.xz; cm=texture2D(uMap,${mapUV('w')}); float sd=(cm.r*255.-128.)/15.8; if(sd<.02||pit(w)) discard;
     float gs=(cm.g*255.-128.)/15.8; vec4 n1=texture2D(uNoise,w*.013),n2=texture2D(uNoise,w*.09); float near=1.-smoothstep(25.,100.,distance(vCW,uEye));
     float cp=1.-smoothstep(318.,326.,length(w));
     vec3 p=texture2D(tP,w*.5).rgb*.88; vec4 pn=texture2D(tPn,w*.5);
@@ -49,16 +51,16 @@ export function buildGround(world, T, scene) {
     diffuseColor.rgb=c; gN=mix(mix(nT(dn,.8),nT(pn,1.),pave),nT(gn,1.1),grassy); gN=mix(vec3(0.,1.,0.),gN,near); gR=mix(mix(.95,mix(pn.z,.38+.25*n2.g,slab),pave),.96,grassy); gN=mix(gN,vec3(0.,1.,0.),slab*.85);`,
     fRough: 'roughnessFactor=gR;', fNormal: NORMAL });
   const walk = new THREE.Mesh(plane, walkM); walk.position.y = KERB; walk.updateMatrix(); walk.matrixAutoUpdate = false; walk.receiveShadow = true; scene.add(walk);
-  scene.add(kerbs(world), markings(world));
+  scene.add(...kerbs(world), ...markings(world));
   return { road, walk };
 }
 
 // Follow the road outline with marching squares and stand a kerb stone along it.
 function kerbs(world) {
-  const pos = [], nor = [], uv = [], S = 1, B = world.bounds, nx = Math.ceil((B.x1 - B.x0) / S), nz = Math.ceil((B.z1 - B.z0) / S);
+  const tiles = new Map(); let pos, nor, uv; const at = (x, z) => { const k = Math.floor(x / 300) + ',' + Math.floor(z / 300); let t = tiles.get(k); if (!t) tiles.set(k, t = { pos: [], nor: [], uv: [] }); ({ pos, nor, uv } = t); }; const S = 1, B = world.bounds, nx = Math.ceil((B.x1 - B.x0) / S), nz = Math.ceil((B.z1 - B.z0) / S);
   let prev = new Float32Array(nx + 1), cur = new Float32Array(nx + 1); for (let i = 0; i <= nx; i++) prev[i] = world.roadSD(B.x0 + i * S, B.z0);
   const P = [0, 0, 0, 0, 0, 0, 0, 0];
-  const strip = (ax, az, bx, bz) => { // road lies on the left of a->b
+  const strip = (ax, az, bx, bz) => { at(ax, az); // road lies on the left of a->b
     const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz); if (L < 0.02) return; const ox = -dz / L, oz = dx / L; const along = Math.abs(dx) > Math.abs(dz) ? [ax, bx] : [az, bz], w = 0.17, h = KERB + 0.012;
     const q = (a, b, c, d, n, u) => { for (const v of [a, b, c, a, c, d]) { pos.push(...v); nor.push(...n); } uv.push(u[0], 0, u[0], 1, u[1], 1, u[0], 0, u[1], 1, u[1], 0); };
     q([ax, 0, az], [ax, h, az], [bx, h, bz], [bx, 0, bz], [-ox, 0, -oz], along); q([ax, h, az], [ax + ox * w, h, az + oz * w], [bx + ox * w, h, bz + oz * w], [bx, h, bz], [0, 1, 0], along);
@@ -73,18 +75,17 @@ function kerbs(world) {
     }
     [prev, cur] = [cur, prev];
   }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   const m = city(new THREE.MeshStandardMaterial({ roughness: 0.85, side: THREE.DoubleSide }), { vPars: 'varying vec2 vK;', vPos: 'vK=uv;', fPars: 'varying vec2 vK;', fColor: /* glsl */`
     float st=step(.5,fract(vK.x/1.6)); vec4 kn=texture2D(uNoise,vCW.xz*.21),kb=texture2D(uNoise,vCW.xz*.006);
     vec3 stone=vec3(.46,.43,.39)*(.75+kn.r*.5); vec3 paint=mix(vec3(.045),vec3(.72,.56,.10),st); float worn=smoothstep(.48,.78,kn.g*.6+kn.b*.45); float on=step(.30,kb.g);
     vec3 kc=mix(stone,paint,on*(1.-worn*.75)); float jt=smoothstep(.0,.03,abs(fract(vK.x/.8)-.5)); diffuseColor.rgb=kc*mix(.45,1.,jt)*mix(.7,1.,vK.y);` });
-  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return mesh;
+  return [...tiles.values()].map(t => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(t.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t.uv, 2)); const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; return lod(mesh, 700); });
 }
 
 function markings(world) {
-  const pos = [], col = []; const Y = 0.012;
-  const quad = (x, z, ux, uz, len, wid, c = 0) => { const hx = ux * len / 2, hz = uz * len / 2, wx = -uz * wid / 2, wz = ux * wid / 2; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { pos.push(x + hx * a + wx * b, Y, z + hz * a + wz * b); col.push(c); } };
-  const J = world.junctions, near = (x, z) => J.some(j => { const r = j[2] + 3; return Math.abs(j[0] - x) < r && Math.abs(j[1] - z) < r && Math.hypot(j[0] - x, j[1] - z) < r; });
+  const tiles = new Map(), Y = 0.012; let pos, col; const tile = (x, z) => { const k = Math.floor(x / 300) + ',' + Math.floor(z / 300); let t = tiles.get(k); if (!t) tiles.set(k, t = { pos: [], col: [] }); ({ pos, col } = t); };
+  const quad = (x, z, ux, uz, len, wid, c = 0) => { tile(x, z); const hx = ux * len / 2, hz = uz * len / 2, wx = -uz * wid / 2, wz = ux * wid / 2; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { pos.push(x + hx * a + wx * b, Y, z + hz * a + wz * b); col.push(c); } };
+  const J = new Grid(24), near = (x, z) => { let hit = false; J.near(x, z, 0, j => { if (Math.hypot(j[0] - x, j[1] - z) < j[2] + 3) hit = true; }); return hit; }; for (const j of world.junctions) { const r = j[2] + 3; J.add(j, j[0] - r, j[1] - r, j[0] + r, j[1] + r); }
   const zeb = (x, z) => world.crossings.some(c => Math.abs(c[0] - x) < 4 && Math.abs(c[1] - z) < 4);
   for (const r of world.roads) {
     if (!/secondary|tertiary/.test(r.h) || r.w < 7) continue; const lanes = r.l, p = r.p, lw = r.w / lanes; let s = 0;
@@ -94,10 +95,9 @@ function markings(world) {
   }
   for (const c of world.crossings) { const ux = Math.sin(c[2]), uz = Math.cos(c[2]); for (let o = -c[3] / 2 + 0.5; o < c[3] / 2 - 0.3; o += 1) quad(c[0] - uz * o, c[1] + ux * o, ux, uz, 3.2, 0.5); }
   for (const c of world.signals) { const ux = Math.sin(c[2]), uz = Math.cos(c[2]); quad(c[0] - ux * 0.5, c[1] - uz * 0.5, -uz, ux, c[3] - 0.8, 0.4); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(col, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
   const m = city(new THREE.MeshStandardMaterial({ roughness: 0.7, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { vPars: 'attribute float aC; varying float vC;', vPos: 'vC=aC;', fPars: 'varying float vC;', fColor: /* glsl */`
-    vec4 mn=texture2D(uNoise,vCW.xz*.37),mb=texture2D(uNoise,vCW.xz*.03); float mrd=(texture2D(uMap,vCW.xz/${MAP_SIZE}.+.5).r*255.-128.)/15.8; if(mrd>-.02) discard;
+    vec4 mn=texture2D(uNoise,vCW.xz*.37),mb=texture2D(uNoise,vCW.xz*.03); float mrd=(texture2D(uMap,${mapUV('vCW.xz')}).r*255.-128.)/15.8; if(mrd>-.02) discard;
     diffuseColor.rgb=mix(vec3(.72,.71,.67),vec3(.70,.55,.16),vC*.0)*(.8+mn.r*.3); diffuseColor.a=(1.-smoothstep(.42,.72,mn.b*.55+mb.r*.5))*.86;` });
-  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false; return mesh;
+  return [...tiles.values()].map(t => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.pos, 3)); g.setAttribute('aC', new THREE.Float32BufferAttribute(t.col, 1)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(t.pos.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.matrixAutoUpdate = false; return lod(mesh, 600); });
 }
 export { mergeGeometries };

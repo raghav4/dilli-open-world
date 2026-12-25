@@ -1,7 +1,8 @@
 // Every place of worship and burial ground inside the map, from the raw OpenStreetMap extract.
 // Run: node pipeline/worship.mjs   Writes src/world/worshipData.js
 import fs from 'node:fs';
-const E = JSON.parse(fs.readFileSync(new URL('./raw/cp_osm.json', import.meta.url))).elements, W = JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url)));
+import { gunzipSync } from 'node:zlib';
+const E = JSON.parse(gunzipSync(fs.readFileSync(new URL('./raw/delhi_osm.json.gz', import.meta.url)))).elements, W = JSON.parse(fs.readFileSync(new URL('../public/data/world.json', import.meta.url)));
 const at = p => [(p.lon - 77.2196953) * 111320 * Math.cos(28.63282 * Math.PI / 180), -(p.lat - 28.63282) * 110800 - 4.28], nodes = new Map(E.filter(e => e.type === 'node').map(e => [e.id, e]));
 const inside = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const size = p => Math.abs(p.reduce((s, q, i) => s + q[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * q[1], 0) / 2);
@@ -9,7 +10,7 @@ const pairs = f => Array.from({ length: f.length / 2 }, (_, i) => [f[i * 2], f[i
 const holy = t => t.amenity === 'place_of_worship' || t.religion || ['temple', 'mosque', 'church', 'cathedral', 'shrine', 'chapel', 'synagogue'].includes(t.building) || ['cemetery', 'religious'].includes(t.landuse) || t.amenity === 'grave_yard' || t.historic === 'wayside_shrine';
 for (const e of E) {
   const t = e.tags || {}; if (!holy(t)) continue; let p; if (e.type === 'way') p = e.geometry ? e.geometry.map(at) : e.nodes.map(i => nodes.get(i)).filter(Boolean).map(at); else if (e.type === 'node') { const c = at(e), b = W.buildings.map(b => pairs(b.p)).find(q => inside(...c, q) && size(q) < 1000); p = b || Array.from({ length: 8 }, (_, i) => [c[0] + Math.cos(i * Math.PI / 4) * 5, c[1] + Math.sin(i * Math.PI / 4) * 5]); if (b) t.inBuilding = 1; } else continue;
-  if (p.length > 2 && Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < 0.05) p.pop(); if (p.length < 3) continue; const c = mid(p); if (Math.abs(c[0]) > 1230 || c[1] < -930 || c[1] > 1040) continue; out.push({ n: t.name || '', r: t.religion || '', p, area: size(p), b: t.inBuilding,
+  if (p.length > 2 && Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < 0.05) p.pop(); if (p.length < 3) continue; const c = mid(p); if (c[0] < B.x0 - 180 || c[0] > B.x1 + 180 || c[1] < B.z0 - 60 || c[1] > B.z1 + 60) continue; out.push({ n: t.name || '', r: t.religion || '', p, area: size(p), b: t.inBuilding,
     // building: solid, nobody gets in. grounds: walled off as well. calm: nothing to close here (no building on the map, or a public forecourt), only the peace is kept
     k: e.type === 'node' ? (t.inBuilding ? 'building' : 'calm') : t.name === 'Sri Bangla Sahib Gurudwara' ? 'calm' : t.building || size(p) < 700 ? 'building' : 'grounds' });
 }
