@@ -2,12 +2,14 @@
 import * as THREE from 'three';
 import { city, MAP_SIZE } from './shared.js';
 import { KERB } from './worldData.js';
+import { CUT_GLSL } from './sites.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const COMMON = /* glsl */`
 uniform sampler2D tA,tAn,tP,tPn,tG,tGn,tD,tDn;
 vec4 cm; vec3 gN; float gR,slab=0.; uniform vec4 uPit; // the metro stairs nearest to the player are open
-bool pit(vec2 w){ vec2 d=w-uPit.xy; vec2 l=vec2(d.x*uPit.w-d.y*uPit.z,d.x*uPit.z+d.y*uPit.w); return abs(l.x)<1.96&&l.y>-3.31&&l.y<3.1; }
+${CUT_GLSL}
+bool pit(vec2 w){ if(dug(w)) return true; vec2 d=w-uPit.xy; vec2 l=vec2(d.x*uPit.w-d.y*uPit.z,d.x*uPit.z+d.y*uPit.w); return abs(l.x)<1.96&&l.y>-3.31&&l.y<3.1; }
 vec3 nT(vec4 t,float s){ return vec3((t.x*2.-1.)*s,1.,(t.y*2.-1.)*s); }`;
 const NORMAL = `normal=normalize((viewMatrix*vec4(normalize(gN),0.)).xyz);`;
 

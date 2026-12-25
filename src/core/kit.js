@@ -6,10 +6,10 @@ const _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternio
 export const EM = { none: 0, head: 1, tail: 2, red: 3, blue: 4, led: 5, glow: 6, glass: 7 };
 export class Kit {
   constructor() { this.p = []; this.n = []; this.c = []; this.m = []; }
-  // o: { at:[x,y,z], rot:[x,y,z], scale, color, paint, rough, metal, em }
+  // o: { at:[x,y,z], rot:[x,y,z], scale, color, paint, rough, metal, em, kind }; kind picks the stone in masonry.js
   add(g, o = {}) {
     g = g.index ? g.toNonIndexed() : g; const s = o.scale ?? 1; _m.compose(new THREE.Vector3(...(o.at || [0, 0, 0])), _q.setFromEuler(_e.set(...(o.rot || [0, 0, 0]))), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s)); if (o.mat) _m.premultiply(o.mat); _n.getNormalMatrix(_m); _c.set(o.color ?? '#ffffff'); const P = g.attributes.position, N = g.attributes.normal, flip = _m.determinant() < 0;
-    for (let i = 0; i < P.count; i++) { const k = flip ? i - (i % 3) + [0, 2, 1][i % 3] : i; _v.fromBufferAttribute(P, k).applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z); _v.fromBufferAttribute(N, k).applyMatrix3(_n).normalize(); this.n.push(_v.x, _v.y, _v.z); this.c.push(_c.r, _c.g, _c.b); this.m.push(o.paint ? 1 : 0, o.rough ?? 0.6, o.metal ?? 0, o.em ?? 0); } return this;
+    for (let i = 0; i < P.count; i++) { const k = flip ? i - (i % 3) + [0, 2, 1][i % 3] : i; _v.fromBufferAttribute(P, k).applyMatrix4(_m); this.p.push(_v.x, _v.y, _v.z); _v.fromBufferAttribute(N, k).applyMatrix3(_n).normalize(); this.n.push(_v.x, _v.y, _v.z); this.c.push(_c.r, _c.g, _c.b); this.m.push(o.kind ?? (o.paint ? 1 : 0), o.rough ?? 0.6, o.metal ?? 0, o.em ?? 0); } return this;
   }
   box(w, h, d, o) { return this.add(new THREE.BoxGeometry(w, h, d), o); }
   cyl(r1, r2, h, o, seg = 12) { return this.add(new THREE.CylinderGeometry(r1, r2, h, seg), o); }
@@ -17,7 +17,7 @@ export class Kit {
   // Smooth skin over a grid of points P[i][j]; mat(i,j) gives the look of each cell, or null for a hole
   surf(P, mat, flip = false) {
     const n = P.length, m = P[0].length, N = P.map((r, i) => r.map((_, j) => { const a = P[Math.max(0, i - 1)][j], b = P[Math.min(n - 1, i + 1)][j], c = r[Math.max(0, j - 1)], d = r[Math.min(m - 1, j + 1)], u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]]; const q = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = (Math.hypot(...q) || 1) * (flip ? -1 : 1); return q.map(t => t / l); }));
-    for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) { const o = typeof mat === 'function' ? mat(i, j) : mat; if (!o) continue; _c.set(o.color ?? '#ffffff'); const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { const [a, b] = q[k]; this.p.push(...P[a][b]); this.n.push(...N[a][b]); this.c.push(_c.r, _c.g, _c.b); this.m.push(o.paint ? 1 : 0, o.rough ?? 0.6, o.metal ?? 0, o.em ?? 0); } } return this;
+    for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) { const o = typeof mat === 'function' ? mat(i, j) : mat; if (!o) continue; _c.set(o.color ?? '#ffffff'); const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; for (const k of flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { const [a, b] = q[k]; this.p.push(...P[a][b]); this.n.push(...N[a][b]); this.c.push(_c.r, _c.g, _c.b); this.m.push(o.kind ?? (o.paint ? 1 : 0), o.rough ?? 0.6, o.metal ?? 0, o.em ?? 0); } } return this;
   }
   mirrorX(fn) { fn(1); fn(-1); return this; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('aCol', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('aMat', new THREE.Float32BufferAttribute(this.m, 4)); return g; }

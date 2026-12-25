@@ -42,7 +42,7 @@ For working on the code, `npm run dev` serves a live version at http://localhost
 - Rajiv Chowk metro station, which you can walk into and ride from
 - Petrol pumps, four jobs, auto duty and police
 
-[docs/STATUS.md](docs/STATUS.md) lists what works and what is still off. [docs/FINDINGS.md](docs/FINDINGS.md) holds the research and sources.
+[docs/STATUS.md](docs/STATUS.md) lists what works and what is still off. [docs/FINDINGS.md](docs/FINDINGS.md) holds the research and sources. [docs/CONTENT_RULES.md](docs/CONTENT_RULES.md) says what the game must never do, above all around places of worship. Read it before adding anything.
 
 ## Rebuilding the map
 

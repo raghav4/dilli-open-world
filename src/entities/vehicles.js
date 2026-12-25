@@ -48,10 +48,10 @@ export class Fleet {
   plate(rec) { if (!rec.pl) { rec.pl = newPlate(rec.type, this.r); if (rec.pl.cab) rec.col = rgb('#dadad5'); if (!rec.dm && rec.type !== 'police' && this.r() < 0.4) rec.dm = scuffs(this.r); } return rec; }
   park(rec) { this.plate(rec); rec.w = TYPES[rec.type].W; this.parked.add(rec); rec.box = [rec.x - 2, rec.z - 2, rec.x + 2, rec.z + 2]; this.grid.add(rec, ...rec.box); return rec; }
   unpark(rec) { this.parked.delete(rec); this.grid.remove(rec, ...rec.box); }
-  wake(rec) { this.unpark(rec); const v = new Vehicle(rec.type, rec.x, rec.z, rec.h, rec.col, rec.pl); v.hp = rec.hp ?? 100; v.dm = rec.dm; v.occ = rec.occ; this.live.push(v); return v; }
+  wake(rec) { this.unpark(rec); const v = new Vehicle(rec.type, rec.x, rec.z, rec.h, rec.col, rec.pl); v.hp = rec.hp ?? 100; v.dm = rec.dm; v.occ = rec.occ; v.mine = rec.mine; this.live.push(v); return v; }
   spawn(type, x, z, h, col) { const v = new Vehicle(type, x, z, h, col || rgb(pick(TYPES[type].cols, this.r))); v.y = this.world.groundY(x, z); if (col) do v.pl = newPlate(type, this.r); while (v.pl.cab); this.plate(v); this.live.push(v); return v; }
   remove(v) { const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); }
-  settle(v) { this.remove(v); this.park({ type: v.type, x: v.x, z: v.z, h: v.h, col: v.col, hp: v.hp, pl: v.pl, dm: v.dm, occ: v.occ }); }
+  settle(v) { this.remove(v); this.park({ type: v.type, x: v.x, z: v.z, h: v.h, col: v.col, hp: v.hp, pl: v.pl, dm: v.dm, occ: v.occ, mine: v.mine }); }
 
   // doors: open one, for a while if hold is given; the swing itself happens in update()
   open(v, hold = 0) { if (!v.T.doors) return false; if (!v.doorTo) this.doors.push({ v, t: 'open' }); v.doorTo = 1; v.hold = hold; return true; }
@@ -76,8 +76,8 @@ export class Fleet {
   }
   walls(v) {
     const p = this._p ||= { x: 0, z: 0 }, o = this._o ||= {}; for (const d of v.off) {
-      const rx = Math.sin(v.h) * d, rz = Math.cos(v.h) * d; p.x = v.x + rx; p.z = v.z + rz; o.post = null; o.edge = false; if (!this.world.collide(p, v.r, 0.25 + Math.max(0.15, v.y), o)) continue;
-      const dx = p.x - v.x - rx, dz = p.z - v.z - rz, D = Math.hypot(dx, dz); if (D < 1e-5) continue; v.x += dx; v.z += dz; const nx = dx / D, nz = dz / D, cx = rx - nx * v.r, cz = rz - nz * v.r, vx = v.vx + v.w * cz, vz = v.vz - v.w * cx, vn = vx * nx + vz * nz; if (vn >= 0) continue;
+      const rx = Math.sin(v.h) * d, rz = Math.cos(v.h) * d; p.x = v.x + rx; p.z = v.z + rz; o.post = null; o.edge = false; o.holy = null; o.car = true; if (!this.world.collide(p, v.r, 0.25 + Math.max(0.15, v.y), o)) continue;
+      const dx = p.x - v.x - rx, dz = p.z - v.z - rz, D = Math.hypot(dx, dz); if (D < 1e-5) continue; v.x += dx; v.z += dz; const nx = dx / D, nz = dz / D, cx = rx - nx * v.r, cz = rz - nz * v.r, vx = v.vx + v.w * cz, vz = v.vz - v.w * cx, vn = vx * nx + vz * nz; if (vn >= 0) continue; if (o.holy) { v.vx -= nx * vn; v.vz -= nz * vn; v.vx *= 0.9; v.vz *= 0.9; v.w *= 0.6; continue; } // eased to a stop outside a place of worship: no crash, no damage
       const rn = cz * nx - cx * nz, j = -(1.22) * vn / (1 / v.T.m + rn * rn / v.I); v.vx += nx * j / v.T.m; v.vz += nz * j / v.T.m; v.w += rn * j / v.I * 0.7; const tx = vx - vn * nx, tz = vz - vn * nz, fr = Math.min(0.35, 0.06 + Math.abs(vn) * 0.02); v.vx -= tx * fr; v.vz -= tz * fr; v.w *= 0.9; this.hurt(v, Math.abs(vn), null, v.x + cx, v.z + cz); }
   }
   hurt(v, dv, by, x, z) { if (v.ai?.k === 'civ' && (!by || by.ai?.k === 'civ')) dv *= 0.45; /* a bumper touch is nothing here */ if (v.ai?.k === 'cop' && by?.driver?.isPlayer !== true) dv *= 0.4; { const s = Math.sin(v.h), c = Math.cos(v.h), dx = x - v.x, dz = z - v.z; dent(v, dx * c - dz * s, dx * s + dz * c, dv); } if (dv < 1.6) return; const d = Math.pow(dv, 1.45) * 0.62; v.hp = Math.max(0, v.hp - d); v.lastHit = 0; if (v.hitT <= 0 || dv > 7) { v.hitT = 0.25; this.events.push({ t: 'crash', v, by, dv, x, z }); } }

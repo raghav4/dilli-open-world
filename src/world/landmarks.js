@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { city } from './shared.js';
 import { Kit, kitMaterial, EM } from '../core/kit.js';
+import { hanuman, bangla } from './temples.js';
 
 export function buildLandmarks(world, T, scene) {
   const kit = kitMaterial({ side: THREE.DoubleSide }), L = {}; const put = (k, x, z, ry = 0, y = 0.15) => { const m = new THREE.Mesh(k.geo(), kit); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; m.updateMatrix(); m.matrixAutoUpdate = false; scene.add(m); return m; };
@@ -23,10 +24,7 @@ export function buildLandmarks(world, T, scene) {
     else if (/^Jai/.test(y.n)) { k.add(new THREE.CylinderGeometry(4.6, 4.8, 1.3, 32, 1, true), { ...red, at: [0, 0.65, 0] }).add(new THREE.SphereGeometry(4.4, 28, 12, 0, 6.3, 1.9, 1.3), { ...stone, at: [0, 2.7, 0] }).add(new THREE.RingGeometry(4.1, 4.65, 32), { ...stone, at: [0, 1.31, 0], rot: [-1.5708, 0, 0] }); put(k, x, z); ringWall(x, z, 4.8, 14, 1.3); }
     else { for (const q of [1, -1]) k.add(new THREE.TorusGeometry(5, 1.2, 4, 24, 3.3), { ...red, at: [q * 5.2, 5.2, 0], rot: [0, 0, -0.1] }).box(1.4, 8, 3.4, { ...red, at: [q * 1.2, 4, 0], rot: [0, 0, q * 0.24] }); k.box(17, 2.6, 3.2, { ...red, at: [0, 1.3, 0] }); put(k, x, z); world.addBoxWalls(x, z, 8.5, 1.6, 0, 8); } }
   const P = world.places;
-  // --- Hanuman Mandir spire
-  if (P.hanuman) { const k = new Kit(), [x, z] = P.hanuman, or = { color: '#e07a2c', rough: 0.55 }; k.box(12, 5, 12, { ...white, at: [0, 2.5, 0] }).box(13, 0.5, 13, { ...or, at: [0, 5.2, 0] }); for (let i = 0; i < 12; i++) { const t = i / 12, w = 6.4 * Math.pow(1 - t, 0.62) + 0.5; k.box(w, 1.7, w, { ...(i % 2 ? or : white), at: [0, 6.2 + i * 1.7, 0], rot: [0, i % 2 ? 0.785 : 0, 0] }); } k.add(new THREE.SphereGeometry(0.9, 16, 12), { color: '#e0b23c', metal: 0.9, rough: 0.2, at: [0, 27, 0] }).cyl(0.02, 0.18, 3, { color: '#e0b23c', metal: 0.9, rough: 0.2, at: [0, 29, 0] }).add(new THREE.TorusGeometry(0.7, 0.13, 8, 24, 4.4), { color: '#e0b23c', metal: 0.9, rough: 0.2, at: [0, 31, 0], rot: [0, 0, 2.5] }); for (const q of [-1, 1]) for (const w of [-1, 1]) k.cyl(0.1, 1.5, 4.5, { ...or, at: [q * 4.6, 7.4, w * 4.6] }, 8); k.box(2.4, 3.2, 0.2, { color: '#3a1c0e', at: [0, 1.6, 6.02] }); put(k, x, z); world.addBoxWalls(x, z, 6, 6, 0, 8); }
-  // --- golden domes of Bangla Sahib
-  if (P.bangla) { const [x, z] = P.bangla, k = new Kit(), gold = { color: '#e3ad2f', metal: 0.95, rough: 0.22 }; k.box(26, 13, 26, { ...white, at: [0, 6.5, 0] }).box(27, 0.6, 27, { ...white, at: [0, 13, 0] }); const pr = [[0, 9.2], [0.25, 8], [0.9, 7.2], [2.6, 6.2], [4.4, 4.6], [5.1, 2.8], [4.9, 1.2], [4.3, 0]].reverse().map(q => new THREE.Vector2(...q)); k.add(new THREE.LatheGeometry(pr, 28), { ...gold, at: [0, 13.4, 0] }); for (const a of [-1, 1]) for (const b of [-1, 1]) k.add(new THREE.LatheGeometry(pr, 16), { ...gold, scale: 0.34, at: [a * 11, 14.5, b * 11] }).box(3, 2, 3, { ...white, at: [a * 11, 14, b * 11] }); put(k, Math.max(x, -975), z); }
+  hanuman(world, scene); bangla(world, scene);
   // --- Agrasen ki Baoli: sandstone walls of the 60 m stepwell
   if (P.baoli) { const [x, z] = P.baoli, k = new Kit(), s = { color: '#9c7c5c', rough: 0.95 }, dk = { color: '#1c130d', rough: 1 }; for (const q of [-1, 1]) { k.box(1.6, 6.5, 52, { ...s, at: [q * 8, 3.25, 0] }); for (let i = 0; i < 11; i++) for (const y of [0.4, 3.4]) k.box(0.1, 2.2, 2.6, { ...dk, at: [q * 7.18, y + 1.1, -23 + i * 4.6] }).add(new THREE.CylinderGeometry(1.3, 1.3, 0.1, 16, 1, false, 0, Math.PI), { ...dk, at: [q * 7.18, y + 2.2, -23 + i * 4.6], rot: [0, 0, 1.5708] }); } k.box(17.6, 9, 3, { ...s, at: [0, 4.5, -26] }); for (let i = 0; i < 20; i++) k.box(14.4, 0.28, 1.3, { ...s, color: i % 2 ? '#a88a68' : '#957556', at: [0, 0.14 + (19 - i) * 0.0, 22 - i * 2.2] }); put(k, x, z); world.addBoxWalls(x - 8, z, 0.9, 26, 0, 6.5); world.addBoxWalls(x + 8, z, 0.9, 26, 0, 6.5); world.addBoxWalls(x, z - 26, 8.8, 1.5, 0, 9); }
   // --- the steel charkha

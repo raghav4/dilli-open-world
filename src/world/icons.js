@@ -8,13 +8,13 @@ import { Mesher, flat, lin } from './buildings.js';
 const D = Math.PI / 180;
 
 // Letters on a clear background, for signs that are cut out rather than painted on a board
-function letters(text, { w = 2048, h = 256, color = '#111', font = '700 190px Georgia,"Times New Roman",serif', spacing = '0px', bg = null } = {}) {
+export function letters(text, { w = 2048, h = 256, color = '#111', font = '700 190px Georgia,"Times New Roman",serif', spacing = '0px', bg = null } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
   g.fillStyle = color; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = spacing; g.fillText(text, w / 2, h / 2 + 8, w * 0.96);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const letterMat = (map, glow = 0.0) => city(new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.35, roughness: 0.5, side: THREE.DoubleSide }), { fEmis: `totalEmissiveRadiance+=diffuseColor.rgb*uNight*${glow.toFixed(2)};` });
+export const letterMat = (map, glow = 0.0) => city(new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.35, roughness: 0.5, side: THREE.DoubleSide }), { fEmis: `totalEmissiveRadiance+=diffuseColor.rgb*uNight*${glow.toFixed(2)};` });
 
 export function buildIcons(world, T, scene, wallMat) {
   const kit = kitMaterial({ side: THREE.DoubleSide });

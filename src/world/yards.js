@@ -19,7 +19,7 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = soft(x
 
 export function planYards(world, { road, grass, bld, inside, N, RES, HALF }) {
   const r = rng(90210), at = (A, x, z) => { const i = Math.floor((x + HALF) / RES), j = Math.floor((z + HALF) / RES); return i < 0 || j < 0 || i >= N || j >= N ? 0 : A[j * N + i]; }, mk = fn => { const m = new Uint8Array(M * M); for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) m[j * M + i] = fn((i + .5) * C - H, (j + .5) * C - H) ? 1 : 0; return m; };
-  const P = world.places, keep = [[...P.jantar, 95], [...P.baoli, 50], [...P.bangla, 130], [...P.hanuman, 45], [...P.statesman, 34], [...P.lic, 62], [...P.charkha, 40], [...P.palika, 60]], B = world.bounds, clear = (x, z) => Math.hypot(x, z) > 336 && x > B.x0 + 4 && x < B.x1 - 4 && z > B.z0 + 4 && z < B.z1 - 4 && !keep.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2]);
+  const P = world.places, keep = [[...P.jantar, 95], [...P.baoli, 50], [-1012, 700, 130], [...P.hanuman, 45], [...P.statesman, 34], [...P.lic, 62], [...P.charkha, 40], [...P.palika, 60]], B = world.bounds, clear = (x, z) => Math.hypot(x, z) > 336 && x > B.x0 + 4 && x < B.x1 - 4 && z > B.z0 + 4 && z < B.z1 - 4 && !keep.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2]);
   const dRoad = distance(mk((x, z) => at(road, x, z) < 0)), dBld = distance(mk((x, z) => at(inside, x, z) & 2)), dPark = distance(mk((x, z) => at(inside, x, z) & 1));
   const open = (x, z) => clear(x, z) && world.railOff(x, z, 7) && look(dRoad, x, z) > 5 && look(dBld, x, z) > 2.5 && look(dPark, x, z) > 2.5;
   // gardens: irregular beds in about a third of the open ground
