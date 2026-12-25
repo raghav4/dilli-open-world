@@ -4,6 +4,9 @@ Third-party material in this game
    Streets and building outlines (c) OpenStreetMap contributors, Open Database Licence (ODbL).
    https://www.openstreetmap.org/copyright
 
+   Building heights measured from Google Open Buildings 2.5D Temporal (mid 2023), CC BY 4.0.
+   https://creativecommons.org/licenses/by/4.0/
+
 2. People
    Character models, textures and motion clips adapted from the Microsoft Rocketbox Avatar Library.
    https://github.com/microsoft/Microsoft-Rocketbox
