@@ -16,7 +16,7 @@ Real roads. Familiar landmarks. Questionable driving etiquette.
 
 Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 
-![A night chase down Barakhamba Road, with police cars behind and flames from the exhaust](docs/shots/chase.gif)
+<img src="docs/shots/chase.gif" alt="A night chase down Barakhamba Road, with police cars behind and flames from the exhaust" width="100%">
 
 ## 🛺 Where to, boss?
 
