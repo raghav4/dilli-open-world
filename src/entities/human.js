@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { city, cityDepth } from '../world/shared.js';
 import { clamp, lerp } from '../core/util.js';
-import { makeHats, HAT_NAMES } from './hats.js';
+import { makeHats, HAT_NAMES, makeArms, ARM_NAMES } from './hats.js';
 
 const NB = 22, ROWS = 300, SRC = ['walk', 'run', 'idle', 'phone', 'talk', 'sit'], PROC = SRC.length, TAU = Math.PI * 2, LOD = [11, 27], CAP = [26, 48, 90];
 const PELVIS = 0, SPINE = [1, 2, 3], NECK = 4, HEAD = 5, ARM = [[6, 7, 8, 9], [10, 11, 12, 13]], LEG = [[14, 15, 16, 17], [18, 19, 20, 21]];
@@ -38,16 +38,20 @@ export class Crowd {
       const A = this.av[p.id] = { ...p, lods: [] }; A.rest = new Float32Array(p.bone.flatMap(b => b.slice(0, 3))); A.inv = new Float32Array(p.bone.flatMap(b => [-b[3], -b[4], -b[5], b[6]])); A.off = new Float32Array(NB * 3); const q = new THREE.Quaternion(), v = new THREE.Vector3(); for (let b = 1; b < NB; b++) { const a = p.bone[data.parent[b]]; v.set(p.bone[b][0] - a[0], p.bone[b][1] - a[1], p.bone[b][2] - a[2]).applyQuaternion(q.set(-a[3], -a[4], -a[5], a[6])); A.off.set([v.x, v.y, v.z], b * 3); }
       p.lod.forEach((ix, k) => { const g = new THREE.BufferGeometry(); for (const n in share) g.setAttribute(n, share[n]); g.setIndex(new THREE.BufferAttribute(u16(data.bin, ix), 1)); const cap = CAP[k], at = {}; for (const [n, s] of [['iRow', 1], ['iSkin', 3], ['iTop', 4], ['iBot', 4]]) { at[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, at[n]); } const m = new THREE.InstancedMesh(g, mat, cap); m.customDepthMaterial = depth; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; m.visible = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); const e = { m, at, n: 0, cap }; A.lods.push(e); this.meshes.push(e); });
     }
-    this.hats = makeHats(scene); this.M = new THREE.Matrix4(); this.H = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.P = new THREE.Vector3(); this.S = new THREE.Vector3(); this.R = new Float32Array(NB * 4); this.X = new Float32Array(NB * 3);
+    this.hats = makeHats(scene); this.arms = makeArms(scene); this.M = new THREE.Matrix4(); this.H = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.P = new THREE.Vector3(); this.S = new THREE.Vector3(); this.R = new Float32Array(NB * 4); this.X = new Float32Array(NB * 3);
   }
-  begin(cam) { this.rows = 0; for (const e of this.meshes) e.n = 0; for (const n of HAT_NAMES) this.hats[n].n = 0; if (cam) this.eye.copy(cam.position); }
-  // h: { av, x,y,z,h, tilt, roll, scale, pose, skin:[r,g,b], top/bot:[r,g,b,strength], hat, hatCol }
+  begin(cam) { this.rows = 0; for (const e of this.meshes) e.n = 0; for (const n of HAT_NAMES) this.hats[n].n = 0; for (const n of ARM_NAMES) this.arms[n].n = 0; if (cam) this.eye.copy(cam.position); }
+  // h: { av, x,y,z,h, tilt, roll, scale, pose, skin:[r,g,b], top/bot:[r,g,b,strength], hat, hatCol, arm: what is in the right hand }
   draw(h) {
     const A = this.av[h.av] || this.av.m08; if (this.rows >= ROWS) return; const d = Math.hypot(h.x - this.eye.x, h.y + 1 - this.eye.y, h.z - this.eye.z); let k = h.isPlayer || d < LOD[0] ? 0 : d < LOD[1] ? 1 : 2; while (k < 2 && A.lods[k].n >= CAP[k]) k++; const e = A.lods[k]; if (e.n >= e.cap) return;
     const row = this.rows++, i = e.n++; this.pose(A, h.pose, row, h.hold, h.scale || 1); this.E.set(h.tilt || 0, h.h, h.roll || 0); const s = h.scale || 1; this.M.compose(this.P.set(h.x, h.y, h.z), this.Q.setFromEuler(this.E), this.S.set(s, s, s)); e.m.setMatrixAt(i, this.M); e.at.iRow.array[i] = row; e.at.iSkin.array.set(h.skin, i * 3); const t = e.at.iTop.array, b = e.at.iBot.array; for (let j = 0; j < 3; j++) { t[i * 4 + j] = h.top ? h.top[j] : 0; b[i * 4 + j] = h.bot ? h.bot[j] : 0; } t[i * 4 + 3] = h.top ? h.top[3] ?? 1 : 0; b[i * 4 + 3] = h.bot ? h.bot[3] ?? 1 : 0;
     if (h.hat) { const T = this.hats[h.hat]; if (T.n < T.cap) { const o = (row * NB * 3 + HEAD * 3) * 4, B = this.bones; this.H.set(B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5], B[o + 6], B[o + 7], B[o + 8], B[o + 9], B[o + 10], B[o + 11], 0, 0, 0, 1); this.H.multiply(_m.makeTranslation(A.rest[HEAD * 3], A.rest[HEAD * 3 + 1], A.rest[HEAD * 3 + 2])); this.H.premultiply(this.M); T.m.setMatrixAt(T.n, this.H); T.m.setColorAt(T.n, _c.setRGB(...(h.hatCol || [1, 1, 1]))); T.n++; } }
+    if (h.arm) { const T = this.arms[h.arm], b = ARM[1][3], f = ARM[1][2], r = A.rest; if (T.n < T.cap) { const o = (row * NB * 3 + b * 3) * 4, B = this.bones; if (!A.grip) { _u.set(r[b * 3] - r[f * 3], r[b * 3 + 1] - r[f * 3 + 1], r[b * 3 + 2] - r[f * 3 + 2]).normalize(); _v.set(0, 0, 1).addScaledVector(_u, -_u.z).normalize().multiplyScalar(.80).addScaledVector(_u, .60).normalize(); A.grip = new THREE.Matrix4().compose(new THREE.Vector3(r[b * 3], r[b * 3 + 1], r[b * 3 + 2]).addScaledVector(_u, .085), new THREE.Quaternion().setFromUnitVectors(_A.set(0, 1, 0), _v), _D.set(1, 1, 1)); }
+      this.H.set(B[o], B[o + 1], B[o + 2], B[o + 3], B[o + 4], B[o + 5], B[o + 6], B[o + 7], B[o + 8], B[o + 9], B[o + 10], B[o + 11], 0, 0, 0, 1).multiply(A.grip).premultiply(this.M); T.m.setMatrixAt(T.n++, this.H); } }
   }
-  end() { this.tex.needsUpdate = true; for (const e of this.meshes) { e.m.count = e.n; e.m.visible = e.n > 0; if (e.n) { e.m.instanceMatrix.needsUpdate = true; for (const a in e.at) e.at[a].needsUpdate = true; } } for (const n of HAT_NAMES) { const T = this.hats[n]; T.m.count = T.n; T.m.visible = T.n > 0; if (T.n) { T.m.instanceMatrix.needsUpdate = true; if (T.m.instanceColor) T.m.instanceColor.needsUpdate = true; } } }
+  // a stick lying on the ground
+  prop(name, x, y, z, h, tilt = Math.PI / 2) { const T = this.arms[name]; if (T.n >= T.cap) return; this.E.set(tilt, h, 0); this.H.compose(this.P.set(x, y, z), this.Q.setFromEuler(this.E), this.S.set(1, 1, 1)); T.m.setMatrixAt(T.n++, this.H); }
+  end() { this.tex.needsUpdate = true; for (const e of this.meshes) { e.m.count = e.n; e.m.visible = e.n > 0; if (e.n) { e.m.instanceMatrix.needsUpdate = true; for (const a in e.at) e.at[a].needsUpdate = true; } } for (const n of HAT_NAMES) { const T = this.hats[n]; T.m.count = T.n; T.m.visible = T.n > 0; if (T.n) { T.m.instanceMatrix.needsUpdate = true; if (T.m.instanceColor) T.m.instanceColor.needsUpdate = true; } } for (const n of ARM_NAMES) { const T = this.arms[n]; T.m.count = T.n; T.m.visible = T.n > 0; if (T.n) T.m.instanceMatrix.needsUpdate = true; } }
   // Blend the active animations into one skeleton and write it to the bone texture
   pose(A, p, row, hold, size) {
     const C = this.d.clips, R = this.R, X = this.X; R.fill(0); let px = 0, py = 0, pz = 0, tot = 0; const w = p.w;
@@ -98,7 +102,9 @@ export const POSE = {
   walk(p, ph, run, k = 1) { p.ph = ph; G.fill(0); G[0] = 1 - run; G[1] = run; k = clamp(k); for (let j = 0; j <= PROC; j++) p.w[j] = lerp(p.w[j], G[j], k); return 0; },
   idle(p, t, k) { p.t = t; return go(p, k, 2); }, phone(p, t, k) { p.t = t; return go(p, k, 3); }, talk(p, t, k) { p.t = t; return go(p, k, 4); }, sit(p, t, k) { p.t = t; return go(p, k, 5); },
   seat(p, t, k) { return set(p, k, [1.5, 1.45, 1.42, 1.4, .55, .75, .5, .8, .02, Math.sin(t) * .06, .05, .05]); },
-  car(p, steer, k) { return set(p, k, [1.76, 1.70, .58, .50, .98 + steer * .2, .62, .98 - steer * .2, .62, -.10, 0, .02, .02]); },
+  // feet forward on the pedals, above the floor; and the same in the back seat, hands in the lap
+  car(p, steer, k) { return set(p, k, [1.74, .98, 1.68, .88, .98 + steer * .2, .62, .98 - steer * .2, .62, -.10, 0, .02, .02]); },
+  back(p, t, k) { return set(p, k, [1.78, 1.34, 1.70, 1.26, .55, .75, .5, .8, .02, Math.sin(t) * .06, .05, .05]); },
   drive(p, steer, k) { return set(p, k, [1.66, 1.62, 1.62, 1.55, 1.0 + steer * .25, .5, 1.0 - steer * .25, .5, .05, 0, -.05, -.05]); },
   scoot(p, steer, k) { return set(p, k, [1.42, 1.38, 1.42, 1.38, .86 + steer * .12, .34, .86 - steer * .12, .34, .12, -.04, .06, .06]); },
   cruise(p, steer, k) { return set(p, k, [1.22, 1.32, 1.22, 1.32, 1.08 + steer * .12, .30, 1.08 - steer * .12, .30, .10, -.03, .16, .16]); },
@@ -110,6 +116,22 @@ export const POSE = {
   // over a wall: reach up, pull and swing a leg over, drop
   climb(p, t, k) { const a = clamp(t / .34), b = clamp((t - .34) / .3), c = clamp((t - .68) / .32), m = (x, y, z, w) => lerp(lerp(lerp(x, y, a), z, b), w, c); return set(p, k, [m(.2, 1.5, 1.9, .5), m(.3, 1.9, 1.5, .7), m(-.2, .25, 1.3, .2), m(.3, .7, 1.9, .6), m(2.5, 1.5, .35, .7), m(.5, 1.5, .25, .8), m(2.6, 1.6, .45, .6), m(.5, 1.5, .3, .8), m(-.05, .30, .62, .12), m(-.25, 0, -.2, .1), m(.08, .1, .25, .3), m(.08, .1, .2, .3)]); },
   punch(p, t, right) { const e = Math.sin(Math.min(1, t) * Math.PI), a = .7 + e * .75, b = 1.9 - e * 1.75; set(p, .45, [.3, .25, -.35, .3, right ? .7 : a, right ? 1.9 : b, right ? a : .7, right ? b : 1.9, .12 + e * .12, 0, .05, .05]); return -.03; },
+  // a stick: up behind the head, then down across the body. t runs 0 to 1, the blow lands at about .55
+  swing(p, t, k = .5) { const a = clamp(t / .42), b = clamp((t - .42) / .16), c = clamp((t - .72) / .28), m = (x, y, z, w) => lerp(lerp(lerp(x, y, a), z, b), w, c); set(p, k, [m(.2, .1, .55, .2), m(.25, .3, .5, .25), m(-.2, -.3, -.45, -.2), m(.3, .3, .45, .3), m(.6, 1.1, .2, .6), m(1.5, 1.2, 1.3, 1.5), m(.8, 2.75, .75, .8), m(1.5, 1.55, .10, 1.4), m(.06, -.14, .36, .08), m(0, .05, -.15, 0), m(.10, .30, .25, .10), m(.10, .35, -.12, .10)]); return -.02; },
+  // fists up and weight on the front foot, waiting for an opening
+  ready(p, t, k, arm) { const s = Math.sin(t * 3.1) * .05; return set(p, k, arm ? [.24 + s, .34, -.26 + s, .34, .55, 1.55, .85 + s, 1.75, .10, 0, .12, .28] : [.24 + s, .34, -.26 + s, .34, .85 + s, 1.85, .70 - s, 2.05, .13, .02, .06, .06]); },
+  // both forearms up in front of the face
+  guard(p, k) { set(p, k, [.30, .42, -.24, .42, 1.22, 2.10, 1.18, 2.20, .20, .08, -.10, -.10]); return -.03; },
+  // knocked back by a blow
+  reel(p, t, k) { const e = Math.sin(clamp(t) * Math.PI); return set(p, k, [.35 * e, .3 * e, -.4 * e, .5 * e, .5 + .5 * e, .7, -.4 * e, .6, -.34 * e, -.3 * e, .5 * e + .1, .6 * e + .1]); },
+  // on both knees, hands together; hands joined 0 to 1
+  kneel(p, k, plead = 1) { set(p, k, [.12, 1.66, .06, 1.62, lerp(.15, .95, plead), lerp(.3, 1.72, plead), lerp(.12, .95, plead), lerp(.3, 1.72, plead), .22, .20, lerp(.06, -.22, plead), lerp(.06, -.22, plead)]); return -.44; },
+  // hung up by the belt: folded over it, arms and legs loose
+  hang(p, t, k) { const s = Math.sin(t * 1.7) * .12; return set(p, k, [.55 + s, .55, .25 - s, .75, 1.35 + s, .25, 1.20 - s, .35, 1.25, -.90, .12, .14]); },
+  // out of breath, hands on his knees
+  tired(p, t, k) { const s = Math.sin(t * 5.2) * .05; return set(p, k, [.36, .58, .18, .62, .80 + s, .42, .74 + s, .46, .62 + s, -.34, .10, .10]); },
+  // the one behind on a motorcycle leaning out to hit something
+  pillion(p, t, k) { const a = clamp(t / .4), b = clamp((t - .4) / .18), m = (x, y, z) => lerp(lerp(x, y, a), z, b); return set(p, k, [1.05, 1.45, 1.05, 1.45, .8, .5, m(1.2, 2.5, .8), m(1.1, 1.3, .12), m(.1, -.1, .32), 0, .15, m(.4, .75, .55)]); },
   lying(p, k) { return set(p, k, [.15, .3, -.1, .5, .4, .4, -.3, .6, 0, .1, .9, .7]); },
   fall(p, t, k) { return set(p, k, [.5 + Math.sin(t * 9) * .6, .9, -.3 - Math.sin(t * 8) * .6, .7, 1.4 + Math.sin(t * 11) * .8, .6, .9 + Math.cos(t * 10) * .9, .5, -.1, .2, .9, .9]); },
   // getting up off your back: sit, gather the feet in, squat, stand. Returns how to place the body: tilt, height, metres forward

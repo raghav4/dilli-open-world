@@ -114,3 +114,27 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - Agrasen ki Baoli: a strip of paving hung over the steps, because the map lists the staircase as a footpath. Pavements are now cut open there
 - The railway's overhead wires piled up into a black line on the skyline when seen from high up. They now fade out with distance
 - `docs/banner.svg` at the top of the README is made from the loading screen's drawings by `node pipeline/draw_banner.mjs`
+
+## Added on 26 December 2026, the story: arrival and Act 1
+
+- Seven missions, New Delhi station to stealing the taxi back. A revenge story: Sunny's elder brother was killed in his own taxi
+- Phone calls (Q), Sunny's diary and later his brother's notebook (N), talking scenes with their own camera, story progress in the save, "Try again from…" after a failure, and the 9:40 train as a joke ending
+- New places: the taxi stand and Ramu kaka's tea cart on the Inner Circle, three paperwork counters, and a tow yard with guards, swinging cameras and a gate that can be rammed (`src/world/nazar.js`)
+- Older saves keep their money and place, and join at Ramu kaka's phone call. "New game" shows the opening
+- Every mission was finished in the workshop build by script with pictures of each scene. Long drives between stops were often skipped. Nobody has played it through by hand
+- The escape in the slow taxi: patrol cars wrecked it every time at first. In that mission only, at most two follow, they do not ram, and they give up sooner (`easy` in `src/entities/police.js`). After that a clumsy scripted driver was arrested twice and got away the third time, with two thirds of the taxi's health left
+- The race: won by a scripted driver in about two minutes, with the tow truck across the road on the last lap
+- Fixed on the way: a dotted black line along the top of every marker ring, and walking directions that looped through junctions
+- Not checked: any of the new sounds by ear, how hard it feels to a real player, long play. Lines are text only, with no voices
+
+## Added on 26 December 2026, the story: Act 2 up to Pappu Crane
+
+- Three missions: Meter Down (drive the brother's regulars, two bikes attack), Gaadi Uthao (wreck five tow trucks before dawn) and Pappu Crane (stop the car carrier on the Outer Circle, fight him, first name crossed out). Code in `src/game/act2.js`
+- Nazar's men (`src/entities/gang.js`): they come in groups but take turns, cover up after two blows and hit back. Right click or K blocks; a block timed just before the blow lands makes a man stumble. Dropped sticks can be picked up. On motorcycles they ride beside you and swing. They walk round parked cars, and they never fight near a place of worship
+- A boss guards himself. He is open for three blows after each swing he misses, or after a well-timed block, and his health bar turns gold. After a loss he is a little weaker
+- New vehicles, only in the story: a tow truck and a two-deck car carrier (`src/entities/towTrucks.js`). Both belong to an invented company
+- Streets empty at night: about 120 people around you at noon, 28 at 1 am, 16 at 4 am
+- Fixed on the way: drivers' feet stuck out under every low car; a mission that changed the hour could remove the car you were sitting in; ramming Nazar's trucks counted as a crime
+- Every mission was finished in the workshop build by script, with pictures of each scene. Some drives between stops were skipped by moving the car closer
+- Difficulty, measured with a scripted fighter that never misses: three ordinary men take 8 to 24 seconds. Pappu takes about 20 seconds and two thirds of your health if you block 6 blows in 10, and beats you if you block 3 in 10 or fewer
+- Not checked: any of the new sounds by ear, and how it feels to a real player. Nobody has played it by hand. Lines are text only

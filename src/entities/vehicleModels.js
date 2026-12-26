@@ -12,6 +12,7 @@ import { auto, erick } from './rickshaws.js';
 import { scooter } from './scooters.js';
 import { classic350 } from './classic350.js';
 import { bus, busDoors } from './bus.js';
+import { TOW } from './towTrucks.js';
 
 const GLASS = { color: '#0a0e0f', rough: 0.05, metal: 0, em: EM.glass }, SOLID = { color: '#07090b', rough: 0.05, metal: 0.25 }, BLACK = { color: '#121314', rough: 0.55 }, RUBBER = { color: '#0b0b0c', rough: 0.9 }, CHROME = { color: '#d5d8da', rough: 0.14, metal: 0.95 }, PAINT = { color: '#ffffff', paint: 1, rough: 0.42, metal: 0.18 }, SEAM = { color: '#08090a', rough: 0.8 }, AMBER = { color: '#d86a12', rough: 0.2 }, HEAD = { color: '#98a2a9', rough: 0.10, metal: 0.92, em: EM.head }, TAIL = { color: '#8c0f0c', rough: 0.14, em: EM.tail };
 const line = pts => z => { if (z <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (z <= pts[i][0]) { const t = (z - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); return lerp(pts[i - 1][1], pts[i][1], t * t * (3 - 2 * t) * 0.45 + t * 0.55); } return pts[pts.length - 1][1]; };
@@ -131,5 +132,6 @@ export const TYPES = {
   ola: { name: 'Ola S1 Pro', ev: 1, L: 1.859, W: 0.712, H: 1.16, m: 190, acc: 5.6, top: 32, grip: 8.6, steer: 0.68, wb: 1.359, ww: 0.110, wt: 4, wheels: [[0, 0.229, 0.70, 1], [0, 0.229, -0.655, 0]], seat: [0, 0.27, -0.26], open: 1, bike: 1, scoot: 1, plates: [[0, 0.500, 0.500, 0, 3, -0.08], [0, 0.505, -0.905, 1, 2, -0.16]], make: scooter('ola'), cols: ['#b5161c', '#e6e4dc', '#4d4869', '#20222a', '#2e5c8c', '#8f9699'], eng: 0.6 },
   bus: { name: 'City bus', L: 11.8, W: 2.55, H: 3.2, m: 9500, acc: 2.6, top: 22, grip: 6.5, steer: 0.62, wb: 6.1, ww: 0.30, wheels: [[1.1, 0.48, 3.35, 1], [-1.1, 0.48, 3.35, 1], [1.05, 0.48, -2.75, 0], [-1.05, 0.48, -2.75, 0]], seat: [-0.8, 0.42, 4.5], plates: [[0, 0.52, 5.965, 0, 1], [0, 0.80, -5.865, 1, 1]], make: bus, doors: busDoors, cols: ['#2f9a1b', '#2f9a1b', '#2f9a1b', '#a8121d', '#2272b8'], eng: 0.5 },
   truck: { name: 'Chhota Haathi', L: 3.8, W: 1.55, H: 1.8, m: 1100, acc: 3.6, top: 26, grip: 7.4, steer: 0.62, wb: 2.2, ww: 0.16, wheels: [[0.64, 0.27, 1.2, 1], [-0.64, 0.27, 1.2, 1], [0.64, 0.27, -1.05, 0], [-0.64, 0.27, -1.05, 0]], seat: [-0.34, 0.45, 1.0], plates: [[0, 0.47, 1.912, 0, 0], [0, 0.52, -1.875, 1, 1]], make: truck, doors: () => [{ side: -1, zones: [[[0.62, 0.50], [1.44, 0.50], [1.44, 1.68], [0.62, 1.68]]], out: y => 0.55, whole: (x, y) => x > 0.80 && y > 1.1, hx: -0.735, hz: 1.44, turn: 1.10, card: { d: 0.05, y: 1.04, col: [0.02, 0.02, 0.021] } }], cols: ['#eceae2', '#eceae2', '#c9a227', '#2d5c8f'], eng: 0.9 },
+  ...TOW,
 };
 export { wheel };

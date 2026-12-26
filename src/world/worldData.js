@@ -4,6 +4,7 @@ import { Grid, clamp, dist2 } from '../core/util.js';
 import { MAP_SIZE, MAP_Z, U } from './shared.js';
 import { planYards } from './yards.js';
 import { planSites } from './sites.js';
+import { planNazar } from './nazar.js';
 import { Worship } from './worship.js';
 import { Government } from './security.js';
 import { planRailway } from './railway.js';
@@ -21,7 +22,7 @@ export class World {
     this.walls = new Grid(12); this.posts = new Grid(12); this.bgrid = new Grid(40); this.sgrid = new Grid(40);
     for (const r of this.roads) for (let i = 2; i < r.p.length; i += 2) this.sgrid.add({ r, a: r.p[i - 2], b: r.p[i - 1], c: r.p[i], d: r.p[i + 1] }, Math.min(r.p[i - 2], r.p[i]), Math.min(r.p[i - 1], r.p[i + 1]), Math.max(r.p[i - 2], r.p[i]), Math.max(r.p[i - 1], r.p[i + 1]));
     planSites(this); this.holy = new Worship(this); planShrines(this); this.gov = new Government(this); planRailway(this); this.bake();
-    this.parked = this.parked.filter(q => !this.holy.within(q[0], q[1], 4.5, true) && !this.gov.onLine(q[0], q[1], 3.2)); this.trees = this.trees.filter(q => !this.bare(q[0], q[1]) && !this.holy.list.some(e => e.own && this.holy.sd(e, q[0], q[1]) < 1) && !this.gov.onLine(q[0], q[1], 1.1));
+    this.parked = this.parked.filter(q => !this.holy.within(q[0], q[1], 4.5, true) && !this.gov.onLine(q[0], q[1], 3.2)); this.trees = this.trees.filter(q => !this.bare(q[0], q[1]) && !this.holy.list.some(e => e.own && this.holy.sd(e, q[0], q[1]) < 1) && !this.gov.onLine(q[0], q[1], 1.1)); planNazar(this);
   }
   // distance to the edge of the nearest footpath outside the parks, negative on it
   walkD(x, z) { if (!this.wgrid) { this.wgrid = new Grid(24); for (const q of this.walks) for (let i = 2; i < q.p.length; i += 2) this.wgrid.add([q.p[i - 2], q.p[i - 1], q.p[i], q.p[i + 1], q.w / 2], Math.min(q.p[i - 2], q.p[i]) - 6, Math.min(q.p[i - 1], q.p[i + 1]) - 6, Math.max(q.p[i - 2], q.p[i]) + 6, Math.max(q.p[i - 1], q.p[i + 1]) + 6); } let d = 6; this.wgrid.near(x, z, 0, s => { d = Math.min(d, segD(x, z, s[0], s[1], s[2], s[3]) - s[4]); }); return d; }

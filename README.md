@@ -24,7 +24,8 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Drive like a local** — 23 vehicles, from e-rickshaws to a Lamborghini, with HSRP number plates and damage that shows.
 - **Experience Delhi traffic** — Calm at noon, chaos at rush hour. If you've driven here, you already know.
 - **Take the Metro** — Walk into Rajiv Chowk, hop on a train to the next stop, and ride back.
-- **Make a living** — Try four different jobs or take an auto out on duty.
+- **Follow a story** — Your brother drove a kaali-peeli taxi in CP. Now he is dead and the taxi has been towed. Ten missions so far, up to the first name on Sunny's list.
+- **Make a living** — Play the jobs again for money, or take an auto out on duty.
 - **Go shopping** — 20 shops you can walk into for food, books and clothes.
 - **Stay out of trouble** — 155 CCTV cameras are watching. Police know where you are when you pass one, so lose them on the streets that have none.
 - **Break things** — Street lights, benches and hawkers' carts all give way eventually.
@@ -62,6 +63,7 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 | `Space` | Jump, climb or handbrake |
 | `X` | Crouch, or duck down in a vehicle, to hide |
 | `Click` | Punch |
+| `Right click` or `K` | Block. Time it well and he stumbles |
 | `H` | Horn (essential) |
 | `G` | Siren, in a police vehicle |
 | `L` | Leave a pump without paying |

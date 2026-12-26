@@ -11,6 +11,7 @@ import { dent, dentAt, scuffs, DENT_PARS, DENT_POS, DENT_COLOR, DENT_NORMAL, GLA
 import { Stepneys, SPARE } from './stepney.js';
 import { tankBadge } from './classic350.js';
 import { busSigns } from './bus.js';
+import { towSigns } from './towTrucks.js';
 import { makeLook } from './peds.js';
 import { Debris, rimGeo, rubberGeo } from './wrecks.js';
 import { Flames, burn } from './flames.js';
@@ -39,7 +40,7 @@ const POLICE_PAINT = `vec3 policePaint(vec3 p){ float t=p.z<-.35?.905:p.z>.62?.5
   if(p.y<b) return p.y>.40&&p.y<.44&&p.z<-1.72?vec3(.80,.42,.02):vec3(.012,.030,.225); if(p.y<t){ float s=p.z+1.05-(p.y-b)*.35; for(int i=0;i<3;i++) if(abs(s-float(i)*.055)<.014) return vec3(.78); return vec3(.52,.012,.018); } return vec3(-1.); } `;
 export class Fleet {
   constructor(world, scene) {
-    this.world = world; this.live = []; this.debris = new Debris(); this.events = []; this.doors = []; this.r = rng(4711); this.grid = new Grid(16); this.parked = new Set();
+    this.world = world; this.live = []; this.cargo = []; this.debris = new Debris(); this.events = []; this.doors = []; this.r = rng(4711); this.grid = new Grid(16); this.parked = new Set();
     // auto and e-rickshaw stands: a line of each along the kerb on either side of every metro gate
     this.stands = []; const o = {}; for (const m of world.metro) for (const [dir, type, n] of [[1, 'auto', 6], [-1, 'erick', 4]]) { const p = { x: m[0], z: m[1] }, hug = () => { for (let k = 0; k < 8; k++) { const d = world.roadSD(p.x, p.z) - 1.25; if (Math.abs(d) < 0.08) break; world.roadGrad(p.x, p.z, o); p.x -= o.x * d * 0.8; p.z -= o.z * d * 0.8; } world.roadGrad(p.x, p.z, o); }; hug(); let left = n, tries = 0; while (left && tries++ < 26) { const st = tries === 1 ? 5.5 : 1.55; p.x += -o.z * dir * st; p.z += o.x * dir * st; hug(); if (tries > 1 && tries % 2) continue; const q = { ...p }; if (world.metro.some(g => { const dx = p.x - g[0], dz = p.z - g[1], a = dx * Math.cos(g[2]) - dz * Math.sin(g[2]), b = dx * Math.sin(g[2]) + dz * Math.cos(g[2]); return Math.abs(a) < 3.6 && b > -5 && b < 9.5; }) || world.collide(q, 1.15, 0.5) || world.buildSD(p.x, p.z) < 2 || Math.abs(world.roadSD(p.x, p.z) - 1.25) > 0.3 || world.crossings.some(c => Math.hypot(c[0] - p.x, c[1] - p.z) < 4.5) || this.stands.some(s => Math.hypot(s[0] - p.x, s[1] - p.z) < 3)) continue; const h = Math.atan2(-o.z, o.x); this.stands.push([p.x, p.z, h, type]); left--; } }
     world.parked = world.parked.filter(p => !this.stands.some(s => Math.hypot(s[0] - p[0], s[1] - p[1]) < 4.2)); for (const [x, z, h, type] of this.stands) this.park({ type, x, z, h: h + (this.r() - 0.5) * 0.14, col: rgb(pick(TYPES[type].cols, this.r)), occ: this.r() < 0.62 ? makeLook('driver') : null });
@@ -75,6 +76,13 @@ export class Fleet {
   unpark(rec) { this.parked.delete(rec); this.grid.remove(rec, ...rec.box); }
   wake(rec) { this.unpark(rec); this.plate(rec); const v = new Vehicle(rec.type, rec.x, rec.z, rec.h, rec.col, rec.pl); v.hp = rec.hp ?? 100; v.dm = rec.dm; v.occ = rec.occ; v.mine = rec.mine; v.fuel = rec.fuel; this.live.push(v); return v; }
   spawn(type, x, z, h, col) { const v = new Vehicle(type, x, z, h, col || rgb(pick(TYPES[type].cols, this.r))); v.y = this.world.groundY(x, z); if (col) do v.pl = newPlate(type, this.r); while (v.pl.cab); this.plate(v); this.live.push(v); return v; }
+  // one that is not on the road yet: it rides on the back of something
+  passenger(type, col) { const v = new Vehicle(type, 0, 0, 0, col || this.paint(type)); this.plate(v); v.hp = 60; return v; }
+  // off the ground: thrown from a truck, until it comes down
+  fly(v, dt) {
+    v.vy -= 9.8 * dt; v.y += v.vy * dt; v.x += v.vx * dt; v.z += v.vz * dt; v.h += v.w * dt; v.pitch += v.vp * dt; v.roll += v.vr * dt; v.spin += v.fwd * dt; this.walls(v); const g = this.world.groundY(v.x, v.z, v.y); if (v.y > g || v.vy > 0) return;
+    const hit = -v.vy; v.y = g; v.vy = hit > 2.4 ? hit * 0.24 : 0; v.air = v.vy > 0; v.vp = clamp(-v.pitch * 7, -3, 3); v.vr = (this.r() - 0.5) * 2; if (hit > 1.2) this.events.push({ t: 'crash', v, by: null, dv: 3 + hit, x: v.x, z: v.z });
+  }
   remove(v) { const i = this.live.indexOf(v); if (i >= 0) this.live.splice(i, 1); }
   settle(v) { this.remove(v); this.park({ type: v.type, x: v.x, z: v.z, h: v.h, col: v.col, hp: v.hp, pl: v.pl, dm: v.dm, occ: v.occ, mine: v.mine, fuel: v.fuel }); }
 
@@ -84,6 +92,7 @@ export class Fleet {
 
   // ---------------------------------------------------------------- physics
   step(v, dt) {
+    if (v.air) return this.fly(v, dt);
     const T = v.T, W = this.world, sh = Math.sin(v.h), ch = Math.cos(v.h); let f = v.vx * sh + v.vz * ch, l = v.vx * ch - v.vz * sh; const sp = Math.abs(f), dead = v.hp <= 0;
     if (v.sleep > 1.5 && !v.driver && v.speed < 0.05) return; if (v.speed < 0.08 && !v.driver) v.sleep += dt; else v.sleep = 0;
     const sd = W.roadSD(v.x, v.z), soft = sd > 0.5 && W.grassSD(v.x, v.z) < 0 ? 1 : 0, thr = dead ? 0 : v.thr, wear = lerp(0.55, 1, clamp(v.hp / 45)); /* lamps: any brake, the hand brake, or a foot resting on it at a stop */ v.brake = !dead && !!v.driver && (!!v.hand || thr === 0 && sp < 0.6); v.rev = !dead && !!v.driver && (thr < 0 && f <= 0.5 || thr === 0 && f < -0.6); let a = 0;
@@ -113,6 +122,8 @@ export class Fleet {
   }
   hurt(v, dv, by, x, z) {
     if (v.ai?.k === 'civ' && (!by || by.ai?.k === 'civ')) dv *= 0.45;
+    // Nazar's trucks take their knocks from you, not from the kerb, and give fewer back
+    if (v.gang && !by?.driver?.isPlayer) dv *= 0.3; else if (v.driver?.isPlayer && by?.gang) dv *= by.T.bike ? 0.5 : 0.6;
     if (v.ai?.k === 'cop' && by?.driver?.isPlayer !== true) dv *= 0.4;
     if (dv < 1.2) return;
     const holy = this.world.holy;
@@ -133,6 +144,7 @@ export class Fleet {
     if (v.hitT <= 0 || dv > 7) { v.hitT = 0.25; this.events.push({ t: 'crash', v, by, dv, x, z }); }
   }
   pair(a, b) {
+    if ((a.air || b.air) && (Math.abs(a.y - b.y) > 1.1 || a.from === b || b.from === a)) return false;
     const dx = b.x - a.x, dz = b.z - a.z, R = (a.T.L + b.T.L) / 2 + 0.5; if (dx * dx + dz * dz > R * R) return false; let best = 0, B = null; const sa = Math.sin(a.h), ca = Math.cos(a.h), sb = Math.sin(b.h), cb = Math.cos(b.h);
     for (const p of a.off) for (const q of b.off) { const ex = b.x + sb * q - a.x - sa * p, ez = b.z + cb * q - a.z - ca * p, d = Math.hypot(ex, ez), pen = a.r + b.r - d; if (pen > best) { best = pen; B = [p, q, ex / (d || 1), ez / (d || 1)]; } } if (!B) return false;
     const [p, , nx, nz] = B, ma = a.T.m, mb = b.T.m, t = mb / (ma + mb); a.x -= nx * best * t; a.z -= nz * best * t; b.x += nx * best * (1 - t); b.z += nz * best * (1 - t); const X = a.x + sa * p + nx * a.r, Z = a.z + ca * p + nz * a.r, ax = X - a.x, az = Z - a.z, bx = X - b.x, bz = Z - b.z; const vx = b.vx + b.w * bz - a.vx - a.w * az, vz = b.vz - b.w * bx - a.vz + a.w * ax, vn = vx * nx + vz * nz; if (vn >= 0) return true;
@@ -171,17 +183,19 @@ export class Fleet {
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const w = 1.78, h = 0.40, G = new THREE.BufferGeometry(), p = [], n = [], u = []; for (const s of [1, -1]) { const x = 0.884 * s, v0 = s > 0 ? 0.5 : 0, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [[x, 0.755 + b * h / 2, -0.02 - s * a * w / 2], [(a + 1) / 2, v0 + (b + 1) / 4]]); for (const k of [0, 1, 2, 0, 2, 3]) { p.push(...q[k][0]); n.push(s, 0, 0); u.push(...q[k][1]); } } G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); G.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2));
       this.badge = new THREE.InstancedMesh(G, city(new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.4, roughness: 0.4 })), 30); this.badge.frustumCulled = false; this.badge.count = 0; scene.add(this.badge); }
     { const b = busSigns(); this.signs = new THREE.InstancedMesh(b.geo, city(new THREE.MeshStandardMaterial({ map: b.map, transparent: true, alphaTest: 0.35, roughness: 0.5 }), { fEmis: 'if(vMapUv.y>.5) totalEmissiveRadiance+=diffuseColor.rgb*1.3;' }), 24); this.signs.frustumCulled = false; this.signs.count = 0; scene.add(this.signs); }
+    this.naz = {}; for (const t of ['crane', 'carrier']) { const b = towSigns(t), o = this.naz[t] = new THREE.InstancedMesh(b.geo, city(new THREE.MeshStandardMaterial({ map: b.map, transparent: true, alphaTest: 0.4, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })), 12); o.frustumCulled = false; o.count = 0; scene.add(o); }
     { const b = tankBadge(); this.tank = new THREE.InstancedMesh(b.geo, city(new THREE.MeshStandardMaterial({ map: b.map, transparent: true, alphaTest: 0.45, roughness: 0.32 })), 60); this.tank.frustumCulled = false; this.tank.count = 0; scene.add(this.tank); }
     this.M = new THREE.Matrix4(); this.N = new THREE.Matrix4(); this.Q = new THREE.Quaternion(); this.E = new THREE.Euler(0, 0, 0, 'YXZ'); this.P = new THREE.Vector3(); this.S = new THREE.Vector3(1, 1, 1); this.one = new THREE.Vector3(1, 1, 1); this.fr = new THREE.Frustum(); this.fm = new THREE.Matrix4(); this.sp = new THREE.Sphere(new THREE.Vector3(), 4);
   }
   put(B, M, c, a, b, d, e, dm = WHOLE, T = null, op = 0) { if (B.n >= B.cap) return; const i = B.n++; B.op.array[i] = op; B.o.setMatrixAt(i, M); B.c.setXYZ(i, c[0], c[1], c[2]); B.s.setXYZW(i, a, b, d, e); B.da.setXYZW(i, dm[0], dm[1], dm[2], dm[3]); B.db.setXYZW(i, dm[4], dm[5], T ? T.W / 2 : 1, T ? T.L / 2 : 1); }
   draw(cam, night) {
-    const cx = cam.position.x, cz = cam.position.z, R = 330; this.fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.fm); const all = [...Object.values(this.mesh).flat(), ...this.wh.flat(), ...this.rim, this.rub]; for (const m of all) m.n = 0; this.plates.begin(); this.spares.begin(); this.halo.begin(); this.fire.begin(); let np = 0, nb = 0, nt = 0, nsg = 0;
+    const cx = cam.position.x, cz = cam.position.z, R = 330; this.fm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.fr.setFromProjectionMatrix(this.fm); const all = [...Object.values(this.mesh).flat(), ...this.wh.flat(), ...this.rim, this.rub]; for (const m of all) m.n = 0; this.plates.begin(); this.spares.begin(); this.halo.begin(); this.fire.begin(); let np = 0, nb = 0, nt = 0, nsg = 0; const nz = { crane: 0, carrier: 0 };
     const one = (v, live) => {
       const T = TYPES[v.type], dx = v.x - cx, dz = v.z - cz, d2 = dx * dx + dz * dz; if (d2 > R * R) return; this.sp.center.set(v.x, 1.2, v.z); this.sp.radius = T.L * 0.6 + (d2 < 3600 ? 14 : 3); if (!this.fr.intersectsSphere(this.sp)) return; const d = Math.sqrt(d2), hi = d < (T.L > 8 ? 90 : T.bike || T.W < 1.4 ? 52 : 38), y = live ? v.y : (v.y ??= this.world.groundY(v.x, v.z)); const flat = live && v.tyres && T.bike ? Debris.drop(v) : 0, lean = flat ? lerp(v.lean, 1.27, flat) : live ? v.lean : T.bike && !v.occ ? 0.2 : 0, dm = v.dm || WHOLE, bust = live && v.tyres, sink = bust ? Debris.drop(v) : 0;
       this.E.set((live ? v.pitch : 0) + (bust ? v.sagP * sink : 0), v.h, (live ? v.roll : 0) - lean + (bust ? v.sagR * sink : 0)); this.M.compose(this.P.set(v.x, y + (flat ? flat * 0.09 : bust ? -v.sag * sink : 0), v.z), this.Q.setFromEuler(this.E), this.one); const on = live && v.driver && v.hp > 0 ? night : 0, dirt = (((v.x * 7.3 + v.z * 3.1) % 1 + 1) % 1) * (T.dust ?? 1); if (live && v.dirt === undefined) v.dirt = dirt * 0.75; const hurt = live ? 1 - v.hp / 100 : 0; this.put(this.mesh[v.type][hi ? 0 : 1], this.M, v.col, on, live ? (v.brake ? 1 : 0) + (v.rev ? 2 : 0) : 0, (live && v.siren ? 1 : 0) || (v.blink || v.hazard ? -1 : 0), bust ? BURNT : Math.min(1.4, (live ? v.dirt : dirt * 0.95) + hurt * 0.7), dm, T, v.door || 0);
       if (v.type === 'erick' && d < 110 && !bust) { this.E.set(-0.10, 0, 0); this.N.compose(this.P.set(SPARE[0], SPARE[1], SPARE[2] - 0.046 + dentAt(dm, T, 0, SPARE[2]) * 0.4), this.Q.setFromEuler(this.E), this.one); this.N.premultiply(this.M); this.spares.put(this.N, v.ad ??= (v.pl ? v.pl.code[2] % 97 + v.pl.code[0] % 31 : 0), dirt * 0.8); }
       if (v.type === 'bus' && nsg < 24 && d < 160 && !bust) this.signs.setMatrixAt(nsg++, this.M);
+      if (nz[v.type] < 12 && d < 160 && !bust) this.naz[v.type].setMatrixAt(nz[v.type]++, this.M);
       if (v.type === 'bike' && nt < 60 && d < 60 && !bust) this.tank.setMatrixAt(nt++, this.M);
       if (live && d < 260 && (v.brake || v.rev || v.siren || on > 0.2)) this.halo.car(v, this.M, this.lamps[v.type], cam.position, d, on, night, dm === WHOLE ? null : dm);
       if (live && v.flame > 0 && d < 170) this.fire.put(v, this.M, this.halo, night, d);
@@ -198,7 +212,7 @@ export class Fleet {
       if (on > 0.05 && np < 160 && d < 200) { const s = Math.sin(v.h), c = Math.cos(v.h); let L = 15; for (const u of this.live) { if (u === v) continue; const ux = u.x - v.x, uz = u.z - v.z, f = ux * s + uz * c; if (f > 1 && f < 18 && Math.abs(ux * c - uz * s) < 1.1) L = Math.min(L, Math.max(1.4, f - (u.T.L + T.L) / 2 + 0.9)); } const o = T.L / 2 + L / 2 - 0.6; /* the car in front stops the beam */ this.E.set(0, v.h, 0); this.N.compose(this.P.set(v.x + s * o, y + 0.008, v.z + c * o), this.Q.setFromEuler(this.E), this.S.set(T.bike || T.wheels.length === 3 ? 4.2 : 6.6, 1, L)); this.pool.setMatrixAt(np++, this.N); }
     };
     for (const q of this.debris.list) { const d = Math.hypot(q.x - cx, q.z - cz); if (d > 130) continue; this.E.set(q.spin, q.h, q.tilt); this.N.compose(this.P.set(q.x, q.y, q.z), this.Q.setFromEuler(this.E), this.S.set(q.w, q.r, q.r)); if (q.kind === 'wheel') this.put(this.rim[d < 27 ? 0 : 1], this.N, SOOTY, 0, 0, 0, 0.4); this.put(this.rub, this.N, SOOTY, 0, 0, 0, 0.2); }
-    for (const v of this.live) one(v, true); this.grid.near(cx, cz, R, q => { if (this.parked.has(q) && q.fr !== this.tick) { q.fr = this.tick; if (!q.pl) this.plate(q); one(q, false); } }); this.tick = (this.tick || 0) + 1;
-    for (const m of all) { m.o.count = m.n; m.o.visible = m.n > 0; if (m.g) { m.g.count = m.n; m.g.visible = m.n > 0; } if (m.n) { m.o.instanceMatrix.needsUpdate = m.c.needsUpdate = m.s.needsUpdate = m.da.needsUpdate = m.db.needsUpdate = m.op.needsUpdate = true; } } this.plates.end(); this.spares.end(); this.halo.end(); this.fire.end(); this.pool.count = np; this.pool.instanceMatrix.needsUpdate = true; this.pool.material.uniforms.uK.value = night * 0.34; this.signs.count = nsg; this.signs.instanceMatrix.needsUpdate = true; this.tank.count = nt; this.tank.instanceMatrix.needsUpdate = true; this.badge.count = nb; this.badge.instanceMatrix.needsUpdate = true;
+    for (const v of this.live) one(v, true); for (const v of this.cargo) one(v, true); this.grid.near(cx, cz, R, q => { if (this.parked.has(q) && q.fr !== this.tick) { q.fr = this.tick; if (!q.pl) this.plate(q); one(q, false); } }); this.tick = (this.tick || 0) + 1;
+    for (const m of all) { m.o.count = m.n; m.o.visible = m.n > 0; if (m.g) { m.g.count = m.n; m.g.visible = m.n > 0; } if (m.n) { m.o.instanceMatrix.needsUpdate = m.c.needsUpdate = m.s.needsUpdate = m.da.needsUpdate = m.db.needsUpdate = m.op.needsUpdate = true; } } this.plates.end(); this.spares.end(); this.halo.end(); this.fire.end(); this.pool.count = np; this.pool.instanceMatrix.needsUpdate = true; this.pool.material.uniforms.uK.value = night * 0.34; this.signs.count = nsg; this.signs.instanceMatrix.needsUpdate = true; this.tank.count = nt; this.tank.instanceMatrix.needsUpdate = true; for (const t in nz) { this.naz[t].count = nz[t]; this.naz[t].instanceMatrix.needsUpdate = true; } this.badge.count = nb; this.badge.instanceMatrix.needsUpdate = true;
   }
 }

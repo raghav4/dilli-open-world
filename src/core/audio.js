@@ -24,6 +24,15 @@ export class Audio {
   footstep(run) { this.burst({ t: 0.07, f: run ? 420 : 320, to: 120, type: 'lowpass', g: run ? 0.22 : 0.12 }); }
   punch(hit) { hit ? (this.burst({ t: 0.12, f: 500, to: 90, type: 'lowpass', g: 0.7 }), this.tone(130, 0.12, 0.4, 'sine', 60)) : this.burst({ t: 0.14, f: 900, to: 2200, Q: 1.5, g: 0.10 }); }
   // fist or boot on sheet metal
+  // a fight: a swing through the air, wood on a body, wood on wood, a blow turned aside
+  whoosh(k = 1) { this.burst({ t: 0.20, f: 480, to: 1900, Q: 1.6, g: 0.20 * k }); }
+  stick(hit) { this.burst({ t: 0.035, f: 2300, to: 900, Q: 1.1, g: 0.75 }); if (hit) { this.burst({ t: 0.13, f: 360, to: 70, type: 'lowpass', g: 0.95 }); this.tone(112, 0.12, 0.42, 'sine', 52); } this.tone(640, 0.05, 0.10, 'triangle', 420); }
+  block() { this.burst({ t: 0.07, f: 620, to: 200, Q: 0.9, g: 0.55 }); this.tone(170, 0.07, 0.16, 'triangle', 95); }
+  parry() { this.burst({ t: 0.03, f: 3400, to: 1500, Q: 1.4, g: 0.7 }); this.tone(820, 0.13, 0.16, 'triangle', 610); this.tone(1240, 0.09, 0.07, 'triangle', 980); }
+  crack() { for (const w of [0, 0.03, 0.07]) this.tone(1500 - w * 6000, 0.03, 0.14, 'square', 600, w); this.burst({ t: 0.09, f: 2600, to: 500, Q: 0.7, g: 0.8 }); }
+  clatter(iron, d = 0) { const k = 1 / (1 + d * 0.12); [0, 0.13, 0.21, 0.27].forEach((w, i) => { this.tone(iron ? 1900 - i * 130 : 760 - i * 60, iron ? 0.16 : 0.05, (iron ? 0.09 : 0.12) * k * (1 - i * 0.2), 'triangle', iron ? 1500 : 480, w); }); }
+  grunt(k = 1, p = 1) { if (!this.ctx) return; const f = (118 + Math.random() * 40) * p; this.tone(f, 0.19, 0.16 * k, 'sawtooth', f * 0.62); this.burst({ t: 0.16, f: 700 * p, to: 330, Q: 2.4, g: 0.26 * k }); }
+  release(d = 0) { const k = 1 / (1 + d * 0.03); this.tone(980, 0.10, 0.16 * k, 'square', 420); this.burst({ t: 0.9, f: 900, to: 2600, Q: 3, g: 0.34 * k }); this.burst({ t: 0.16, f: 300, to: 80, type: 'lowpass', g: 0.9 * k }); }
   thud() { this.burst({ t: 0.16, f: 240, to: 70, type: 'lowpass', g: 0.8 }); this.tone(196, 0.22, 0.10, 'triangle', 150); this.tone(417, 0.10, 0.04, 'square', 380); }
   glass(k = 1) { for (let i = 0; i < 7; i++) this.tone(2400 + Math.random() * 4200, 0.05 + Math.random() * 0.16, 0.022 * k, 'triangle', 1900 + Math.random() * 2000, Math.random() * 0.28); this.burst({ t: 0.22, f: 5200, to: 3000, Q: 0.7, g: 0.16 * k }); }
   // car door: click of the handle, the latch letting go and a creak; then the slam. Buses hiss and fold
@@ -62,7 +71,7 @@ export class Audio {
       this.v8 = null;
     }
     if (v && !spyder && v.hp > 0 && !v.T.ev) {
-      const gears = v.type === 'bus' || v.type === 'truck' ? [4, 9, 15, 24] : [6, 12, 20, 29, 60];
+      const gears = ['bus', 'truck', 'crane', 'carrier'].includes(v.type) ? [4, 9, 15, 24] : [6, 12, 20, 29, 60];
       let g = 0;
       while (g < gears.length - 1 && r > gears[g]) g++;
       const lo = g ? gears[g - 1] : 0, rpm = 0.28 + 0.72 * clamp((r - lo * 0.55) / (gears[g] - lo * 0.55));
@@ -81,7 +90,7 @@ export class Audio {
     this.set(this.wind.a.gain, v ? clamp(r / 42) * 0.12 : 0);
     // a big single: every firing stroke is its own soft thud
     if (v && v.T.thump && v.hp > 0) { const r = Math.abs(s.speed), g = [7, 13, 20, 27, 60].find(q => r < q), hz = 7.5 + 13 * clamp(r / g) + Math.abs(s.thr) * 2.5; if (!(this.thT > n - 0.2)) this.thT = n + 0.02; while (this.thT < n + 0.09) { const w = this.thT - n, k = 0.8 + Math.random() * 0.4; this.tone(74, 0.075, 0.30 * k, 'sine', 40, w); this.tone(148, 0.045, 0.10 * k * (0.6 + Math.abs(s.thr)), 'triangle', 84, w); this.thT += (0.94 + Math.random() * 0.12) / hz; } }
-    if (v) { const f = { auto: 620, bike: 560, activa: 600, ola: 640, bus: 250, truck: 320 }[v.type] || 430; this.hornN.a.frequency.value = f; this.hornN.b.frequency.value = f * 1.26; } this.set(this.hornN.g.gain, v && s.horn ? 0.16 : 0, 0.012); this.sir.update(s.sirens || []); this.set(this.hum.a.gain, lerp(0.24, 0.12, s.night)); this.radio(v ? 1 : 0);
+    if (v) { const f = { auto: 620, bike: 560, activa: 600, ola: 640, bus: 250, truck: 320, crane: 270, carrier: 215 }[v.type] || 430; this.hornN.a.frequency.value = f; this.hornN.b.frequency.value = f * 1.26; } this.set(this.hornN.g.gain, v && s.horn ? 0.16 : 0, 0.012); this.sir.update(s.sirens || []); this.set(this.hum.a.gain, lerp(0.24, 0.12, s.night)); this.radio(v ? 1 : 0);
   }
   radio(on) { // three little stations: tabla groove, film-song strings, late-night drone
     if (!this.station || !on) { this.set(this.rad.gain, 0, 0.1); this.next = 0; return; } this.set(this.rad.gain, 0.5, 0.2); const C = this.ctx, st = this.station, bpm = [0, 104, 126, 78][st], S = 60 / bpm / 4; if (!this.next || this.next < C.currentTime - 0.3) this.next = C.currentTime + 0.05;
