@@ -166,7 +166,7 @@ Sources: [Wikipedia](https://en.wikipedia.org/wiki/Rajiv_Chowk_metro_station), [
 - Yellow Line: island platform, 1 towards Millennium City Centre Gurugram, 2 towards Samaypur Badli **[text]**
 - Blue Line: side platforms, 3 towards Noida Electronic City and Vaishali, 4 towards Dwarka Sector 21 **[text]**
 - Round hall with a white ribbed dome, blue glass band, pale stone floor, grey-blue round columns, orange LED boards and steel gates **[photo]**
-- Gate positions are real **[map]**. Room sizes, passage routes and adverts are ours **[estimate]**. The ₹11 fare is **[memory]**.
+- Gate positions start from the map **[map]**. A mapped gate is a single point, and 22 of the 49 had to slide 1.5 to 9 m to clear a building or a road. One gate was mapped twice and is built once. Udyog Bhawan's station point lies outside our download, so its name was added by hand. Room sizes, passage routes and adverts are ours **[estimate]**. The ₹11 fare is **[memory]**.
 
 ## 8. Petrol pumps
 
@@ -291,3 +291,27 @@ Real CP is busiest around the morning and evening office rush, so the game now f
 - A burnt-out car keeps no whole tyres. Rubber burns away and leaves a bent rim and steel cords, and one wheel is thrown clear **[memory]**.
 - Exhaust flames above 120 km/h are a request of the project owner, not something these road cars do.
 - Where a Lamborghini or a Porsche appears (CP, Janpath and everything south of it) and how often (every four to five minutes) is our choice.
+
+## 18. CCTV cameras
+
+**What the sources say.** They do not agree on how well it works, so the game takes only the idea from them.
+
+- About 300 cameras were planned for the Inner and Outer Circles of Connaught Place **[text]**: [Millennium Post](https://www.millenniumpost.in/connaught-place-to-have-stricter-surveillance-31138), [Security Today](https://securitytoday.in/cctv-network-still-non-functional-in-delhis-connaught-place), which reported the network as not working at the time
+- 2,872 police cameras in New Delhi district and 19,431 in the city, from a right-to-information reply reported in July 2025 **[text]**: [The Patriot](https://thepatriot.in/?p=72369)
+- NDMC budgeted for 2,000 more **[text]**: [Free Press Journal](https://www.freepressjournal.in/amp/business/ndmc-budget-2000-cctvs-planned-surplus-of-143-crore)
+- 55 smart poles with CCTV **[text]**: [TelecomTalk](https://telecomtalk.info/?p=180346)
+
+**What is ours.** Every position, the look of the pole and the 46 m reach. There are 155: around the Inner Circle, at signals, where big roads meet, at pumps and at government gates. None stands near a place of worship. They cover a bit over a quarter of the wide roads and 6% of the small lanes, on purpose: a real count would leave nowhere to hide.
+
+**How it plays.** A camera only matters once you are wanted, or if you break the law in front of it. It needs a clear line of sight for 0.6 seconds. It knows you by your vehicle and shirt, like the police do. Knocking its pole over blinds it.
+
+**Chases run by script at 50 km/h, 80 to 90 seconds each:**
+
+| Route | Lost the police |
+|---|---|
+| Lanes without cameras, 1 or 2 stars | 5 of 6, after 26 to 39 seconds |
+| Lanes without cameras, 3 stars | 3 of 4, after 42 to 78 seconds |
+| Roads with many cameras, 1 or 2 stars | 2 of 6, after 63 and 80 seconds |
+| Roads with many cameras, 3 stars | 0 of 4 |
+
+In the two failures on the lanes, patrol cars had stayed in sight; no camera was involved.

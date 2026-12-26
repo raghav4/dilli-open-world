@@ -13,7 +13,8 @@ Play: `npm start`, then open http://localhost:5173. After changing code, run `np
 | CP blocks | Paired columns, arched windows, stepped ends, wide white windows, roof plants, sign band outside | Shop fronts repeat |
 | Kerbs | Bold yellow and black | |
 | Regal | Blue letters on a white board, posters, dark red base | Trees hide much of the front |
-| Rajiv Chowk | Walk in at any gate, buy entry, take a train, walk out elsewhere | Sizes and passages are ours |
+| Rajiv Chowk | Walk in at any gate, buy entry, take a train one stop on either line, ride back | Sizes and passages are ours |
+| The other metro stations | 39 entrances with the right name, a passage and the ride to Rajiv Chowk | No platforms or halls. 22 gates stand 1.5 to 9 m off their mapped point to clear buildings and roads |
 | Petrol pumps and CNG | 19 pumps at their mapped places, four of them with CNG | Layouts are ours, and so are two of the four CNG places. South of Janpath there is no CNG |
 | India Gate, canopy, War Memorial | Built on their mapped spots from photos | Figure under the canopy is a plain stand-in |
 | Secretariat, Parliament, Hyderabad House | Mapped outlines, shapes from photos; fenced and guarded | Raisina Hill is flat; no national emblem |
@@ -98,3 +99,10 @@ Checked by script on 26 December, with pictures of the visual parts:
 - Stealing petrol gives one star, taking a police car one star, and two stars were gone 18 seconds after getting out of sight
 
 Not checked: any sound by ear, a long play session, how fast the bigger map runs on a weaker computer, the phone.
+
+## Added on 26 December 2026, carts, cameras and the metro
+
+- Hawkers' carts: a bump tips one and spills half its goods, a hard hit breaks it apart. Tested with a car and a scooter, with people standing there: they run. Three carts that stood on metro stairs are gone, 87 are left
+- 155 CCTV cameras. Tested with 20 scripted chases: on lanes without cameras the police lost the player in 8 of 10, on roads with many cameras in 2 of 10. Numbers are in `FINDINGS.md`, section 18
+- Metro: the bigger map had broken the ride back to Rajiv Chowk, which ended in the dark. Fixed, along with wrong names on every other station, trains that turned back at stations we do have, and seven gates that were blocked or got people stuck. All 49 gates walked in, the 39 station passages walked out again, all four trains ridden out and back
+- Not checked: how the camera beep and the cart sounds come across, and long play with all of it together

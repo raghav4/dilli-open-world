@@ -42,9 +42,11 @@ For working on the code, `npm run dev` serves a live version at http://localhost
 
 - About 3.3 km × 4 km of central Delhi: the CP circles with their block letters, Janpath, Jantar Mantar, New Delhi station, Mandi House, Kartavya Path, India Gate, the War Memorial and the Secretariat
 - Autos, e-rickshaws, buses, motorbikes and common Indian cars, with HSRP number plates and damage
-- Burnt-out wrecks that lose their tyres, light poles that fall after two or three hits, and exhaust flames on the Lamborghini and the Porsche above 120 km/h
+- Burnt-out wrecks that lose their tyres, light and camera poles that fall after two or three hits, and exhaust flames on the Lamborghini and the Porsche above 120 km/h
 - Traffic that behaves like Delhi traffic, with a Lamborghini or a Porsche passing every four to five minutes around CP and Lutyens' Delhi
-- Rajiv Chowk metro station, which you can walk into and ride from
+- Rajiv Chowk metro station, with trains to the next station on each line and back. The other stations have an entrance and a passage, no platforms
+- CCTV cameras at junctions, pumps and government gates. While you are wanted, crossing one tells the police where you are; streets without cameras are how you lose them
+- Hawkers' carts that buckle, break apart and spill their goods
 - Petrol pumps and CNG stations. Autos, taxis and buses take CNG only; the two sports cars are filled and repaired free
 - Four jobs, auto duty, and police you can hide from or outrun
 - Government buildings that are fenced, guarded and closed

@@ -9,15 +9,27 @@ export const PX = 12.5, PZ = 93, BX = 92, BZ0 = 4.1, BZ1 = 10.5; // platform edg
 export const dome = r => -0.75 - 3.65 * Math.pow(Math.min(1, r / RD), 1.9);
 export const HOLES = [[-10, -3.5, 5.8, 9.2, 1], [3.5, 10, -9.2, -5.8, -1]]; // stair openings from Yellow to Blue: x0 x1 z0 z1, way down
 
+// Names as the boards write them
+export const HINDI = { 'Rajiv Chowk': 'राजीव चौक', 'New Delhi': 'नई दिल्ली', 'Patel Chowk': 'पटेल चौक', 'Central Secretariat': 'केंद्रीय सचिवालय', 'Udyog Bhawan': 'उद्योग भवन', 'Barakhamba Road': 'बाराखंबा रोड', 'Mandi House': 'मंडी हाउस', 'Ramakrishna Ashram Marg': 'रामकृष्ण आश्रम मार्ग', Janpath: 'जनपथ', 'Shivaji Stadium': 'शिवाजी स्टेडियम', Metro: 'मेट्रो' };
+// A mapped gate is only a point, and some of them lie inside the building beside it: slide those to the nearest clear ground
+function clear(world, m) {
+  const cost = (x, z, h) => { const s = Math.sin(h), c = Math.cos(h); let k = 0; for (const [a, b] of [[0, 0], [-2.4, -3.7], [2.4, -3.7], [-2.4, 0], [2.4, 0], [-2.4, 3.6], [2.4, 3.6], [0, 4.5], [0, 6], [-1.4, 6], [1.4, 6], [0, 7.5]]) { const X = x + a * c + b * s, Z = z - a * s + b * c; if (world.buildSD(X, Z) < 0.55) k += b > 3.7 ? 2 : 1.5; if (world.roadSD(X, Z) < 0.35) k += 1; if (world.holy.within(X, Z, 1.5, true) || world.gov.within(X, Z, 1)) k += 4; } return k; };
+  const turns = [0, Math.PI, Math.PI / 2, -Math.PI / 2]; let best = Math.min(cost(m[0], m[1], m[2]), cost(m[0], m[1], m[2] + Math.PI)); if (best < 2) return; let to = null;
+  for (let d = 0; d <= 22; d += 1.5) for (let i = 0; i < (d ? 16 : 1); i++) for (const f of turns) { const a = i * 0.3927, x = m[0] + Math.sin(a) * d, z = m[1] + Math.cos(a) * d, k = cost(x, z, m[2] + f) + d * 0.09 + (f % Math.PI ? 0.2 : 0); if (k < best && !world.metro.some(q => q !== m && Math.hypot(q[0] - x, q[1] - z) < 12)) { best = k; to = [x, z, m[2] + f]; } }
+  if (to) [m[0], m[1], m[2]] = to;
+}
 // Turn each street gate so its mouth is clear, and work out where its stairs and passage go
 export function planGates(world) {
+  world.metro = world.metro.filter((m, i, L) => !L.some((q, j) => j < i && q[4] === m[4] && Math.hypot(q[0] - m[0], q[1] - m[1]) < 10)); // the same stairs, mapped twice
+  const pits = []; world.stairs = (x, z, o = 1.2) => pits.some(f => f(x, z, o)); // walls and pillars built later keep off the steps
   return world.metro.map((m, i) => {
+    clear(world, m);
     const hub = Math.hypot(m[0], m[1]) < 165; let best = null;
     for (const f of [0, Math.PI]) { const h = m[2] + f, s = Math.sin(h), c = Math.cos(h), at = (x, z) => [m[0] + x * c + z * s, m[1] - x * s + z * c]; let bad = f ? 0.2 : 0; for (const [x, z] of [[0, 4.5], [0, 6], [1.5, 5], [-1.5, 5]]) { const p = at(x, z); if (world.roadSD(...p) < 0.6) bad += 1; if (world.buildSD(...p) < 1) bad += 1; } if (!best || bad < best.bad) best = { bad, h, s, c, at }; }
     m[2] = best.h; const L = best.at(0, LC), l = Math.hypot(...L), d = hub ? [-L[0] / l, -L[1] / l] : [-best.s, -best.c];
     const g = { i, x: m[0], z: m[1], h: best.h, s: best.s, c: best.c, at: best.at, L, d, hub, len: hub ? l - RO : 15, no: hub ? (Math.hypot(m[0] + 77.5, m[1] + 139.2) < 6 ? 'A' : Math.hypot(m[0] + 156.8, m[1] - 21.9) < 6 ? 'B' : m[3]) : m[3], name: hub ? 'Rajiv Chowk' : m[4] || 'Metro' };
-    const inPit = (x, z, o = 0.6) => { const [a, b] = local(g, x, z); return Math.abs(a) < 2.3 + o && b > -3.6 - o && b < 6; };
-    world.trees = world.trees.filter(t => !inPit(t[0], t[1], 1.2)); world.lamps = world.lamps.filter(t => !inPit(t[0], t[1])); world.parked = world.parked.filter(t => !inPit(t[0], t[1], 2)); return g;
+    const inPit = (x, z, o = 0.6) => { const [a, b] = local(g, x, z); return Math.abs(a) < 2.3 + o && b > -3.6 - o && b < 8.5; };
+    world.trees = world.trees.filter(t => !inPit(t[0], t[1], 1.2)); world.lamps = world.lamps.filter(t => !inPit(t[0], t[1])); world.parked = world.parked.filter(t => !inPit(t[0], t[1], 2)); pits.push(inPit); world.mow((x, z) => inPit(x, z, 0.9), m[0], m[1], 11); return g;
   });
 }
 export const local = (g, x, z) => { const dx = x - g.x, dz = z - g.z; return [dx * g.c - dz * g.s, dx * g.s + dz * g.c]; };
@@ -40,12 +52,14 @@ export class Underground {
     for (const h of HOLES) { const w = h[4], z = (h[2] + h[3]) / 2, x0 = w > 0 ? h[0] : h[1]; up(rect(x0 + w * 6, z, w, 0, 6.8, 1.55, u => clamp(Y2 - (u + 6) * 0.5, Y3, Y2)), 5); up(rect(0, w * (BZ0 + BZ1) / 2, 1, 0, BX, (BZ1 - BZ0) / 2, Y3), 5.5); }
     for (const r of R) A.push({ sd: r.sd, y0: r.y, y1: (x, z) => r.y(x, z) + (r.ring && Math.hypot(x, z) < RD ? dome(Math.hypot(x, z)) - Y1 : r.top) }); A.push({ sd: voidSD, y0: () => Y2, y1: (x, z) => dome(Math.hypot(x, z)) });
   }
-  addBox(x, z, ux, uz, hu, hv, y) { this.solid.push({ x, z, ux, uz, hu, hv, y }); } addPost(x, z, r, y) { this.solid.push({ x, z, r, y }); }
-  active(y) { return this.reg.concat(this.dyn); }
+  addBox(x, z, ux, uz, hu, hv, y, g) { this.solid.push({ x, z, ux, uz, hu, hv, y, g }); } addPost(x, z, r, y) { this.solid.push({ x, z, r, y }); }
+  // passages of neighbouring gates may cross on the map; only the one the player is in counts
+  mine(g) { const h = this.here?.(); return !g || !h || g === h || g.hub && h.hub; }
+  active(y) { const h = this.here?.(); if (h !== this.hereG || !this.regs) { this.hereG = h; this.regs = this.reg.filter(q => this.mine(q.gate)); } return this.regs.concat(this.dyn); }
   // Keep a circle on the walkable floor and out of columns, counters and gates
   collide(p, r, y = this.y) {
     this.y = y; const L = this.train ? this.train.inside : this.active(y).filter(q => q.sd(p.x, p.z) < 3 && Math.abs(q.y(p.x, p.z) - y) < 1.1); if (!L.length) { if (this.last) { p.x = this.last[0]; p.z = this.last[1]; } return true; } let hit = false; const d = (x, z) => { let m = 9; for (const q of L) { const v = q.sd(x, z); if (v < m) m = v; } return m; };
-    for (const s of this.train ? [] : this.solid) { if (Math.abs(s.y - y) > 1.2 || Math.abs(s.x - p.x) > 4 || Math.abs(s.z - p.z) > 4) continue; const dx = p.x - s.x, dz = p.z - s.z; if (s.r) { const l = Math.hypot(dx, dz) || 1e-3; if (l < s.r + r) { p.x = s.x + dx / l * (s.r + r); p.z = s.z + dz / l * (s.r + r); hit = true; } continue; } const u = dx * s.ux + dz * s.uz, v = dx * s.uz - dz * s.ux, cu = clamp(u, -s.hu, s.hu), cv = clamp(v, -s.hv, s.hv); let eu = u - cu, ev = v - cv, l = Math.hypot(eu, ev); if (l >= r) continue; hit = true; if (l < 1e-4) { if (s.hu - Math.abs(u) < s.hv - Math.abs(v)) { eu = Math.sign(u) || 1; ev = 0; l = -(s.hu - Math.abs(u)); } else { eu = 0; ev = Math.sign(v) || 1; l = -(s.hv - Math.abs(v)); } } else { eu /= l; ev /= l; } const k = r - l; p.x += (eu * s.ux + ev * s.uz) * k; p.z += (eu * s.uz - ev * s.ux) * k; }
+    for (const s of this.train ? [] : this.solid) { if (Math.abs(s.y - y) > 1.2 || Math.abs(s.x - p.x) > 4 || Math.abs(s.z - p.z) > 4 || !this.mine(s.g)) continue; const dx = p.x - s.x, dz = p.z - s.z; if (s.r) { const l = Math.hypot(dx, dz) || 1e-3; if (l < s.r + r) { p.x = s.x + dx / l * (s.r + r); p.z = s.z + dz / l * (s.r + r); hit = true; } continue; } const u = dx * s.ux + dz * s.uz, v = dx * s.uz - dz * s.ux, cu = clamp(u, -s.hu, s.hu), cv = clamp(v, -s.hv, s.hv); let eu = u - cu, ev = v - cv, l = Math.hypot(eu, ev); if (l >= r) continue; hit = true; if (l < 1e-4) { if (s.hu - Math.abs(u) < s.hv - Math.abs(v)) { eu = Math.sign(u) || 1; ev = 0; l = -(s.hu - Math.abs(u)); } else { eu = 0; ev = Math.sign(v) || 1; l = -(s.hv - Math.abs(v)); } } else { eu /= l; ev /= l; } const k = r - l; p.x += (eu * s.ux + ev * s.uz) * k; p.z += (eu * s.uz - ev * s.ux) * k; }
     for (let i = 0; i < 5; i++) { const v = d(p.x, p.z) + r; if (v <= 1e-3) break; hit = true; const e = 0.04; let gx = d(p.x + e, p.z) - d(p.x - e, p.z), gz = d(p.x, p.z + e) - d(p.x, p.z - e); const l = Math.hypot(gx, gz); if (l < 1e-5) break; p.x -= gx / l * v; p.z -= gz / l * v; }
     if (d(p.x, p.z) > 0 && this.last) { p.x = this.last[0]; p.z = this.last[1]; } this.last = [p.x, p.z]; return hit;
   }

@@ -259,6 +259,7 @@ const nodeOf = f => E.filter(e => e.type === 'node' && f(e.tags || {})).map(e =>
 const headingAt = p => { const R = road(...p); if (!R.s) return 0; return r2(Math.atan2(R.s.b[0] - R.s.a[0], R.s.b[1] - R.s.a[1])); };
 const widthAt = p => road(...p).s?.w.w || 8;
 const stations = nodeOf(t => t.station === 'subway').map(q => ({ p: q.p, n: (q.t['name:en'] || q.t.name || '').replace('Barakhambha', 'Barakhamba').replace(' Airport Express Terminal', '') }));
+if (!stations.some(s => s.n === 'Udyog Bhawan')) stations.push({ p: [-732, 2424], n: 'Udyog Bhawan' }); // its station point lies outside the downloaded box
 const metro = nodeOf(t => t.railway === 'subway_entrance').map(q => { const R = road(...q.p); let a = 0; if (R.s) { const vx = R.s.b[0] - R.s.a[0], vz = R.s.b[1] - R.s.a[1]; a = Math.atan2(vx, vz); } const st = stations.map(s => [Math.hypot(s.p[0] - q.p[0], s.p[1] - q.p[1]), s.n]).sort((a, b) => a[0] - b[0])[0]; return [r2(q.p[0]), r2(q.p[1]), r2(a), q.t.ref || q.t.name || '', st && st[0] < 460 ? st[1] : 'Metro']; });
 const crossings = nodeOf(t => t.highway === 'crossing').filter(q => road(...q.p).d < 0 && road(...q.p).s.w.w > 6).map(q => [r2(q.p[0]), r2(q.p[1]), headingAt(q.p), r2(widthAt(q.p))]);
 const signals = nodeOf(t => t.highway === 'traffic_signals').filter(q => road(...q.p).d < 0).map(q => [r2(q.p[0]), r2(q.p[1]), headingAt(q.p), r2(widthAt(q.p))]);
