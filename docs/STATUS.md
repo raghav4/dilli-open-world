@@ -106,3 +106,11 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - 155 CCTV cameras. Tested with 20 scripted chases: on lanes without cameras the police lost the player in 8 of 10, on roads with many cameras in 2 of 10. Numbers are in `FINDINGS.md`, section 18
 - Metro: the bigger map had broken the ride back to Rajiv Chowk, which ended in the dark. Fixed, along with wrong names on every other station, trains that turned back at stations we do have, and seven gates that were blocked or got people stuck. All 49 gates walked in, the 39 station passages walked out again, all four trains ridden out and back
 - Not checked: how the camera beep and the cart sounds come across, and long play with all of it together
+
+## Added on 26 December 2026, phone page and small repairs
+
+- Phones, tablets and windows under 900 points wide get a page that says to use a desktop (`src/start.js`). The game's files are not downloaded there. Checked at phone, tablet and sideways-phone sizes in the app's browser, not on a real phone or tablet
+- Hyundai Creta with its facelift front, rear lights and alloys, made by another agent. Looked at from every side and driven
+- Agrasen ki Baoli: a strip of paving hung over the steps, because the map lists the staircase as a footpath. Pavements are now cut open there
+- The railway's overhead wires piled up into a black line on the skyline when seen from high up. They now fade out with distance
+- `docs/banner.svg` at the top of the README is made from the loading screen's drawings by `node pipeline/draw_banner.mjs`

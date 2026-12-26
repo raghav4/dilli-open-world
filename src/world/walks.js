@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { city, mapUV } from './shared.js';
 import { KERB } from './worldData.js';
+import { CUT_GLSL } from './sites.js';
 import { lod } from '../core/lod.js';
 
 const TILE = 300;
@@ -13,7 +14,7 @@ export function buildWalks(world, T, scene) {
     for (let i = 0; i < m; i++) { const dir = (a, b) => { const x = p[b * 2] - p[a * 2], z = p[b * 2 + 1] - p[a * 2 + 1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }; const a = i ? dir(i - 1, i) : dir(0, 1), b = i < m - 1 ? dir(i, i + 1) : a, tx = a[0] + b[0], tz = a[1] + b[1], l = Math.hypot(tx, tz) || 1, nx = -tz / l, nz = tx / l, k = hw / Math.max(0.45, nx * -a[1] + nz * a[0]); L.push([p[i * 2] + nx * k, p[i * 2 + 1] + nz * k]); R.push([p[i * 2] - nx * k, p[i * 2 + 1] - nz * k]); if (i) S.push(S[i - 1] + Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1])); }
     for (let i = 1; i < m; i++) { const t = at(p[i * 2 - 2], p[i * 2 - 1]); for (const [v, s, u] of [[L[i - 1], S[i - 1], hw], [L[i], S[i], hw], [R[i], S[i], -hw], [L[i - 1], S[i - 1], hw], [R[i], S[i], -hw], [R[i - 1], S[i - 1], -hw]]) { t.p.push(v[0], Y, v[1]); t.u.push(s, u, hw + kind * 100); } }
   });
-  const mat = city(new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { uniforms: { tP: { value: T.paver.map } }, vPars: 'attribute vec3 aU; varying vec3 vU3;', vPos: 'vU3=aU;', fPars: 'varying vec3 vU3; uniform sampler2D tP; uniform vec4 uPit;', fColor: /* glsl */`{
+  const mat = city(new THREE.MeshStandardMaterial({ roughness: 0.92, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), { uniforms: { tP: { value: T.paver.map } }, vPars: 'attribute vec3 aU; varying vec3 vU3;', vPos: 'vU3=aU;', fPars: 'varying vec3 vU3; uniform sampler2D tP; uniform vec4 uPit;' + CUT_GLSL, fColor: /* glsl */`{ if(dug(vCW.xz)) discard; // the stepwell and the sunken courts are open
       vec2 pd=vCW.xz-uPit.xy, pl=vec2(pd.x*uPit.w-pd.y*uPit.z,pd.x*uPit.z+pd.y*uPit.w); if(abs(pl.x)<1.96&&pl.y>-3.31&&pl.y<3.1) discard; // the metro stairs nearest to the player are open
       float kind=floor(vU3.z/100.+.001), hw=vU3.z-kind*100., ed=hw-abs(vU3.y); if(texture2D(uMap,${mapUV('vCW.xz')}).r*255.-128.<1.) discard; float near=1.-smoothstep(14.,60.,distance(vCW,uEye)); vec4 n=texture2D(uNoise,vCW.xz*.09),m=texture2D(uNoise,vCW.xz*.6); vec3 c;
       if(kind<.5){ c=texture2D(tP,vU3.xy*.36).rgb*vec3(1.02,.97,.92); }

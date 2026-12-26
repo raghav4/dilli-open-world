@@ -65,6 +65,13 @@ h1.hi,h1.hi b{font-family:"Shree Devanagari 714","Kohinoor Devanagari","ITF Deva
 .load h1.hi{animation:rise .9s cubic-bezier(.2,.8,.2,1) both} @keyframes rise{from{transform:translate3d(0,.22em,0);opacity:0}}
 @media (prefers-reduced-motion:reduce){#scene *,.load h1.hi{animation-play-state:paused!important}}
 
+/* phones, tablets and small windows: a page over the moving street that says to use a computer (src/start.js) */
+.desk{position:absolute;inset:0;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;align-items:flex-start;pointer-events:auto;padding:max(7vh,env(safe-area-inset-top)) max(7vw,env(safe-area-inset-right)) 24px max(7vw,env(safe-area-inset-left))}
+.desk h1.hi{margin:0;font-size:clamp(64px,20vw,150px);line-height:1.18;color:var(--haldi)} .desk h2{margin:.1em 0 .35em;font-size:clamp(28px,6.4vw,44px);line-height:1.1;font-weight:700} .desk p{margin:0 0 14px;max-width:24em;font-size:19px;line-height:1.45;text-wrap:pretty}
+.desk button{margin:10px 0 6px;min-height:52px;padding:0 26px;border:0;border-radius:4px;background:var(--haldi);color:var(--ink);font:700 19px var(--ui);cursor:pointer} .desk button:active{transform:translateY(1px)} .desk a{display:inline-block;padding:12px 0;font-size:18px;color:var(--paper);text-underline-offset:4px} .desk :focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+@media (orientation:portrait){.small #scene .shade{background:linear-gradient(rgba(21,19,26,.88),rgba(21,19,26,.66) 46%,transparent 72%)}}
+@media (max-height:520px){.desk{padding-top:max(14px,env(safe-area-inset-top))} .desk h1.hi{font-size:60px} .desk h2{font-size:26px} .desk p{margin-bottom:6px;max-width:19em} .desk p{font-size:17px} .desk button{margin:12px 0 2px;min-height:46px}}
+
 /* A till slip beside the live counter view. */
 .shopping{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;pointer-events:auto;padding:3vh 4vw;background:linear-gradient(90deg,transparent 25%,#100d0975)}
 .browsing .guide,.browsing .top,.browsing .hint{display:none}
