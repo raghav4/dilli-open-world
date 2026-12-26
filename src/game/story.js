@@ -102,7 +102,7 @@ export class Story {
   // ---- every tick, also underground
   update(dt) {
     const M = this.G.missions; if ((this.see -= dt) < 0) { this.see = 0.1; if (!this.G.metro.on) this.people(); } if (this.cardT > 0 && (this.cardT -= dt) <= 0) this.cd.classList.remove('on'); if (this.pm && this.pm !== 'off') this.ph.querySelector('span').textContent = CLOCK(this.G.hour);
-    if (M.run) { if (this.side) { this.side = null; this.hang(); } return; } if (this.side) { if (this.side.next().done) { this.side = null; this.queue.shift(); this.G.save(); } return; } const q = this.queue[0]; if (q && !M.again && this.G.player.hp > 0 && !this.G.police.stars && (q.t -= dt) <= 0) this.side = this.call(q.who, q.lines, q);
+    if (M.run) { if (this.side) { this.side = null; this.hang(); } return; } if (this.side) { if (this.side.next().done) { this.side = null; this.queue.shift().end?.(); this.G.save(); } return; } const q = this.queue[0]; if (q && !M.again && this.G.player.hp > 0 && !this.G.police.stars && (q.t -= dt) <= 0) this.side = this.call(q.who, q.lines, q);
   }
   facing(p, q) { return Math.abs(wrap(Math.atan2(q.x - p.x, q.z - p.z) - p.h)); }
 }

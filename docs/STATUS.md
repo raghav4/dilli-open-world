@@ -117,10 +117,10 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 
 ## Added on 26 December 2026, the story: arrival and Act 1
 
-- Seven missions, New Delhi station to stealing the taxi back. A revenge story: Sunny's elder brother was killed in his own taxi
+- Seven missions, from the empty taxi stand to stealing the taxi back. The game opens in Connaught Place, on the footpath by the Inner Circle, with full control from the first second. Ramu kaka phones after about ten seconds. (The first version opened with a camera flight over New Delhi station and a Metro ride. It was removed on the same day because the owner wants the game to open in CP) A revenge story: Sunny's elder brother was killed in his own taxi
 - Phone calls (Q), Sunny's diary and later his brother's notebook (N), talking scenes with their own camera, story progress in the save, "Try again from…" after a failure, and the 9:40 train as a joke ending
 - New places: the taxi stand and Ramu kaka's tea cart on the Inner Circle, three paperwork counters, and a tow yard with guards, swinging cameras and a gate that can be rammed (`src/world/nazar.js`)
-- Older saves keep their money and place, and join at Ramu kaka's phone call. "New game" shows the opening
+- Older saves keep their money and place, and join at Ramu kaka's phone call. A save made part-way through the old station opening starts again in CP
 - Every mission was finished in the workshop build by script with pictures of each scene. Long drives between stops were often skipped. Nobody has played it through by hand
 - The escape in the slow taxi: patrol cars wrecked it every time at first. In that mission only, at most two follow, they do not ram, and they give up sooner (`easy` in `src/entities/police.js`). After that a clumsy scripted driver was arrested twice and got away the third time, with two thirds of the taxi's health left
 - The race: won by a scripted driver in about two minutes, with the tow truck across the road on the last lap

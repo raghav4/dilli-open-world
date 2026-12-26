@@ -1,4 +1,4 @@
-// Act 1 of "Ek Aur Chakkar": from the station to stealing the taxi back.
+// Act 1 of "Ek Aur Chakkar": from the empty taxi stand to stealing the taxi back.
 // Everybody here is invented, and so is the company Nazar Parking.
 import { clamp, wrap, lerp } from '../core/util.js';
 import { makeLook } from '../entities/peds.js';
@@ -31,7 +31,7 @@ export function act1(M) {
   const man = id => T.actor(id), talk = (id, name, lines, o) => T.scene({ [name]: man(id) }, lines, o), S_ = 'Sunny', R_ = 'Ramu kaka';
 
   T.calls = {
-    stand: { who: R_, lines: [[R_, 'Sunny beta? This is Ramu, from the chai cart at the taxi stand.'], [S_, 'Kaka! Bhaiya talked about your chai all the time.'], [R_, 'Come to the stand. It is about his taxi. Come now.']], gist: 'Come to the stand. It is about the taxi.' },
+    stand: { who: R_, lines: [[R_, 'Sunny beta? This is Ramu, from the chai cart at your brother’s taxi stand.'], [S_, 'I am in CP, kaka. I came to sell Bhaiya’s taxi.'], [R_, 'Every evening at eight he phoned you from my cart.'], [S_, '“Bas, ek aur chakkar.” One more round, then home. Every evening.'], [S_, 'Three weeks ago he did not phone. His heart, they told us. He was thirty-four.'], [R_, 'Come to the stand, beta. It is about the taxi. Come now.']], gist: 'Come to the stand. It is about the taxi.', end: () => { if (T.ch === 0) G.way = { x: bay.x, z: bay.z, name: 'Bhaiya’s taxi stand' }; } },
     sharma: { who: 'Unknown number', lines: [['Unknown number', 'You were at that window at five o’clock. I was behind you in the line.'], [S_, 'Who is this?'], ['Unknown number', 'Sharma. People add the ji. Come and see me, beta. I know another way into that yard.']], gist: 'Sharma ji. He knows another way into the yard.' },
     bittu: { who: 'Bittu', lines: [['Bittu', 'Ustad’s little brother? Bittu here. I kept that taxi alive for nine years.'], ['Bittu', 'The yard gate has a chain, and Chhotu has the only key to it. He drives their tow truck.'], [S_, 'And he will just give it to me?'], ['Bittu', 'He races on the Inner Circle tonight. He bets anything. Bring something fast.']], gist: 'Chhotu races on the Inner Circle. Bring something fast.' },
     pinky: { who: 'Pinky', lines: [['Pinky', 'You are the one who beat Chhotu. Good. I need a driver.'], [S_, 'I need a taxi.'], ['Pinky', 'I know. I also know where every camera in that yard is looking. Come, we will trade.']], gist: 'She knows where the yard’s cameras look. She wants a driver.' },
@@ -43,24 +43,14 @@ export function act1(M) {
   function* pull(n, text, spot, noise) { let k = 0; while (k < n) { M.goal = { ...spot, r: 1.6 }; const close = Math.hypot(P().x - spot.x, P().z - spot.z) < 2.6 && !P().veh; H.task(text); M.prompt = close ? `[E] ${text}   ${k} of ${n}` : ''; if (close && T.hit('KeyE')) { k++; noise(k / n); yield* M.wait(0.32); } yield; } M.prompt = ''; M.goal = null; }
 
   // ================================================================ 0. Arrival
-  const st = N.station, metro = { x: st.gate.x, z: st.gate.z };
-  const arrive = { id: 'arrive', ch: 0, hi: 'एक दिन का काम', name: 'Ek Din Ka Kaam', sub: 'One day’s work', quiet: true, hour: [7.6, 10], rate: 0.25, get at() { return T.step < 2 ? st.start : bay; }, steps: [
-    ['the station', function* (S, L, back) {
-      if (back) return; H.guide([]); T.card('एक और चक्कर', 'Ek Aur Chakkar', 'One more round', 5.5);
-      yield* T.scene({}, [['', 'My big brother phoned every evening at eight. Every evening Bhaiya said the same thing.', { from: [150, 30, -1000], at: [62, 5, -1200], fov: 44, push: 0.10, s: 5.2 }], ['', '“Bas, ek aur chakkar.” Just one more round, then home.', { from: [250, 22, -1060], at: [120, 4, -1160], fov: 42, push: 0.10, s: 4.4 }], ['', 'Three weeks ago, he did not phone. His heart, they told us. He was thirty-four.', { still: true }], [S_, 'One day. Sell his taxi, sign the paper, 9:40 train home.', { still: true }]]);
-      H.message('₹500, one key, one return ticket', 4.5);
-    }],
-    ['the Metro', function* () {
-      H.guide([['W A S D', 'walk'], ['Shift', 'run'], ['Mouse', 'look'], ['Space', 'jump, climb'], ['F', 'get in or out'], ['Q', 'phone'], ['N', 'Sunny’s diary'], ['M', 'map'], ['Esc', 'pause and all keys']]);
-      const trip = function* () { for (;;) { const p = P(), m = G.metro, far = Math.hypot(p.x, p.z) > 420; if (m.on) { M.goal = null; H.task(m.gate.hub ? 'Rajiv Chowk. Go up to the street by any exit' : m.paid ? 'Follow the passage to the platform, then press E' : 'Go through the ticket gates'); } else { M.goal = far ? { ...metro, r: 2.4 } : { ...bay, r: 2.4 }; H.task(far ? 'Take the Metro. Walk down into New Delhi station' : 'Walk to Bhaiya’s taxi stand on the Inner Circle'); if (!far && Math.hypot(p.x - bay.x, p.z - bay.z) < 9) return true; } yield; } };
-      const ring = function* () { while (G.metro.on || Math.hypot(P().x, P().z) > 420) yield; yield* M.wait(3); yield* T.call(R_, T.calls.stand.lines, { gist: T.calls.stand.gist }); };
-      yield* M.along(trip(), ring());
-    }],
+  // The game opens in CP and leaves you alone. A few seconds later Ramu kaka phones, and his marker appears once he has hung up
+  const st = N.station;
+  const arrive = { id: 'arrive', ch: 0, hi: 'एक दिन का काम', name: 'Ek Din Ka Kaam', sub: 'One day’s work', quiet: true, still: true, at: bay, tip: '[E] Look for Bhaiya’s taxi', when: () => T.ch === 0 && !T.queue.length, steps: [
     ['the taxi stand', function* () {
       if (!(yield* M.reach(bay, 'Go to Bhaiya’s taxi stand on the Inner Circle', { r: 2.4, foot: true }))) return false; const r = man('ramu'); G.player.h = turn(G.player, N.bay);
-      yield* T.scene({ [R_]: r }, [['', 'The board says taxi stand. The space says something else.', { from: N.view(5.6, 3.2, -5.4), at: [N.bay.x, 0.4, N.bay.z], fov: 46, push: 0.07, s: 4.4 }], [S_, 'Ramu kaka? I am Sunny. Where is Bhaiya’s taxi?', { wide: true }], [R_, 'You have his face, beta. Three weeks he is gone, and I still pour his chai.'], [R_, 'They took the taxi one hour ago. They wash the road at seven. See, it is still dry where he stood.'], ['', '', { from: N.view(3.2, 3.0, 3.6), at: [N.bay.x, 0, N.bay.z], fov: 52, push: 0.08, s: 2.6 }], [R_, 'A tow truck came. NAZAR, written on the door. Nine years he parked in that space.'], [S_, 'I have a buyer at noon, kaka. And a train at 9:40.'], [R_, 'And no breakfast. Sit. Nobody ever found a taxi on an empty stomach.']]);
+      yield* T.scene({ [R_]: r }, [['', 'The board says taxi stand. The space says something else.', { from: N.view(5.6, 3.2, -5.4), at: [N.bay.x, 0.4, N.bay.z], fov: 46, push: 0.07, s: 4.4 }], [S_, 'Ramu kaka? I am Sunny. Where is Bhaiya’s taxi?', { wide: true }], [R_, 'You have his face, beta. Three weeks he is gone, and I still pour his chai.'], [R_, 'They took the taxi just now. The water tanker had only gone past. See, it is still dry where he stood.'], ['', '', { from: N.view(3.2, 3.0, 3.6), at: [N.bay.x, 0, N.bay.z], fov: 52, push: 0.08, s: 2.6 }], [R_, 'A tow truck came. NAZAR, written on the door. Nine years he parked in that space.'], [S_, 'The buyer comes tomorrow, kaka. Then I have the 9:40 train home.'], [R_, 'So tomorrow we find him. Tonight you eat, and you sleep at mine. Nobody ever found a taxi on an empty stomach.']]);
       T.fact(R_, 'Nine years in the same parking space.'); H.message('Press N for Sunny’s diary', 4);
-    }]] };
+    }]], after: () => T.card('एक और चक्कर', 'Ek Aur Chakkar', 'One more round', 5.5) };
 
   // ================================================================ 1. Cutting Chai
   const desks = [[-150, 60], [-60, -150], [120, -110], [165, 50], [60, 165]].map(p => M.spot(...p)), who = [
@@ -87,7 +77,7 @@ export function act1(M) {
   const go = function* (p, text, o) { rush(); const r = yield* M.reach(p, text, { r: 1.9, foot: true, ...o }); if (r) { M.watch = null; } return r; };
   const kal = { id: 'kal', ch: 2, hi: 'कल आना', name: 'Kal Aana', sub: 'Come tomorrow', at: papers, hour: [12.45, 12.55], steps: [
     ['the slip', function* () {
-      yield* talk('clerk', 'Clerk', [['Clerk', 'Name. Father’s name. Vehicle number.'], [S_, 'Sunny. DL 1T C 1994. You towed it this morning.'], ['Clerk', 'Twenty rupees. Slip, photocopy, stamp, signature. In that order.'], [S_, 'Where do I get the photocopy?'], ['Clerk', 'Not my department. The yard counter shuts at five.']]); spend(20);
+      yield* talk('clerk', 'Clerk', [['Clerk', 'Name. Father’s name. Vehicle number.'], [S_, 'Sunny. DL 1T C 1994. You towed it yesterday.'], ['Clerk', 'Twenty rupees. Slip, photocopy, stamp, signature. In that order.'], [S_, 'Where do I get the photocopy?'], ['Clerk', 'Not my department. The yard counter shuts at five.']]); spend(20);
     }],
     ['the photocopy', function* () {
       if (!(yield* go(copyAt, 'Get the slip photocopied before five'))) return false; yield* talk('copy', 'Copy man', [[S_, 'One photocopy.'], ['Copy man', 'No light.'], [S_, 'When will it come back?'], ['Copy man', 'When it comes back. Or you can pull the generator.']]); rush();
@@ -126,7 +116,7 @@ export function act1(M) {
   const sprint = { id: 'race', ch: 4, hi: 'इनर सर्कल', name: 'Inner Circle Sprint', by: 'Bittu', at: race, veh: true, hour: [18.2, 20], rate: 0.2, replay: true, steps: [
     ['the start line', function* () {
       const v = P().veh; if (!v) return; v.vx = v.vz = 0; const b = man('bittu'), s = Math.sin(v.h), c = Math.cos(v.h), q = { x: v.x - c * (v.T.W / 2 + 0.95) + s * 0.5, z: v.z + s * (v.T.W / 2 + 0.95) + c * 0.5 }; Object.assign(b, { x: q.x, z: q.z, h: turn(q, v) }); const face = { from: [v.x - c * 0.1 + s * 2.4, 1.75, v.z + s * 0.1 + c * 2.4], at: [q.x, 1.62, q.z], fov: 40 };
-      yield* T.scene({ Bittu: b }, (T.ch > 4 ? [['Bittu', 'Back again? Three laps, clockwise.']] : [['Bittu', 'Three laps, clockwise. Three drivers. The blue one is Chhotu.'], ['Bittu', 'By day he drives Nazar’s tow truck. He took your brother’s taxi this morning.'], ['Bittu', 'The loser does one thing for the winner. That is the rule here.'], [S_, 'Then tonight he forgets to lock a gate.']]).map(l => [l[0], l[1], face]), { veh: true, stay: true, lift: 1.5 }); T.home('bittu');
+      yield* T.scene({ Bittu: b }, (T.ch > 4 ? [['Bittu', 'Back again? Three laps, clockwise.']] : [['Bittu', 'Three laps, clockwise. Three drivers. The blue one is Chhotu.'], ['Bittu', 'By day he drives Nazar’s tow truck. He is the one who took your brother’s taxi.'], ['Bittu', 'The loser does one thing for the winner. That is the rule here.'], [S_, 'Then tonight he forgets to lock a gate.']]).map(l => [l[0], l[1], face]), { veh: true, stay: true, lift: 1.5 }); T.home('bittu');
     }],
     ['the race', function* (S) {
       const me = P().veh; if (!me) { M.stop(); return false; } const o0 = M.ring(-1.2); if (Math.hypot(me.x - o0.x, me.z - o0.z) > 3 || Math.abs(wrap(me.h - Math.atan2(-Math.sin(-1.2), Math.cos(-1.2)))) > 0.5) { me.x = o0.x; me.z = o0.z; me.h = Math.atan2(-Math.sin(-1.2), Math.cos(-1.2)); G.rig.yaw = me.h; G.rig.first = true; } me.vx = me.vz = me.w = 0; const T0 = me.T; me.T = Object.assign(Object.create(T0), { damageTaken: (T0.damageTaken ?? 1) * 0.5 }); M.props.push(() => { me.T = T0; }); // a race is a scrape, not a demolition
