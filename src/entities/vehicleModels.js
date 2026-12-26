@@ -68,7 +68,7 @@ function wheel(hi, style = 0) {
   if (style === TEMERARIO.wt || style === CARS.porsche911.wt) return sportsWheel(hi, style === CARS.porsche911.wt);
   if (style === THAR.wt) return tharWheel(hi);
   if (style === DEFENDER.wt) return defenderWheel(hi);
-  const k = new Kit(), n = hi ? 38 : 20, R0 = style === 7 ? 0.590 : style ? 0.665 : 0.61, ring = range(0, Math.PI * 2, n);
+  const k = new Kit(), n = hi ? 38 : 20, R0 = style === 7 ? 0.590 : style === CARS.creta.wt ? 0.641 : style ? 0.665 : 0.61, ring = range(0, Math.PI * 2, n);
   // the tyre: bead at the rim, bulging sidewall with a raised band, rounded shoulder, then a tread with three grooves
   const half = style === 5 ? (hi ? [[0.725, 0.34], [0.752, 0.41], [0.80, 0.465], [0.845, 0.485], [0.90, 0.478], [0.95, 0.43], [0.982, 0.36], [0.997, 0.29], [1, 0.25]] : [[0.725, 0.36], [0.84, 0.48], [0.95, 0.43], [0.99, 0.34], [1, 0.22]]) : hi ? [[R0 - 0.01, 0.40], [R0 + 0.035, 0.455], [0.755, 0.492], [0.80, 0.505], [0.835, 0.505], [0.845, 0.494], [0.905, 0.484], [0.955, 0.452], [0.985, 0.395], [0.997, 0.32], [1, 0.25]] : [[R0 - 0.01, 0.41], [0.80, 0.5], [0.94, 0.46], [0.99, 0.36], [1, 0.22]], tread = hi ? [[0.968, 0.235], [0.968, 0.195], [1, 0.18], [1, 0.03], [0.968, 0.018]] : [], P = [...half.map(([r, x]) => [r, -x]), ...tread.map(([r, x]) => [r, -x]), ...tread.slice().reverse(), ...half.slice().reverse()];
   const RUB = { color: '#1a1b1c', rough: 0.94 }, WALL = { color: '#212223', rough: 0.80 }, GROOVE = { color: '#070707', rough: 1 }, m0 = P.length - 1; k.surf(P.map(([r, x]) => ring.map(a => [x, Math.cos(a) * r, Math.sin(a) * r])), i => { const r = Math.min(P[i][0], P[i + 1][0]), x = Math.max(Math.abs(P[i][1]), Math.abs(P[i + 1][1])); return hi && r < 0.99 && x < 0.26 ? GROOVE : i < 5 || i > m0 - 6 ? WALL : RUB; }, true);
@@ -87,6 +87,17 @@ function wheel(hi, style = 0) {
     k.surf([[R0 + 0.012, 0.415], [R0 - 0.012, 0.445], [R0 - 0.05, 0.40], [R0 - 0.07, 0.10]].map(([r, x]) => ring.map(a => [x * s, Math.cos(a) * r, Math.sin(a) * r])), style === 1 ? COV : ALU); k.cyl(R0 - 0.05, R0 - 0.05, 0.02, { ...bore, at: [s * 0.10, 0, 0], rot: [0, 0, Math.PI / 2] }, n);
     if (hi) { k.cyl(0.42, 0.42, 0.05, { color: '#5b5f62', metal: 0.8, rough: 0.35, at: [s * 0.14, 0, 0], rot: [0, 0, Math.PI / 2] }, 24);
       if (style === 1) for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; for (const q of [-0.155, 0.155]) spoke(a + q, 0.17, R0 - 0.03, 0.055, 0.062, 0.36, 0.405, COV); spoke(a, 0.18, 0.40, 0.05, 0.10, 0.345, 0.355, COV); }
+      else if (style === CARS.creta.wt) {
+        // Five swept diamond-cut arms with a shorter fork returning to the rim.
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 0.4;
+          spoke(a, 0.13, 0.617, 0.075, 0.098, 0.352, 0.412, DARK, -0.89);
+          spoke(a - 0.018, 0.16, 0.619, 0.028, 0.059, 0.395, 0.445, ALU, -0.947);
+          spoke(a + 0.016, 0.344, 0.61, 0.059, 0.068, 0.369, 0.411, DARK, 0.824);
+          spoke(a + 0.037, 0.363, 0.619, 0.028, 0.053, 0.409, 0.443, ALU, 0.973);
+          spoke(a + 0.143, 0.505, 0.612, 0.022, 0.019, 0.425, 0.443, ALU, -2.42);
+        }
+      }
       else if (style === 7) { // Legender: six swept, diamond-cut faces over a black spider.
         for (let i = 0; i < 6; i++) {
           const a = i * Math.PI / 3;
@@ -98,7 +109,7 @@ function wheel(hi, style = 0) {
         }
       }
       else for (let i = 0; i < 5; i++) { const a = i * Math.PI * 0.4; for (const q of [-1, 1]) { spoke(a + q * 0.20, 0.13, R0 - 0.03, 0.050, 0.060, 0.33, 0.395, DARK, q * 0.10); spoke(a + q * 0.20 + q * 0.012, 0.16, R0 - 0.035, 0.026, 0.040, 0.352, 0.412, ALU, q * 0.10); } }
-      const bolts = style === 7 ? 6 : 4;
+      const bolts = style === 7 ? 6 : style === CARS.creta.wt ? 5 : 4;
       for (let i = 0; i < bolts; i++) k.cyl(0.026, 0.026, 0.03, { ...(style === 7 ? ALU : DARK), at: [s * (style === 7 ? 0.405 : 0.375), Math.cos(i * 2 * Math.PI / bolts + 0.4) * 0.105, Math.sin(i * 2 * Math.PI / bolts + 0.4) * 0.105], rot: [0, 0, Math.PI / 2] }, 6); }
     else k.cyl(R0 - 0.06, R0 - 0.06, 0.02, { color: style === 1 ? '#8d9194' : '#6b6f72', metal: 0.7, rough: 0.4, at: [s * 0.33, 0, 0], rot: [0, 0, Math.PI / 2] }, n);
     k.cyl(0.155, 0.175, 0.08, { ...(style === 1 ? COV : DARK), at: [s * 0.355, 0, 0], rot: [0, 0, s * -Math.PI / 2] }, hi ? 18 : 8).cyl(0.062, 0.062, 0.02, { ...CHROME, at: [s * 0.40, 0, 0], rot: [0, 0, Math.PI / 2] }, 12); }
