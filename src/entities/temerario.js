@@ -30,7 +30,8 @@ export const TEMERARIO = {
   plates: [[0, 0.301, 2.32, 0, 0], [0, 0.458, -2.301, 1, 0]],
   make: temerario,
   doors: () => [{ side: -1, hx: -0.862, hz: hinge, turn: 1.07, zones: [], out: () => Infinity,
-    whole: (x, y, z) => x > 0.687 && z < hinge && z > post && y > 0.221 && (y < 0.807 || (x > 0.795 && z > 0.42 && z < 0.64)) }],
+    whole: (x, y, z) => x > 0.687 && z < hinge && z > post && y > 0.221 &&
+      (y < (z < 0.42 ? 0.84 : 0.807) || (x > 0.795 && z > 0.42 && z < 0.64)) }],
 };
 
 // Width, height at the centre, shoulder height, and crest lift. The two crests

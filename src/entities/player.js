@@ -98,6 +98,7 @@ export class Player {
 const SCOOT = { hand: [0.268, 1.022, 0.190], foot: [0.105, 0.425, 0.075], knee: [0.12, 0.6, 1], elbow: [0.55, -1, -0.35], yaw: 0.35, pitch: 0.25 };
 // Wrist and ankle targets are measured from the seat centreline, in vehicle space.
 const HOLD = {
+  defender: { hand: [0.175, 1.322, 0.665], foot: [0.115, 0.652, 0.855], knee: [0.16, 0.7, 1], elbow: [0.54, -1, -0.23], yaw: 0.24, pitch: 0.19, toe: -0.24 },
   porsche911: { hand: [0.157, 0.774, 0.298], foot: [0.106, 0.272, 0.598], knee: [0.13, 0.9, 1], elbow: [0.56, -1, -0.25], yaw: 0.22, pitch: 0.22, toe: -0.32 },
   temerario: { hand: [0.154, 0.712, 0.222], foot: [0.105, 0.244, 0.568], knee: [0.13, 0.9, 1], elbow: [0.56, -1, -0.25], yaw: 0.22, pitch: 0.22, toe: -0.32 },
   legender: { hand: [0.17, 1.215, 0.537], foot: [0.11, 0.594, 0.643], knee: [0.16, 0.7, 1], elbow: [0.54, -1, -0.23], yaw: 0.24, pitch: 0.19, toe: -0.24 },

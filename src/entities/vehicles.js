@@ -43,13 +43,15 @@ export class Fleet {
     // auto and e-rickshaw stands: a line of each along the kerb on either side of every metro gate
     this.stands = []; const o = {}; for (const m of world.metro) for (const [dir, type, n] of [[1, 'auto', 6], [-1, 'erick', 4]]) { const p = { x: m[0], z: m[1] }, hug = () => { for (let k = 0; k < 8; k++) { const d = world.roadSD(p.x, p.z) - 1.25; if (Math.abs(d) < 0.08) break; world.roadGrad(p.x, p.z, o); p.x -= o.x * d * 0.8; p.z -= o.z * d * 0.8; } world.roadGrad(p.x, p.z, o); }; hug(); let left = n, tries = 0; while (left && tries++ < 26) { const st = tries === 1 ? 5.5 : 1.55; p.x += -o.z * dir * st; p.z += o.x * dir * st; hug(); if (tries > 1 && tries % 2) continue; const q = { ...p }; if (world.metro.some(g => { const dx = p.x - g[0], dz = p.z - g[1], a = dx * Math.cos(g[2]) - dz * Math.sin(g[2]), b = dx * Math.sin(g[2]) + dz * Math.cos(g[2]); return Math.abs(a) < 3.6 && b > -5 && b < 9.5; }) || world.collide(q, 1.15, 0.5) || world.buildSD(p.x, p.z) < 2 || Math.abs(world.roadSD(p.x, p.z) - 1.25) > 0.3 || world.crossings.some(c => Math.hypot(c[0] - p.x, c[1] - p.z) < 4.5) || this.stands.some(s => Math.hypot(s[0] - p.x, s[1] - p.z) < 3)) continue; const h = Math.atan2(-o.z, o.x); this.stands.push([p.x, p.z, h, type]); left--; } }
     world.parked = world.parked.filter(p => !this.stands.some(s => Math.hypot(s[0] - p[0], s[1] - p[1]) < 4.2)); for (const [x, z, h, type] of this.stands) this.park({ type, x, z, h: h + (this.r() - 0.5) * 0.14, col: rgb(pick(TYPES[type].cols, this.r)), occ: this.r() < 0.62 ? makeLook('driver') : null });
-    // Reserve both bays along the north service road. The generated parking
-    // points move when world.json is rebuilt, so neither car depends on a match.
+    // Reserve three bays on the north service road even when the map is rebuilt.
+    const heading = Math.atan2(41.73, 27.82);
     const statesman = [
-      { type: 'porsche911', x: 289.29, z: 223.80, h: -2.16, col: rgb(TYPES.porsche911.cols[0]) },
-      { type: 'temerario', x: 294.53, z: 227.29, h: Math.atan2(41.73, 27.82), col: rgb(TYPES.temerario.cols[0]) },
+      { type: 'porsche911', x: 289.29, z: 223.80, h: -2.16, seed: 911 },
+      { type: 'temerario', x: 294.53, z: 227.29, h: heading, seed: 920 },
+      { type: 'defender', x: 300.35, z: 231.17, h: heading, seed: 635 },
     ];
-    for (const car of statesman) this.park({ ...car, pl: newPlate(car.type, rng(car.type === 'temerario' ? 920 : 911)) });
+    for (const { seed, ...car } of statesman)
+      this.park({ ...car, col: rgb(TYPES[car.type].cols[0]), pl: newPlate(car.type, rng(seed)) });
     for (const [x, z, heading] of world.parked) {
       if (statesman.some(car => Math.hypot(x - car.x, z - car.z) < 5.4)) continue;
       const type = pickType(this.r, PMIX);
@@ -123,9 +125,10 @@ export class Fleet {
       impact = lerp(1, by.T.impact, clamp(forward / (by.T.L * 0.4)));
     }
     const s = Math.sin(v.h), c = Math.cos(v.h), dx = x - v.x, dz = z - v.z;
-    dent(v, dx * c - dz * s, dx * s + dz * c, dv * Math.sqrt(impact));
+    const absorbed = dv < (v.T.damageThreshold ?? 0);
+    if (!absorbed) dent(v, dx * c - dz * s, dx * s + dz * c, dv * Math.sqrt(impact));
     if (dv < 1.6) return;
-    v.damage(Math.pow(dv, 1.45) * 0.62 * impact);
+    if (!absorbed) v.damage(Math.pow(dv, 1.45) * 0.62 * impact);
     v.lastHit = 0;
     if (v.hitT <= 0 || dv > 7) { v.hitT = 0.25; this.events.push({ t: 'crash', v, by, dv, x, z }); }
   }

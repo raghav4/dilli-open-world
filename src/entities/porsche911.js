@@ -20,15 +20,15 @@ export const PORSCHE911 = {
   name: 'Porsche 911 Carrera', car: 1, cols: ['#1571cc', '#d7d9d5', '#101216', '#8d1017', '#696d70'],
   L: 4.542, W: 1.852, H: 1.302, wb: front - rear, m: 1520, dust: 0.11,
   acc: 15.4, top: 82, grip: 12.8, steer: 0.70, eng: 0.58,
-  seat: [-0.354, -0.515, -0.127], wt: 9, ww: 0.235,
+  seat: [-0.354, -0.588, -0.171], wt: 9, ww: 0.235,
   wheels: axles.flatMap(([z, r, x, w]) => sides.map(s => [s * x, r, z, +(z === front), w])),
   plates: [[0, 0.381, 2.269, 0, 0], [0, 0.399, -2.267, 1, 0]],
   make: porsche911,
   doors: () => [{ side: -1, hx: -0.799, hz: hinge, turn: 1.04,
-    zones: [[[latch, 0.243], [hinge, 0.243], [hinge, 0.822], [0.071, 1.229],
-      [-0.18, 1.261], [-0.463, 1.239], [latch, 0.82]]],
+    zones: [[[latch, 0.243], [hinge, 0.243], [hinge, 0.842], [0.119, 1.178],
+      [-0.08, 1.224], [-0.449, 1.213], [latch, 0.862]]],
     whole: (x, y, z) => x > 0.83 && y > 0.84 && z > 0.36 && z < 0.66,
-    out: y => y < 0.862 ? 0.72 : 0.596, card: { y: 0.82, d: 0.051, col: [0.027, 0.023, 0.022] } }],
+    out: y => y < 0.862 ? 0.674 : 0.622, card: { y: 0.82, d: 0.051, col: [0.027, 0.023, 0.022] } }],
 };
 
 // Separate centre and fender lines. The front wings rise either side of the
@@ -114,7 +114,10 @@ export function porsche911(hi) {
     const down = T.slice(0, -1).reverse();
     k.surf(rows.map(z => [...U.map(u => deck(s, z, u)), ...down.map(t => wall(s, z, t))]),
       (i, j) => {
-        if (rows[i] >= -1.52 && rows[i + 1] <= 0.919 && U[j + 1] <= 0.55) return null;
+        // End the skin at the door card so no horizontal ledge crosses
+        // the opening when the frameless window swings out.
+        const door = rows[i] >= latch && rows[i + 1] <= hinge;
+        if (rows[i] >= -1.52 && rows[i + 1] <= 0.919 && U[j + 1] <= (door ? 0.842 : 0.55)) return null;
         return j === U.length + down.length - 2 ? BLACK : paint;
       }, s < 0);
     for (const z of [start, end]) {
@@ -217,12 +220,12 @@ function glasshouse(k, hi) {
     }
   }
   if (!hi) return;
-  box(k, BLACK, [0, 0.316, 0], 1.42, 0.172, 2.21);
+  box(k, BLACK, [0, 0.213, 0], 1.46, 0.106, 2.21);
   box(k, BLACK, [0, 0.685, 0.694], 1.454, 0.235, 0.436, 0.062);
   box(k, BLACK, [0, 0.539, -1.05], 1.356, 0.612, 0.673, 0.066);
   box(k, seat, [0, 0.472, -0.077], 0.19, 0.213, 1.166, 0.03);
   for (const s of sides) {
-    box(k, seat, [s * 0.354, 0.323, 0.019], 0.497, 0.144, 0.46, 0.051);
+    box(k, seat, [s * 0.354, 0.294, 0.019], 0.497, 0.122, 0.46, 0.051);
     box(k, seat, [s * 0.354, 0.654, -0.321], 0.474, 0.643, 0.148, 0.069, [-0.248, 0, 0]);
     box(k, seat, [s * 0.354, 1.006, -0.398], 0.271, 0.207, 0.131, 0.06, [-0.221, 0, 0]);
   }
@@ -280,14 +283,15 @@ function trim(k, hi) {
     strip(start, 0.676, 0.953, 0.833, 0.875, 0.018, tailLED);
     strip(start, 0.693, 0.833, 0.816, 0.835, 0.018, { ...M.LENS, em: LIT.rev });
     strip(start, 0, 0.985, 0.009, 0.247, 0.012, BLACK);
-    strip(start, 0.708, 0.953, 0.327, 0.36, 0.014, SMOKE);
+    strip(start, 0.707, 0.969, 0.29, 0.324, 0.014, SMOKE);
     if (!hi) continue;
     // Twin oval tailpipes, with inset soot-black bores and rolled bright lips.
     const ring = range(0, TAU, 26);
     k.surf([[1, -2.052], [1, -2.204], [0.936, -2.213], [0.823, -2.213], [0.818, -2.183], [0.012, -2.179]]
       .map(([r, z]) => ring.map(a => [s * (0.484 + 0.102 * r * Math.cos(a)), 0.273 + 0.053 * r * Math.sin(a), z])),
     i => [rim, SILVER, CHROME, GLOSS, SEAM][i]);
-    for (let i = 0; i < 3; i++) strip(start, 0.83, 0.979, 0.39 + i * 0.059, 0.416 + i * 0.059, 0.01, GLOSS);
+    strip(start, 0.837, 0.998, 0.128, 0.28, 0.016, GLOSS);
+    for (let i = 0; i < 2; i++) strip(start, 0.846, 0.988, 0.166 + i * 0.053, 0.182 + i * 0.053, 0.023, rim);
     const shut = range(-2.181, -1.665, 14).map(z => deck(s, z, 0.646, 0.003));
     tube(k, SEAM, shut, 0.003);
     tube(k, SEAM, range(0, 0.646, 16).map(u => deck(s, -2.181, u, 0.003)), 0.003);
