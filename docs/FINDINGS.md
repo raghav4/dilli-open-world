@@ -315,3 +315,50 @@ Real CP is busiest around the morning and evening office rush, so the game now f
 | Roads with many cameras, 3 stars | 0 of 4 |
 
 In the two failures on the lanes, patrol cars had stayed in sight; no camera was involved.
+
+## 19. Speed on older computers (26 December 2026)
+
+A 2019 Intel MacBook Pro ran the game but lagged badly. Nothing below was measured on that computer: the times are from an M5 MacBook with an 8-core GPU, in a 1792 × 1000 window on a Retina screen, standing in Connaught Place at 16:36.
+
+| Setting | Pixels drawn | Triangles per frame | Time per frame |
+|---|---|---|---|
+| High, as the game starts | 3046 × 1700 | 11.3 million | 25.7 ms |
+| Medium | 2150 × 1200 | 10.3 million | 17.3 ms |
+| Low | 1434 × 800 | 9.4 million | 12.8 ms |
+
+- **Cutting pixels is not enough.** High with 1/10 of the pixels still takes 12.9 ms. That part is the city itself, and no setting makes it smaller.
+- **Shadows** draw the city twice more: 6 of the 11.4 million triangles, and 5 of 16.2 ms when High has lowered itself as far as it goes.
+- **Low keeps** the 4× edge smoothing, both shadow layers and a last step at the screen's full resolution.
+- **Game logic and draw calls** take 6 to 8 ms of processor time.
+- **Memory:** about 1.4 GB in the page, about 510 MB of textures on the graphics chip, and about 310 MB of screen buffers on High.
+
+**The automatic lowering was weakest where it was needed most.** It ignored frames longer than 200 ms, so below 5 frames a second it never started. At 10 frames a second it needed about 18 seconds to reach its lowest step. Below 20 frames a second the game also ran in slow motion, because a frame never counted for more than 0.05 s.
+
+**How the 2019 models compare**, from Geekbench's public [Metal](https://browser.geekbench.com/metal-benchmarks) and [Mac](https://browser.geekbench.com/mac-benchmarks) tables. One processor core scores 1,121 to 1,374 on them and 3,579 on the M5. The frame rates are an estimate: our times scaled by the Metal score.
+
+| Model | Graphics score | High at the start | Low |
+|---|---|---|---|
+| M5 | 69,119 | 39 (measured) | 78 (measured) |
+| 16-inch, Radeon Pro 5300M | 33,092 | about 19 | about 37 |
+| 15-inch, Radeon Pro 555X | 15,018 | about 8 | about 17 |
+| 13-inch, Iris Plus 645 or 655 | 6,484 to 7,258 | about 4 | 7 to 8 |
+
+The M5 score is for all M5 chips, most of them with 10 GPU cores, so the 2019 models may do slightly better than this. Heat and the slower processor push the other way.
+
+### What was changed (27 December 2026)
+
+Measured on the same M5, both versions minutes apart, same spot and window. The first time is with the largest picture of that setting, the second with the smallest.
+
+| Setting | Before | After | Triangles before | Triangles after |
+|---|---|---|---|---|
+| High | 35.8 / 19.3 ms | 32.8 / 19.1 ms | 10.1 million | 9.8 million |
+| Medium | 22.0 / 14.9 ms | 17.5 / 9.8 ms | 9.3 million | 3.7 million |
+| Low | 16.1 / 11.4 ms | 7.1 / 4.4 ms | 8.7 million | 1.6 million |
+
+- **High is the same picture.** Five views were compared pixel by pixel with the version before. Only parked cars differed, whose model and colour are random on every load.
+- **Where the waste was.** Tea stalls, railings, pillars and camera poles were one mesh each for the whole map, so all of them were drawn wherever you stood, and twice more for shadows. Medium and Low now draw only the near ones (`wide` in `src/core/lod.js`).
+- **Low also** has one shadow layer for the city instead of two, no edge smoothing, contact shadows or sun shafts, a last step at normal instead of Retina resolution, shorter distances and a little more haze to hide them.
+- **Auto is the new start** (`src/core/quality.js`). It guesses from the name of the graphics chip, times about 15 frames while loading, and picks the best setting that should reach 40 frames a second. While you play it shrinks the picture first, then goes down a setting. It never goes up a setting by itself. A setting you choose yourself is kept.
+- **No more slow motion** down to 4 frames a second: a slow frame moves the game on in several small steps.
+
+Tried with the game slowed down on purpose: from High it reached Low in 6 seconds, and at 8 frames a second 10 real seconds were 10 seconds in the game. It has not been tried on a real Intel Mac. Scaled by the scores above, a 13-inch should reach about 26 to 29 frames a second on Low in its own 1440 × 800 window, a 15-inch 30 to 50 on Low, and a 16-inch 27 to 49 on Medium.

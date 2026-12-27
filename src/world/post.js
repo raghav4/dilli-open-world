@@ -42,6 +42,8 @@ export class Post {
         float g=fract(sin(dot(gl_FragCoord.xy+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453); c+=(g-.5)*(.018+.016*uNight); gl_FragColor=vec4(c,1.); }`);
     this.sv = new THREE.Vector3(); this.vp = new THREE.Matrix4();
   }
+  // msaa: samples for smooth edges, ao: contact shadows, rays: sun shafts
+  set(q) { Object.assign(this.q, q); if (this.main.samples !== this.q.msaa) { this.main.samples = this.q.msaa; this.main.dispose(); } }
   size(w, h, pr) { const W = Math.round(w * pr), H = Math.round(h * pr); this.main.setSize(W, H); const hw = W >> 1, hh = H >> 1; this.ao.setSize(hw, hh); this.ao2.setSize(hw, hh); this.rays.setSize(W >> 2, H >> 2); this.px.value.set(1 / hw, 1 / hh); let a = hw, b = hh; for (const m of this.mips) { m.setSize(Math.max(2, a), Math.max(2, b)); a >>= 1; b >>= 1; } this.finQ.material.uniforms.uAspect.value = W / H; this.finQ.material.uniforms.uTx.value.set(1 / W, 1 / H); }
   render(scene, cam, o) {
     const r = this.r, go = (q, t) => { r.setRenderTarget(t); q.render(r); };
@@ -51,7 +53,7 @@ export class Post {
     let src = this.main; this.mips.forEach((m, i) => { const u = this.downQ.material.uniforms; u.t.value = src.texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uFirst.value = i ? 0 : 1; go(this.downQ, m); src = m; });
     for (let i = this.mips.length - 1; i > 0; i--) { const u = this.upQ.material.uniforms; u.t.value = this.mips[i].texture; u.uPx.value.set(1 / this.mips[i].width, 1 / this.mips[i].height); go(this.upQ, this.mips[i - 1]); }
     const s = this.sv.copy(U.uSunDir.value).multiplyScalar(1000).add(cam.position).project(cam), f = this.finQ.material.uniforms; const front = s.z < 1 && Math.abs(s.x) < 1.7 && Math.abs(s.y) < 1.7 && U.uNight.value < 0.8; const k = front ? 0.30 * (1 - U.uNight.value) * Math.max(0, 1.7 - Math.max(Math.abs(s.x), Math.abs(s.y))) * Math.min(1, U.uGlow.value) : 0;
-    if (k > 0.005) { this.rayQ.material.uniforms.uSun.value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5, k); go(this.rayQ, this.rays); } else { r.setRenderTarget(this.rays); r.setClearColor(0, 1); r.clear(); }
+    if (k > 0.005 && this.q.rays !== false) { this.rayQ.material.uniforms.uSun.value.set(s.x * 0.5 + 0.5, s.y * 0.5 + 0.5, k); go(this.rayQ, this.rays); } else { r.setRenderTarget(this.rays); r.setClearColor(0, 1); r.clear(); }
     this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); f.uInv.value.copy(this.vp).invert(); f.uExp.value = o.exposure; f.uBlur.value = o.blur || 0; f.uHurt.value = o.hurt || 0; f.uGrey.value = o.grey || 0; go(this.finQ, null); f.uPrev.value.copy(this.vp); r.autoClear = auto;
   }
 }

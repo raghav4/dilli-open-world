@@ -93,7 +93,7 @@ Curious about how it all works?
 
 ## 🚀 Run it yourself
 
-You'll need [Node.js](https://nodejs.org) 20.19 or newer and a reasonably capable graphics chip.
+You'll need [Node.js](https://nodejs.org) 20.19 or newer. The game picks its graphics level to suit your computer; you can change it in the pause menu.
 
 ```bash
 npm install

@@ -80,5 +80,5 @@ export class Peds {
   }
   // cross wherever you happen to be, one hand up at the traffic
   jay(p, g, sd) { const W = this.w; for (let t = Math.ceil(sd) + 5; t < 24; t++) { const x = p.x - g.x * t, z = p.z - g.z * t, s = W.roadSD(x, z); if (s > 1.2) { const q = { x, z }; if (W.buildSD(x, z) < 0.6 || W.collide(q, 0.4) || W.roadSD(p.x - g.x * (sd + 2), p.z - g.z * (sd + 2)) > -1) return false; p.st = 'cross'; p.jay = 1; p.cx = x; p.cz = z; p.t = 26; p.block = 0; return true; } } return false; }
-  draw(crowd, cam) { const cx = cam.position.x, cz = cam.position.z, fx = Math.sin(this.yaw || 0), fz = Math.cos(this.yaw || 0); for (const p of this.list) { const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d > 130 || d > 9 && dx * fx + dz * fz < d * 0.2) continue; const y = p.y; p.y = y + (p.bob || 0) * p.scale; crowd.draw(p); p.y = y; } }
+  draw(crowd, cam) { const cx = cam.position.x, cz = cam.position.z, fx = Math.sin(this.yaw || 0), fz = Math.cos(this.yaw || 0); for (const p of this.list) { const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz); if (d > (this.reach || 130) || d > 9 && dx * fx + dz * fz < d * 0.2) continue; const y = p.y; p.y = y + (p.bob || 0) * p.scale; crowd.draw(p); p.y = y; } }
 }

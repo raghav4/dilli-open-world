@@ -139,3 +139,10 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - Every mission was finished in the workshop build by script, with pictures of each scene. Some drives between stops were skipped by moving the car closer
 - Difficulty, measured with a scripted fighter that never misses: three ordinary men take 8 to 24 seconds. Pappu takes about 20 seconds and two thirds of your health if you block 6 blows in 10, and beats you if you block 3 in 10 or fewer
 - Not checked: any of the new sounds by ear, and how it feels to a real player. Nobody has played it by hand. Lines are text only
+
+## Added on 27 December 2026, speed on older computers
+
+- Graphics starts on Auto: the game times itself while loading and picks High, Medium or Low, and lowers it during play if needed. A setting you choose yourself is kept.
+- Low draws 1.6 million triangles a frame instead of 8.7 million and takes less than half the time. Medium is lighter too. High is the same picture.
+- On a slow computer the game no longer runs in slow motion.
+- Not checked: a real Intel Mac, or any computer other than an M5. The numbers are in [FINDINGS.md](FINDINGS.md), section 19.
