@@ -31,6 +31,17 @@ export class Audio {
   stick(hit) { this.burst({ t: 0.035, f: 2300, to: 900, Q: 1.1, g: 0.75 }); if (hit) { this.burst({ t: 0.13, f: 360, to: 70, type: 'lowpass', g: 0.95 }); this.tone(112, 0.12, 0.42, 'sine', 52); } this.tone(640, 0.05, 0.10, 'triangle', 420); }
   block() { this.burst({ t: 0.07, f: 620, to: 200, Q: 0.9, g: 0.55 }); this.tone(170, 0.07, 0.16, 'triangle', 95); }
   parry() { this.burst({ t: 0.03, f: 3400, to: 1500, Q: 1.4, g: 0.7 }); this.tone(820, 0.13, 0.16, 'triangle', 610); this.tone(1240, 0.09, 0.07, 'triangle', 980); }
+  // guns, all made from noise: a hard crack, a thump under it and the street answering. d: metres away
+  shot(kind, d = 0) { const b = kind === 'katta' ? 1.35 : 1, k = b / (1 + d * 0.035), far = clamp(1 - d / 90, 0.15, 1); this.burst({ t: 0.045, f: 4200 * far, to: 900, Q: 0.4, g: 1.5 * k }); this.burst({ t: 0.16 * b, f: 520 / b, to: 60, type: 'lowpass', g: 1.7 * k }); this.tone(150 / b, 0.11, 0.5 * k, 'sine', 45); this.burst({ t: 0.75, f: 1300 * far, to: 180, Q: 0.35, g: 0.20 * k }); this.burst({ t: 1.5, f: 420, to: 90, type: 'lowpass', g: 0.14 * k }); }
+  click() { this.burst({ t: 0.018, f: 3600, to: 2200, Q: 2.2, g: 0.42 }); this.tone(1700, 0.02, 0.05, 'square', 1100); }
+  rack() { this.burst({ t: 0.05, f: 2600, to: 1500, Q: 1.6, g: 0.36 }); this.tone(980, 0.03, 0.04, 'square', 760, 0.09); this.tone(1420, 0.03, 0.06, 'square', 900, 0.12); }
+  reload(t) { this.click(); this.tone(620, 0.04, 0.06, 'square', 420, t * 0.4); this.tone(480, 0.05, 0.08, 'square', 300, t * 0.62); }
+  hitBody() { this.burst({ t: 0.08, f: 420, to: 110, type: 'lowpass', g: 0.6 }); }
+  chip(d) { const k = 1 / (1 + d * 0.08); this.burst({ t: 0.05, f: 2800, to: 1100, Q: 1, g: 0.32 * k }); }
+  ping(d) { const k = 1 / (1 + d * 0.06); this.burst({ t: 0.03, f: 3300, to: 1700, Q: 1.4, g: 0.55 * k }); this.tone(1350 + Math.random() * 900, 0.16, 0.07 * k, 'triangle', 900); }
+  whiz() { const f = 2600 + Math.random() * 900; this.burst({ t: 0.10, f, to: f * 0.55, Q: 7, g: 0.45 }); }
+  puncture(d) { const k = 1 / (1 + d * 0.06); this.burst({ t: 0.07, f: 1300, to: 240, Q: 0.6, g: 0.9 * k }); this.burst({ t: 1.3, f: 4600, to: 2200, Q: 1.1, g: 0.22 * k }); }
+  slash(hit) { this.burst({ t: 0.10, f: 2400, to: 5200, Q: 2.4, g: 0.16 }); if (hit) this.burst({ t: 0.09, f: 700, to: 160, type: 'lowpass', g: 0.7 }); }
   crack() { for (const w of [0, 0.03, 0.07]) this.tone(1500 - w * 6000, 0.03, 0.14, 'square', 600, w); this.burst({ t: 0.09, f: 2600, to: 500, Q: 0.7, g: 0.8 }); }
   clatter(iron, d = 0) { const k = 1 / (1 + d * 0.12); [0, 0.13, 0.21, 0.27].forEach((w, i) => { this.tone(iron ? 1900 - i * 130 : 760 - i * 60, iron ? 0.16 : 0.05, (iron ? 0.09 : 0.12) * k * (1 - i * 0.2), 'triangle', iron ? 1500 : 480, w); }); }
   grunt(k = 1, p = 1) { if (!this.ctx) return; const f = (118 + Math.random() * 40) * p; this.tone(f, 0.19, 0.16 * k, 'sawtooth', f * 0.62); this.burst({ t: 0.16, f: 700 * p, to: 330, Q: 2.4, g: 0.26 * k }); }

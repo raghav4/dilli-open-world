@@ -1,5 +1,7 @@
 // Third-person camera: orbits the player on foot, chases vehicles, stays out of walls.
+import * as THREE from 'three';
 import { clamp, damp, dampAngle, lerp, wrap } from '../core/util.js';
+const _d = new THREE.Vector3(), _e = new THREE.Vector3(), _f = new THREE.Vector3();
 export class CameraRig {
   constructor(cam, world) { this.cam = cam; this.world = world; this.yaw = 0; this.pitch = 0.16; this.d = 4; this.mode = 1; this.idle = 9; this.x = this.y = this.z = 0; this.shake = 0; this.fov = 60; this.first = true; }
   cycle() { this.mode = (this.mode + 1) % 3; return ['Close camera', 'Normal camera', 'Far camera'][this.mode]; }
@@ -21,6 +23,8 @@ export class CameraRig {
     this.shake = Math.max(0, this.shake - dt * 2.4); const q = this.shake * this.shake * 0.22, n = performance.now() * 0.03; const gy = this.world.groundY(tx + dx * this.d, tz + dz * this.d, this.fy + 0.6) + 0.28; const cam = this.cam; cam.position.set(tx + dx * this.d + Math.sin(n * 1.7) * q, Math.max(gy, ty + dy * this.d) + Math.sin(n * 2.3) * q, tz + dz * this.d + Math.cos(n * 1.9) * q); cam.lookAt(tx + Math.sin(this.yaw) * 6, ty + (this.pitch < 0 ? -Math.tan(this.pitch) * 6 : 0) - Math.max(0, dy) * 2.2 + 0.15, tz + Math.cos(this.yaw) * 6);
     // close camera on a train: through the windscreen
     if (t.train && this.mode === 0) { const T = t.train, a = Math.sin(T.h), b = Math.cos(T.h), y = T.y + 2.95; cam.position.set(T.x + a * 9.95, y + Math.sin(n * 0.9) * Math.min(0.012, T.speed * 0.0006), T.z + b * 9.95); cam.lookAt(cam.position.x + Math.sin(this.yaw) * 6, y - Math.sin(this.pitch - 0.1) * 6, cam.position.z + Math.cos(this.yaw) * 6); }
-    if (Math.abs(cam.fov - this.fov) > 0.05) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
+    // aiming: over the right shoulder, looking straight down the line of sight (Weapons.eye and dir use the same numbers)
+    this.aim = damp(this.aim || 0, !v && t.sight ? 1 : 0, 13, dt); if (this.aim > 0.01) { const A = this.aim, up = 0.12 - this.pitch, a = Math.cos(up), X = Math.sin(this.yaw) * a, Y = Math.sin(up), Z = Math.cos(this.yaw) * a, ox = t.x - c * 0.62, oz = t.z + s * 0.62, oy = this.fy + (t.low ? 1.18 : 1.60), h = Math.hypot(X, Z) || 1e-4, D = clamp(this.world.ray(ox, oz, -X / h, -Z / h, 2.1 * h, oy, -Y / h) / h - 0.3, 0.2, 1.8); _d.set(0, 0, -1).applyQuaternion(cam.quaternion); _e.set(ox - X * D + Math.sin(n * 1.7) * q, Math.max(this.fy + 0.3, oy - Y * D) + Math.sin(n * 2.3) * q, oz - Z * D); cam.position.lerp(_e, A); _d.lerp(_f.set(X, Y, Z), A).normalize(); cam.lookAt(_e.copy(cam.position).add(_d)); }
+    const fov = this.fov - 14 * this.aim; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
 }

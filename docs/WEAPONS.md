@@ -1,6 +1,16 @@
-# Weapons plan
+# Weapons
 
-A plan only: nothing here is in the game yet. Waiting for the owner's yes or changes.
+**Step 1 is built** (27 December 2026): changing weapons, aiming, the cricket bat, folding knife, katta and 9 mm pistol, people running from shots, and police who shoot from three stars. Steps 2 and 3 are still a plan and wait for the owner's yes.
+
+## How to get and use them
+
+- **Billu's trunk** is on Middle Circle beside M Block, the grey-blue square on the map. Cash only, and he does not sell while the police are after you.
+- Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. You can carry 36 and 117.
+- `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol. The mouse wheel works too, and `0` puts the weapon away.
+- Hold right click to aim, click to fire, `R` to reload.
+- An arrest takes the katta, the pistol and all rounds. The hospital leaves you fists and the bat.
+
+Code: `src/entities/weapons.js` (numbers and rules), `src/game/dealer.js` (Billu), `src/entities/police.js` (`shoot`). What was measured is in [FINDINGS.md](FINDINGS.md), section 22.
 
 ## What the numbers are measured against
 
@@ -73,9 +83,11 @@ A Defender takes 18% of all this: about 112 pistol shots.
 | Hurt somebody with it | Two to three stars |
 | Shoot an officer | Three stars or more |
 
-One and two stars: lathis, as now. **Three stars:** pistols. **Four:** carbines and rifles. **Five:** rifles from every side. Being arrested costs you all guns, as in Vice City; the hospital leaves you your fists and the bat.
+One and two stars: lathis, as now. **Three stars and above:** pistols, held only by officers in uniform. Carbines and rifles at four and five stars come with step 2. Being arrested costs you all guns, as in Vice City; the hospital leaves you your fists and the bat.
 
 ## Handling
+
+Firing from vehicles is step 2 and not in the game yet.
 
 - `1` to `6` or the mouse wheel changes weapon, `0` puts it away. Right click aims with a gun (it still blocks with fists), click fires, `R` reloads on foot.
 - Aiming pulls softly to the nearest person, as in Vice City. From a car or bike you can fire the pistol and the carbine to the side.
@@ -92,7 +104,7 @@ One and two stars: lathis, as now. **Three stars:** pistols. **Four:** carbines 
 
 ## Order of building
 
-1. Changing weapons, aiming, bat, knife, katta and pistol; people run; police shoot from three stars.
+1. **Done.** Changing weapons, aiming, bat, knife, katta and pistol; people run; police shoot from three stars.
 2. Shotgun, carbine, both rifles, the vest and firing from vehicles.
 3. Sutli bomb, rocket and petrol bomb with fire.
 

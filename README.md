@@ -29,6 +29,7 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Make a living** — Play the jobs again for money, or take an auto out on duty.
 - **Go shopping** — 20 shops you can walk into for food, books and clothes.
 - **Stay out of trouble** — 155 CCTV cameras are watching. Police know where you are when you pass one, so lose them on the streets that have none.
+- **Watch your back** — Billu sells a cricket bat, a knife, a katta and a pistol out of a tin trunk on Middle Circle. From three stars the police shoot back.
 - **Break things** — Street lights, benches and hawkers' carts all give way eventually.
 
 ## 📸 Sights
@@ -63,8 +64,10 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 | `Shift` | Run |
 | `Space` | Jump, climb or handbrake |
 | `X` | Crouch, or duck down in a vehicle, to hide |
-| `Click` | Punch |
-| `Right click` or `K` | Block. Time it well and he stumbles |
+| `Click` | Punch, swing or fire |
+| `Right click` or `K` | Block, or aim a gun. Time a block well and he stumbles |
+| `1` to `6`, or the mouse wheel | Fists, stick, bat, knife, katta, pistol. `0` puts it away |
+| `R` | Reload |
 | `H` | Horn (essential) |
 | `G` | Siren, in a police vehicle |
 | `L` | Leave a pump without paying |
@@ -77,7 +80,7 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 
 ## 🙏 House rules
 
-Some places matter more than a game. Every temple, mosque, gurdwara and church is seen from outside only, with a calm area around it where nobody can be hurt. Government buildings are fenced, guarded and closed.
+Some places matter more than a game. Every temple, mosque, gurdwara and church is seen from outside only, with a calm area around it where nobody can be hurt and no weapon can be drawn. Government buildings are fenced, guarded and closed.
 
 Adding something? Read the [content rules](docs/CONTENT_RULES.md) first.
 

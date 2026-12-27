@@ -393,3 +393,41 @@ Looked up only, nothing downloaded. Today every surface and every sound is worke
 No free library was found with exact Indian cars, so those stay our own.
 
 **VoiceStudio makes voices, not street sounds.** Its sound-effect tool needs an NVIDIA card and does not run on a Mac. Its standard voice model may not be used commercially, by the project's own note. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), which it can also run, is Apache-2.0, lists Hindi and is a 5 GB download. Lines would be made once on the Mac and shipped as small sound files, so players download no model. Only invented voices: no copy of a real person's voice.
+
+## 22. Weapons, step 1 (27 December 2026)
+
+Rules and numbers: [WEAPONS.md](WEAPONS.md). Everything below was measured in the workshop build by script.
+
+**Hits needed.** The same as planned in every case.
+
+| Weapon | Passer-by (60) | Officer (90) | Wagon R | Thar | Defender |
+|---|---|---|---|---|---|
+| Fists | 4 | 6 | no harm | | |
+| Stick | 3 | 4 | no harm | | |
+| Spanner | 2 | 3 | 17 | | |
+| Cricket bat | 2 | 3 | 25 | | |
+| Folding knife | 2 | 3 | no harm | | |
+| Katta | 2 | 2 | 12 | | |
+| 9 mm pistol | 3, or 2 to the head | 4 | 20 | 42 | 112 |
+
+**Range.** Katta: full strength to 20 m, nothing at 34 m. Pistol: 25 a shot to 45 m, 19 at 55 m, nothing past about 72 m. The katta failed 25 times in 240; the plan is 1 in 12.
+
+**Stars.** Showing a gun to an officer 1. Firing 2. Wounding or killing 2. Shooting an officer or a police car 3. With no officer or camera about, somebody has to ring first, which takes 1.6 to 3.6 seconds.
+
+**Police fire.** Below three stars nobody shoots. From three stars an officer closes to about 19 m and fires; a hit costs 12.5. Four officers for 8 seconds: 15 shots, 7 hits, 13 health left. In a car most shots hit the body. Beside Bangla Sahib at three stars: no shots at all.
+
+**Cars.** Bullets leave holes, broken windows and flat tyres, and these stay when the car is parked and comes back. Four flat tyres cut the speed after 10 seconds from 94 to 37 km/h. A full repair at a pump clears all of it.
+
+**Places where nothing can be drawn.** Tried with all four weapons beside a dargah: each is refused with a message, and five shots fired from outside at a person inside did nothing. The Metro, shops and story jobs refuse too (jobs allow fists, a stick and the bat). A pistol shown at the Parliament gate: a warning, then the alarm and two stars after about 1.5 seconds.
+
+**Hands.** The people came with open hands, so a held thing used to float. The shader now rolls the fingers round it, and a gun is lined up with the bones of the hand.
+
+**Cost.** On the M5 a frame takes the same time as before within the noise: 14 to 18 ms on High. On Low the new build measured 6 to 7 ms against 5.4 to 6.4.
+
+**Found and fixed while testing**
+
+- Bullets crumpled the whole car body. They now only leave holes.
+- One flat tyre pulled a car off a straight road. The pull was cut to about a quarter; how it feels by hand has not been tried.
+- A weapon key pressed in the middle of a swing was ignored. It now happens after the swing.
+- One flick on a trackpad ran through every weapon. It now moves one at a time.
+- Added as a lock, not a repair: only somebody in police uniform can draw a gun. In ten simulated minutes of random play no passer-by ever held one.

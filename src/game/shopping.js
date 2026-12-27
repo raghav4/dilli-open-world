@@ -131,6 +131,12 @@ export class Shopping {
     if (!this.active) return;
     const { p, audio, hud } = this.G, item = this.rows[this.index], bag = this.bag;
     if (!item || action === 'pack' && (!item.hp || !this.shop)) return;
+    if (item.arms) { // out of the trunk: weapons are kept apart from the bag
+      const no = this.G.dealer.sell(item);
+      if (no) { audio.bad(); this.panel.querySelector('.receipt').textContent = no; return; }
+      audio.coin(); this.G.save(); this.render(item.rounds ? 'Rounds counted out' : 'Yours. Close the lid and keep it hidden');
+      return;
+    }
     const owned = bag.stock.has(item.id);
     if (this.shop && (item.hp || !owned)) {
       const problem = bag.buy(item);
@@ -156,30 +162,31 @@ export class Shopping {
   }
   render(note = '') {
     const { p } = this.G, { shop, bag, rows, index } = this;
-    const item = rows[index], owned = item && bag.stock.has(item.id);
+    const has = i => i.arms ? !i.rounds && this.G.weapons.own.has(i.arms) : bag.stock.has(i.id);
+    const item = rows[index], owned = item && has(item);
     const buy = shop && (item?.hp || !owned);
     const hint = buy && p.money < item?.price ? 'You need ' + rupees(item.price - p.money) + ' more' :
       item?.hp && Math.round(100 - p.hp) < 1 ? 'Health is already full. ' + (shop ? 'Take it away for later' : 'Keep it for later') : '';
     const title = shop?.name || 'Your bag';
-    const detail = i => i.hp ? '+' + i.hp + ' HP' : i.color ? 'Shirt' : 'Short story';
+    const detail = i => i.arms ? i.note + (i.rounds ? ' · you have ' + this.G.weapons.ammo[i.arms] : '') : i.hp ? '+' + i.hp + ' HP' : i.color ? 'Shirt' : 'Short story';
     const label = item?.hp ? (item.drink ? 'Drink' : 'Eat') : item?.color ?
-      (item.id === bag.worn ? 'Take off' : 'Wear') : 'Read';
+      (item.id === bag.worn ? 'Take off' : 'Wear') : item?.arms ? 'Owned' : 'Read';
     this.panel.setAttribute('aria-label', title);
     const scroll = this.panel.querySelector('.goods')?.scrollTop || 0;
     this.panel.innerHTML = `<section class="ticket">
       <header style="--shop:${shop?.color || '#234239'}"><button data-close aria-label="Close">×</button>
-      <small>${shop ? 'CONNAUGHT PLACE  /  ' + category(shop).toUpperCase() : 'DILLI  /  INVENTORY'}</small>
+      <small>${shop ? (shop.kind === 'arms' ? 'MIDDLE CIRCLE' : 'CONNAUGHT PLACE') + '  /  ' + category(shop).toUpperCase() : 'DILLI  /  INVENTORY'}</small>
       <h2>${title}</h2></header>
       <div class="balance"><span>Health  <b>${Math.ceil(p.hp)} / 100</b></span><b>${rupees(p.money)}</b></div>
       <div class="goods">${rows.map((i,j) => {
         const count = bag.stock.get(i.id);
-        const tag = i.id === bag.worn ? 'Wearing' : !i.hp && count ? 'Owned' : shop ? rupees(i.price) : '× ' + count;
+        const tag = i.id === bag.worn ? 'Wearing' : !i.hp && (count || has(i)) ? 'Owned' : shop ? rupees(i.price) : '× ' + count;
         return `<button data-row="${j}" class="${j === index ? 'selected' : ''}" aria-pressed="${j === index}">
           <span>${j+1}</span><span>${i.name}<small>${i.color ? '<i style="background:' + i.color + '"></i>' : ''}${detail(i)}</small></span><b>${tag}</b></button>`;
       }).join('') || '<p>Your bag is empty. Find food, books and clothing on the map with M.</p>'}</div>
       ${item?.text && owned ? '<blockquote>' + item.text + '</blockquote>' : ''}
       <div class="receipt" role="status">${note || hint}</div>
-      ${item ? `<footer><button data-action="use"><kbd>Enter</kbd>${buy ? 'Buy & ' + label.toLowerCase() : label}</button>
+      ${item ? `<footer><button data-action="use"><kbd>Enter</kbd>${buy ? item.arms ? 'Buy' : 'Buy & ' + label.toLowerCase() : label}</button>
         ${shop && item.hp ? '<button data-action="pack"><kbd>T</kbd>Take away</button>' : ''}</footer>` : ''}
       <div class="ticket-help">↑ ↓ Choose  ·  Esc Close</div></section>`;
     this.panel.querySelector('.goods').scrollTop = scroll;

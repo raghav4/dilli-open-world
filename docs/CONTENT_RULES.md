@@ -24,6 +24,8 @@ Every faith on the map is treated the same way: temples, mosques, dargahs, gurdw
 | Police | `src/entities/police.js` |
 | Explosions and messages | `src/main.js` |
 | Mission locations | `spot()` in `src/game/missions.js` |
+| Weapons are put away there, and shots from outside do no harm there | `closed()`, `calm()` and `wound()` in `src/entities/weapons.js` |
+| Police never shoot at or from there | `shoot()` in `src/entities/police.js` |
 
 `building` and `grounds` in the data are closed. `calm` marks places the map gives only as a point, so there is no outline to close: those keep the calm area but have no building of their own in the game.
 
@@ -34,6 +36,14 @@ If you add a new way to move, hurt or damage, check it against `world.holy.peace
 1. **Government buildings are closed.** They are fenced and guarded, and nobody gets in, on foot or by vehicle, at any height (`src/world/security.js`, list in `src/world/govData.js`, made by `node pipeline/government.mjs --write`). Leaning on a fence earns a warning; keeping at it or ramming a gate brings the police.
 2. **The national emblem is left out,** and no office, party or living politician is shown or named in a story.
 3. **India Gate and the National War Memorial** are open to walk around, with the same calm area as a place of worship. No names of the fallen are copied, and the figure under the canopy is a plain stand-in, not a portrait.
+
+## Weapons
+
+1. **No sword, kirpan, trishul or any other weapon with a religious meaning,** for anyone.
+2. **No weapon works** near a place of worship, India Gate or the War Memorial, in the Metro, or inside a shop. A gun shown at a government gate brings the guards.
+3. **Only police in uniform carry a gun** besides you. Passers-by never do.
+4. **No brand names,** and no real shop sells them. Billu and his trunk are invented.
+5. **Little blood,** no lost limbs, no torture.
 
 ## People
 

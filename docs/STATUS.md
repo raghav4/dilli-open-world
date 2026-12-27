@@ -152,3 +152,5 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - **Trains.** 18 engines in the New Delhi yard can be driven, marked on both maps. The coaches cannot be entered, there are no passengers, and points cannot be chosen
 - **Auto graphics.** Strong computers always start on High. Not tried on a real Intel Mac since the change
 - **3D graphics switched off.** The game says how to turn them on and offers Try again, where it used to stop with an error. Checked in Chrome only, not in Firefox or Safari
+- **Weapons, step 1.** Cricket bat, folding knife, katta and 9 mm pistol, bought from Billu's trunk on Middle Circle. Aiming, reloading, bullet holes, broken windows and flat tyres. Police shoot from three stars. Rules in [WEAPONS.md](WEAPONS.md), measurements in [FINDINGS.md](FINDINGS.md), section 22
+- Not checked: any of the new sounds by ear, how aiming feels by hand, a real Intel Mac, Firefox or Safari. You cannot fire from a vehicle yet

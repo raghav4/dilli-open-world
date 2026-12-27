@@ -61,4 +61,4 @@ export const SHOPS = [
 ];
 
 export const ITEMS = new Map(SHOPS.flatMap(s => s.items.map(i => [i.id, i])));
-export const category = s => s.kind === 'books' ? 'Books' : s.kind === 'cloth' ? 'Clothing' : s.kind === 'shakes' ? 'Drinks' : 'Food';
+export const category = s => s.kind === 'arms' ? 'Cash only' : s.kind === 'books' ? 'Books' : s.kind === 'cloth' ? 'Clothing' : s.kind === 'shakes' ? 'Drinks' : 'Food';
