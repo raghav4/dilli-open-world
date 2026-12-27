@@ -3,6 +3,8 @@
 import { clamp, lerp } from './util.js';
 import { TemerarioSound } from './temerarioSound.js';
 import { Sirens } from './siren.js';
+// Clips kept on this computer only (src/sounds/local is not in the repository). Without them the game is simply quieter
+const CLIPS = Object.fromEntries(Object.entries(import.meta.glob('../sounds/local/*.mp3', { eager: true, query: '?url', import: 'default' })).map(([k, url]) => [k.split('/').pop().slice(0, -4), url]));
 export class Audio {
   constructor() { this.ctx = null; this.vol = 0.8; this.station = 0; this.next = 0; this.step = 0; }
   start() {
@@ -11,11 +13,14 @@ export class Audio {
     const loop = (buf, type, f, Q, g) => { const s = C.createBufferSource(); s.buffer = buf; s.loop = true; const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = Q; const a = C.createGain(); a.gain.value = g; s.connect(fl).connect(a).connect(M); s.start(); return { s, fl, a }; };
     this.hum = loop(bb, 'lowpass', 420, 0.4, 0.22); this.air = loop(nb, 'bandpass', 2600, 0.6, 0.006); this.wind = loop(nb, 'bandpass', 700, 0.5, 0); this.skid = loop(nb, 'bandpass', 1500, 5, 0); this.road = loop(bb, 'bandpass', 180, 0.7, 0); this.rail = loop(bb, 'lowpass', 240, 0.8, 0); this.rail2 = loop(nb, 'bandpass', 3100, 2.5, 0);
     const e = this.eng = { g: C.createGain(), f: C.createBiquadFilter(), o: [] }; e.g.gain.value = 0; e.f.type = 'lowpass'; e.f.frequency.value = 500; e.f.Q.value = 1.2; const sh = C.createWaveShaper(), cv = new Float32Array(257); for (let i = 0; i < 257; i++) { const x = i / 128 - 1; cv[i] = Math.tanh(x * 2.6); } sh.curve = cv; for (const [t, m, g] of [['sawtooth', 1, .5], ['square', .5, .32], ['sawtooth', 2.01, .16], ['triangle', .25, .4]]) { const o = C.createOscillator(), a = C.createGain(); o.type = t; o.frequency.value = 40; a.gain.value = g; o.connect(a).connect(sh); o.start(); e.o.push([o, m]); } sh.connect(e.f).connect(e.g).connect(M);
-    this.sir = new Sirens(C, M);
+    this.sir = new Sirens(C, M); this.clips = {}; for (const k in CLIPS) fetch(CLIPS[k]).then(r => r.arrayBuffer()).then(b => C.decodeAudioData(b)).then(b => { this.clips[k] = b; }).catch(() => {});
     const h = this.hornN = { g: C.createGain(), a: C.createOscillator(), b: C.createOscillator() }; h.g.gain.value = 0; h.a.type = h.b.type = 'sawtooth'; const hf = C.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = 1300; hf.Q.value = 0.8; h.a.connect(hf); h.b.connect(hf); hf.connect(h.g).connect(M); h.a.start(); h.b.start();
     const ev = this.ev = { g: C.createGain(), a: C.createOscillator(), b: C.createOscillator() }; ev.g.gain.value = 0; ev.a.type = 'sine'; ev.b.type = 'triangle'; ev.a.connect(ev.g); ev.b.connect(ev.g); ev.g.connect(M); ev.a.start(); ev.b.start(); // the thin whine of a hub motor
     this.rad = C.createGain(); this.rad.gain.value = 0; const rf = C.createBiquadFilter(); rf.type = 'highpass'; rf.frequency.value = 160; this.rad.connect(rf).connect(M);
   }
+  // plays a clip once and returns its length, or 0 when there is none or one is still going
+  clip(k, g = 0.7) { const C = this.ctx, b = this.clips?.[k]; if (!b || this.playing) return 0; const s = this.playing = C.createBufferSource(), a = C.createGain(); a.gain.value = g; s.buffer = b; s.connect(a).connect(this.master); s.onended = () => { this.playing = null; }; s.start(); return b.duration; }
+  hush() { if (this.playing) try { this.playing.stop(); } catch { /* it had ended */ } }
   set(p, v, t = 0.06) { p.setTargetAtTime(v, this.ctx.currentTime, t); }
   mute(m) { if (this.ctx) this.set(this.master.gain, m ? 0 : this.vol, 0.05); }
   burst({ t = 0.2, f = 800, Q = 1, g = 0.3, type = 'bandpass', to = f, buf = this.noise }) { if (!this.ctx) return; const C = this.ctx, n = C.currentTime, s = C.createBufferSource(), fl = C.createBiquadFilter(), a = C.createGain(); s.buffer = buf; s.loop = true; fl.type = type; fl.Q.value = Q; fl.frequency.setValueAtTime(f, n); fl.frequency.exponentialRampToValueAtTime(Math.max(30, to), n + t); a.gain.setValueAtTime(g, n); a.gain.exponentialRampToValueAtTime(0.0008, n + t); s.connect(fl).connect(a).connect(this.master); s.start(n, Math.random()); s.stop(n + t + 0.02); }
@@ -32,7 +37,8 @@ export class Audio {
   block() { this.burst({ t: 0.07, f: 620, to: 200, Q: 0.9, g: 0.55 }); this.tone(170, 0.07, 0.16, 'triangle', 95); }
   parry() { this.burst({ t: 0.03, f: 3400, to: 1500, Q: 1.4, g: 0.7 }); this.tone(820, 0.13, 0.16, 'triangle', 610); this.tone(1240, 0.09, 0.07, 'triangle', 980); }
   // guns, all made from noise: a hard crack, a thump under it and the street answering. d: metres away
-  shot(kind, d = 0) { const b = kind === 'katta' ? 1.35 : 1, k = b / (1 + d * 0.035), far = clamp(1 - d / 90, 0.15, 1); this.burst({ t: 0.045, f: 4200 * far, to: 900, Q: 0.4, g: 1.5 * k }); this.burst({ t: 0.16 * b, f: 520 / b, to: 60, type: 'lowpass', g: 1.7 * k }); this.tone(150 / b, 0.11, 0.5 * k, 'sine', 45); this.burst({ t: 0.75, f: 1300 * far, to: 180, Q: 0.35, g: 0.20 * k }); this.burst({ t: 1.5, f: 420, to: 90, type: 'lowpass', g: 0.14 * k }); }
+  shot(kind, d = 0) { const b = kind === 'katta' ? 1.35 : kind === 'rifle' ? 1.75 : 1, k = b / (1 + d * 0.035), far = clamp(1 - d / 90, 0.15, 1); this.burst({ t: 0.045, f: 4200 * far, to: 900, Q: 0.4, g: 1.5 * k }); this.burst({ t: 0.16 * b, f: 520 / b, to: 60, type: 'lowpass', g: 1.7 * k }); this.tone(150 / b, 0.11, 0.5 * k, 'sine', 45); this.burst({ t: 0.75, f: 1300 * far, to: 180, Q: 0.35, g: 0.20 * k }); this.burst({ t: 1.5, f: 420, to: 90, type: 'lowpass', g: 0.14 * k }); }
+  bolt() { this.burst({ t: 0.05, f: 2100, to: 1100, Q: 1.8, g: 0.34 }); this.tone(760, 0.03, 0.05, 'square', 560, 0.02); setTimeout(() => { this.burst({ t: 0.06, f: 1500, to: 2500, Q: 1.8, g: 0.36 }); this.tone(1180, 0.03, 0.06, 'square', 820, 0.03); }, 190); }
   click() { this.burst({ t: 0.018, f: 3600, to: 2200, Q: 2.2, g: 0.42 }); this.tone(1700, 0.02, 0.05, 'square', 1100); }
   rack() { this.burst({ t: 0.05, f: 2600, to: 1500, Q: 1.6, g: 0.36 }); this.tone(980, 0.03, 0.04, 'square', 760, 0.09); this.tone(1420, 0.03, 0.06, 'square', 900, 0.12); }
   reload(t) { this.click(); this.tone(620, 0.04, 0.06, 'square', 420, t * 0.4); this.tone(480, 0.05, 0.08, 'square', 300, t * 0.62); }

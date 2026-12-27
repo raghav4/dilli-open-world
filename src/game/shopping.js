@@ -2,6 +2,7 @@ import { ITEMS, category } from './catalog.js';
 import { rupees } from './hud.js';
 import { rgb } from '../entities/human.js';
 import { HALF, DEPTH, COUNTER, local } from '../world/shopPlan.js';
+import { SLOTS } from '../entities/weapons.js';
 
 // Only stable catalogue keys and counts go into the saved game.
 export class Bag {
@@ -134,7 +135,7 @@ export class Shopping {
     if (item.arms) { // out of the trunk: weapons are kept apart from the bag
       const no = this.G.dealer.sell(item);
       if (no) { audio.bad(); this.panel.querySelector('.receipt').textContent = no; return; }
-      audio.coin(); this.G.save(); this.render(item.rounds ? 'Rounds counted out' : 'Yours. Close the lid and keep it hidden');
+      audio.coin(); this.G.save(); this.render(item.rounds && item.id !== item.arms ? 'Rounds counted out' : `Yours. Close this and press ${SLOTS.indexOf(item.arms) + 1} to take it out`);
       return;
     }
     const owned = bag.stock.has(item.id);

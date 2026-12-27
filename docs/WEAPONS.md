@@ -1,14 +1,17 @@
 # Weapons
 
-**Step 1 is built** (27 December 2026): changing weapons, aiming, the cricket bat, folding knife, katta and 9 mm pistol, people running from shots, and police who shoot from three stars. Steps 2 and 3 are still a plan and wait for the owner's yes.
+**Step 1 is built** (27 December 2026): changing weapons, aiming, the cricket bat, folding knife, katta and 9 mm pistol, people running from shots, and police who shoot from three stars. The hand grenade and two scoped rifles (Kar98, M24) are built too, as the owner asked for them. The rest of steps 2 and 3 is still a plan and waits for the owner's yes.
 
 ## How to get and use them
 
 - **Billu's trunk** is on Middle Circle beside M Block. **Branch no. 2**, run by his brother Tillu, is on the Central Park footpath about 12 m from where a new game starts. Both have a painted board and a red badge with a pistol on the maps. Cash only, and no sale while the police are after you.
 - Cameras cover the starting place, so a gun drawn there brings one star. The seller warns you when you buy one.
-- Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. The knife was cut from ₹600 to ₹200 by the owner, and a new game now starts with ₹5,000. You can carry 36 and 117.
-- `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol. The mouse wheel works too, and `0` puts the weapon away.
-- Hold right click to aim, click to fire, `R` to reload.
+- Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. The knife was cut from ₹600 to ₹200 by the owner, and a new game now starts with ₹10,00,000. You can carry 36 and 117.
+- **`Tab` takes out the next weapon.** `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol, `7` hand grenade, `8` Kar98, `9` M24. The mouse wheel works too, and `0` puts the weapon away. A bar at the bottom right shows what you have, the rounds left and the keys for the one in your hand.
+- Hold right click to aim, click to fire. **Guns reload by themselves**, at once when empty and to the full after 2.2 quiet seconds; `R` does it sooner.
+- **Rifles:** hold right click to look through the scope, turn the wheel to zoom, click to fire. The aim is not helped: what the cross is on is what you hit.
+- **Grenade:** hold right click to see where it lands, click to throw. It goes off after 3 seconds. Within 30 m of a place of worship it does not go off at all.
+- **Kick:** click beside somebody who is lying on the ground, with fists, a stick, the bat or the knife in hand.
 - An arrest takes the katta, the pistol and all rounds. The hospital leaves you fists and the bat.
 
 Code: `src/entities/weapons.js` (numbers and rules), `src/game/dealer.js` (Billu), `src/entities/police.js` (`shoot`). What was measured is in [FINDINGS.md](FINDINGS.md), section 22.
@@ -22,7 +25,7 @@ These are already in the game (`src/main.js`, `src/entities/`).
 | You | 100 |
 | Passer-by | 60 |
 | Gang member | 34 or 55 |
-| Police officer | 90 |
+| Police officer | 60 |
 | Pappu Crane | 200 |
 | Ordinary car | 100 |
 | Thar, Defender | 100, but they take only 48% and 18% of the damage |
@@ -31,7 +34,7 @@ These are already in the game (`src/main.js`, `src/entities/`).
 |---|---|
 | Punch | 14 to a gang member, 17 to others |
 | Stick | 24 to a gang member, 26 to others |
-| Police lathi, on you | 7, or 11 from three stars |
+| Police lathi, on you | 4.2, or 6.6 from three stars |
 | Car explosion | up to 110 on you and 90 on others, falling to nothing by about 9 m |
 
 ## The weapons
@@ -56,18 +59,27 @@ Damage is for one hit on the body. A pistol or rifle shot to the head counts dou
 | 9 mm pistol | 25 | 3 | 13 | 45 m | 3 / 4 / 20 | ₹6,000 |
 | Double-barrel shotgun | 120 up close, 40 at 12 m, 0 at 30 m | 2, then 2.5 s to reload | 2 | 12 m | 1 / 1 / 4 | ₹9,000 |
 | 9 mm carbine | 16 | 10 | 30 | 50 m | 4 / 6 / 34 | ₹15,000 |
-| Old bolt-action rifle | 85 | 0.7 | 10 | 150 m | 1 / 2 / 6 | ₹14,000 |
+| Kar98 (built) | 85 | 0.8 | 5 | 150 m, zoom 2 to 6 | 1 / 1 / 7 | ₹14,000, 5 rounds ₹500 |
+| M24 (built) | 120 | 0.95 | 5 | 260 m, zoom 3 to 10 | 1 / 1 / 4 | ₹25,000, 5 rounds ₹700 |
 | Assault rifle | 32 | 8 | 20 | 110 m | 2 / 3 / 15 | from four stars, off the police |
 
 ### Thrown and Diwali
 
 | Weapon | Damage | Reach | What it does | Price |
 |---|---|---|---|---|
+| Hand grenade (built) | 130 in the middle, nothing at the edge | 8 m | Goes off after 3 s. People, vehicles, street furniture and you | ₹1,000 |
 | Sutli bomb | 35 | 3 m | Loud. Everybody within 40 m runs, and police go and look: good for getting away | ₹150 for 5 |
 | Diwali rocket | 50 | 2.5 m | Flies wobbly, sets a car's paint alight | ₹300 for 3 |
 | Petrol bomb | 15 a second | 3 m circle for 6 s | Burns; 18 a second to a car, so an ordinary one is wrecked just before the fire goes out | ₹400 |
 
 A Defender takes 18% of all this: about 112 pistol shots.
+
+## Changes the owner asked for on 27 December 2026
+
+- **Police at 60%.** One number, `POLICE = 0.6` in `src/entities/weapons.js`, sets their health, what their lathis, bullets and cars do to you, and how fast they arrest you. The "police" hits in the tables above were worked out for 90 health, so they now need fewer.
+- **Money.** Everybody who dies leaves ₹4,000 to ₹8,000 in notes on the ground. Walk over it. It is gone after two minutes.
+- **Blood** spreads slowly from under somebody who is down, dries and fades.
+- **Auto-rickshaw men** (`src/game/autowale.js`): as soon as police who are after you come within 55 m, the men of every auto within 45 m get out and go for them, up to 14 at a time, and autos that drive up later join in. Three in five carry a gun (pistol 21 a shot, katta 34), one in five a knife (30), one in five fights with his hands (14). Officers shoot back, or use the lathi on somebody with bare hands. Each man has 60 health and can be killed. Nobody shoots through you, a friend or a passer-by, or into a hand-to-hand fight. When the police are gone they get back in; the next call can come 6 seconds later. Never in a mission, and never within 45 m of a place of worship or a memorial or 25 m of a government gate.
 
 ## Against you
 

@@ -30,7 +30,9 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Go shopping** — 20 shops you can walk into for food, books and clothes.
 - **Stay out of trouble** — 155 CCTV cameras are watching. Police know where you are when you pass one, so lose them on the streets that have none.
 - **Find your way** — Press `M`, pick a place, and follow live directions: which way to turn, how far off it is, and on to which street.
-- **Watch your back** — Billu and his brother Tillu sell a cricket bat, a knife, a katta and a pistol out of tin trunks in Connaught Place. From three stars the police shoot back.
+- **Watch your back** — Billu and his brother Tillu sell a cricket bat, a knife, a katta, a pistol, hand grenades and two scoped rifles out of tin trunks in Connaught Place. From three stars the police shoot back.
+- **Have friends** — When the police come for you, the men of every auto-rickshaw nearby jump out and take them on.
+- **Expect the unexpected** — Street fights, phone snatchers, bike racers and drivers who stop to argue. Switch them off in the pause menu if you like it quiet.
 - **Break things** — Street lights, benches and hawkers' carts all give way eventually.
 
 ## 📸 Sights
@@ -65,10 +67,12 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 | `Shift` | Run |
 | `Space` | Jump, climb or handbrake |
 | `X` | Crouch, or duck down in a vehicle, to hide |
-| `Click` | Punch, swing or fire |
-| `Right click` or `K` | Block, or aim a gun. Time a block well and he stumbles |
-| `1` to `6`, or the mouse wheel | Fists, stick, bat, knife, katta, pistol. `0` puts it away |
-| `R` | Reload |
+| `Click` | Punch, swing or fire. Beside somebody on the ground, kick |
+| `Right click` or `K` | Block, aim a gun or a throw, or look through a scope. Time a block well and he stumbles |
+| `Mouse wheel` | Next weapon, or zoom while you look through a scope |
+| `Tab` | Next weapon |
+| `1` to `9` | Fists, stick, bat, knife, katta, pistol, grenade, Kar98, M24. `0` puts it away |
+| `R` | Reload early. Guns also reload by themselves |
 | `H` | Horn (essential) |
 | `G` | Siren, in a police vehicle |
 | `L` | Leave a pump without paying |

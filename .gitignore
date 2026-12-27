@@ -5,3 +5,5 @@ pipeline/raw/*.svg
 assets-src
 .claude
 .DS_Store
+# sounds for this computer only: clips from films and TV are not ours to publish
+src/sounds/local

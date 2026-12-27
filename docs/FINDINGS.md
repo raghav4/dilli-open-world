@@ -443,3 +443,21 @@ Code: `src/game/directions.js`; the way itself comes from `route` in `src/entiti
 - **Fixed while testing.** A new route was worked out every 1.2 seconds, so on big roundabouts it changed its mind and said "Turn around". It now keeps its route while you are within 20 m of it (26 m on foot).
 - **One-way streets** are kept to in a vehicle, unless that is more than 1.7 times as long plus 150 m.
 - **Limits.** On foot the line can cross a hedge or a railing: walk round it or jump. Some lanes have no name on the map, so the panel gives only the side.
+
+## 24. Rifles, grenades, blood, street events and the auto men (27 December 2026)
+
+Code: `src/entities/weapons.js`, `src/game/grenades.js`, `src/game/aftermath.js`, `src/game/wild.js`, `src/game/autowale.js`. All of it was run by script and looked at in pictures; none of it has been played by hand by whoever wrote this.
+
+- **Scope.** M24 at 4.5 times: somebody 110 m away went down with one shot. The scope shows the zoom and the distance. Both rifles and their rounds cost what the list says (₹40,900 for the pair and 15 rounds).
+- **Grenade.** Thrown about 15 m, went off 2.75 s after leaving the hand. In the middle of five people it killed three and left two with 7 and 9 health. Beside Prachin Hanuman Mandir it did not go off.
+- **Reloading.** An empty pistol reloads itself; a half-full one is topped up after 2.2 quiet seconds.
+- **Money.** ₹4,000 to ₹6,000 in the drops seen; walking over it adds it.
+- **Kick.** 15 a kick, the person curls up and stays down about 1.3 s longer. Seven kicks from full health to dead. A body only shifts a little.
+- **Blood.** In the sun it first looked pink, because the white shine of the sun lay over a dark red. Now the shine itself is red and dull.
+- **Police at 60%.** 60 health; one bullet costs you 7.5.
+- **Lights.** A car you duck down in goes dark: headlights, halo, brake lights and engine sound. They come back when you sit up or drive.
+- **Street events.** Each of the six was started and ran to its end by itself in 11 to 39 seconds; three in five minutes of standing still. The racers peaked at 68 km/h. The hothead cost 30 health at most and gives up when you walk away. Stopping the thief paid ₹1,800. None started during a chase.
+- **Auto men.** Tried at four auto stands with two and three stars. They come out when the first police car is 50 to 53 m away, 12 to 17 men in each fight. Of 58 men, 35 had a gun (60%), 12 a knife and 11 their hands. Nine of them were killed. Standing still you can still be arrested (once in the four). After you get away all of them were back in their autos in 11 s with no weapon left out. None came out at the Hanuman Mandir, at Bangla Sahib or during a mission. Hurt one of them and only he runs off. A game step with 10 of them fighting takes 3.5 ms against 2.8 without.
+- **Found while testing.** The list of parked autos could name one twice, which stopped the game. Fixed. The second kick missed because the first had pushed the person out of reach; the player now steps in.
+- **Random play.** Ten game minutes of random keys with every weapon: no errors. The auto men came out 7 times, one street event got a chance to start, and no passer-by was left holding a gun.
+- **Speed.** The same as before on the M5 at rush hour: a game step 2.3 ms against 2.2, a frame 12.5 ms against 14.1. All the new parts together take about 0.01 ms a step while nothing is going on.

@@ -154,5 +154,9 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - **3D graphics switched off.** The game says how to turn them on and offers Try again, where it used to stop with an error. Checked in Chrome only, not in Firefox or Safari
 - **Weapons, step 1.** Cricket bat, folding knife, katta and 9 mm pistol, bought from Billu's trunk on Middle Circle. Aiming, reloading, bullet holes, broken windows and flat tyres. Police shoot from three stars. Rules in [WEAPONS.md](WEAPONS.md), measurements in [FINDINGS.md](FINDINGS.md), section 22
 - Not checked: any of the new sounds by ear, how aiming feels by hand, a real Intel Mac, Firefox or Safari. You cannot fire from a vehicle yet
+- **More weapons:** hand grenade, Kar98 and M24 with a zoom scope, `Tab` for the next weapon, reloading by itself, a bar with the keys, a kick for somebody on the ground. Police are at 60% strength. The dead leave ₹4,000 to ₹8,000 and blood that spreads. See [FINDINGS.md](FINDINGS.md), section 24. Not checked: how the scope and the throw feel by hand
+- **Street events** now and then (a fight, a snatcher, a hothead, bike racers, a quarrel between drivers, a happy man), with an off switch in the pause menu
+- **Auto-rickshaw men** from every auto nearby attack the police as soon as they come for you: 60% with guns, the others with knives or bare hands
+- **A clip when police come close** plays only on the computer that has it in `src/sounds/local`; it is a TV clip, so it is not in the repository or the live game
 - **Live directions** to any place on the map, with a new "Where to?" list: weapons, nearest petrol and CNG, sights, shops. See [FINDINGS.md](FINDINGS.md), section 23. Not checked: following them by hand on a long drive
-- A new game starts with ₹5,000, a second weapons seller stands about 12 m from the start, and the knife costs ₹200
+- A new game starts with ₹10,00,000 (`PURSE` in `src/main.js`; it was ₹5,000), and a game saved before this gets the same sum added once; a second weapons seller stands about 12 m from the start, and the knife costs ₹200

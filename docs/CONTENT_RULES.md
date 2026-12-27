@@ -41,15 +41,23 @@ If you add a new way to move, hurt or damage, check it against `world.holy.peace
 
 1. **No sword, kirpan, trishul or any other weapon with a religious meaning,** for anyone.
 2. **No weapon works** near a place of worship, India Gate or the War Memorial, in the Metro, or inside a shop. A gun shown at a government gate brings the guards.
-3. **Only police in uniform carry a gun** besides you. Passers-by never do.
-4. **No brand names,** and no real shop sells them. Billu and his trunk are invented.
-5. **Little blood,** no lost limbs, no torture.
+3. **Only police in uniform carry a gun** besides you, and the auto-rickshaw men who come to your help against the police (asked for by the owner). Passers-by never do.
+4. **No real shop sells them.** Billu and his trunk are invented. The two rifles carry their common names, Kar98 and M24, and no maker's name or mark.
+5. **Blood on the ground is allowed** (asked for by the owner), but no lost limbs, no open wounds and no torture. None at a place of worship or a memorial, where nobody can be hurt anyway.
 
 ## People
 
 - No joke, insult, voice line or behaviour based on religion, caste, region, language, skin colour, gender or disability.
-- Dress never decides how somebody behaves in the game.
+- Dress never decides how somebody behaves in the game. One exception, to protect: nobody in a turban, skull cap or other head covering is cast as the thief, the brawler or the hothead in a street event (`men()` in `src/game/wild.js`).
 - Street slang stays mild, and is never used near a place of worship.
+
+## Street events
+
+Fights, a phone snatcher, a hothead, bike racers, two quarrelling drivers and a happy man (`src/game/wild.js`). One at a time, a minute or more apart, nobody dies of them, and none during a mission or a chase, within 45 m of a place of worship or a memorial, or within 30 m of a government gate. The pause menu can switch them off.
+
+## Sounds
+
+- Clips from films and TV are not ours. They stay in `src/sounds/local`, which git ignores, and never go to GitHub or the live site.
 
 ## Real names
 

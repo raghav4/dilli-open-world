@@ -8,6 +8,7 @@ export class CameraRig {
   kick(k) { this.shake = Math.min(1, this.shake + k); }
   // t: { x,y,z,h, veh, speed }
   update(dt, t, inp, sens = 0.0024) {
+    if (this.scoped) sens /= this.scoped * 0.9; // the hand moves less the closer you look
     const v = t.veh || (t.st === 'lift' ? t.lift : null) || t.train; this.yaw = wrap(this.yaw - inp.mx * sens); this.pitch = clamp(this.pitch + inp.my * sens, -0.55, 1.25); this.idle = inp.mx || inp.my ? 0 : this.idle + dt; const M = [0.74, 1, 1.55][this.mode]; let dist, hy, fx = t.x, fz = t.z, fy = t.y;
     if (v) { const L = v.T.L, sp = v.fwd; dist = (3.4 + L * 0.72) * M * (1 + clamp(Math.abs(sp) / 60) * 0.18); hy = v.T.H * 0.72 + 0.55; if (this.idle > 0.7 && Math.abs(sp) > 1.2) { const back = sp < -1.2 && inp.back; const want = back ? v.h + Math.PI : Math.atan2(v.vx * 0.5 + Math.sin(v.h) * Math.abs(sp), v.vz * 0.5 + Math.cos(v.h) * Math.abs(sp)); this.yaw = dampAngle(this.yaw, want, lerp(1.4, 4.2, clamp(Math.abs(sp) / 16)), dt); this.pitch = damp(this.pitch, 0.17, 1.6, dt); } this.fov = damp(this.fov, 60 + clamp(Math.abs(sp) / 40) * 16, 3, dt); }
     else { dist = 3.5 * M; hy = this.hy = damp(this.hy ?? 1.56, t.low ? 1.02 : 1.56, 7, dt); this.fov = damp(this.fov, 60 + (t.speed > 4 ? 4 : 0), 4, dt); }
@@ -25,6 +26,8 @@ export class CameraRig {
     if (t.train && this.mode === 0) { const T = t.train, a = Math.sin(T.h), b = Math.cos(T.h), y = T.y + 2.95; cam.position.set(T.x + a * 9.95, y + Math.sin(n * 0.9) * Math.min(0.012, T.speed * 0.0006), T.z + b * 9.95); cam.lookAt(cam.position.x + Math.sin(this.yaw) * 6, y - Math.sin(this.pitch - 0.1) * 6, cam.position.z + Math.cos(this.yaw) * 6); }
     // aiming: over the right shoulder, looking straight down the line of sight (Weapons.eye and dir use the same numbers)
     this.aim = damp(this.aim || 0, !v && t.sight ? 1 : 0, 13, dt); if (this.aim > 0.01) { const A = this.aim, up = 0.12 - this.pitch, a = Math.cos(up), X = Math.sin(this.yaw) * a, Y = Math.sin(up), Z = Math.cos(this.yaw) * a, ox = t.x - c * 0.62, oz = t.z + s * 0.62, oy = this.fy + (t.low ? 1.18 : 1.60), h = Math.hypot(X, Z) || 1e-4, D = clamp(this.world.ray(ox, oz, -X / h, -Z / h, 2.1 * h, oy, -Y / h) / h - 0.3, 0.2, 1.8); _d.set(0, 0, -1).applyQuaternion(cam.quaternion); _e.set(ox - X * D + Math.sin(n * 1.7) * q, Math.max(this.fy + 0.3, oy - Y * D) + Math.sin(n * 2.3) * q, oz - Z * D); cam.position.lerp(_e, A); _d.lerp(_f.set(X, Y, Z), A).normalize(); cam.lookAt(_e.copy(cam.position).add(_d)); }
-    const fov = this.fov - 14 * this.aim; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    // through a telescope: the eye itself, and nothing of yourself in the picture
+    this.scoped = t.scope && !v && this.aim > 0.8 ? damp(this.scoped || t.scope * 0.7, t.scope, 14, dt) : 0; if (this.scoped) { const up = 0.12 - this.pitch, a = Math.cos(up); cam.position.set(t.x, this.fy + (t.low ? 1.18 : 1.60) + Math.sin(n * 2.3) * q * 0.2, t.z); cam.lookAt(_e.set(cam.position.x + Math.sin(this.yaw) * a, cam.position.y + Math.sin(up), cam.position.z + Math.cos(this.yaw) * a)); }
+    const fov = this.scoped ? Math.atan(0.5774 / this.scoped) * 114.592 : this.fov - 14 * this.aim; if (Math.abs(cam.fov - fov) > 0.02) { cam.fov = fov; cam.updateProjectionMatrix(); }
   }
 }
