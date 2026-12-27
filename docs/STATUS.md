@@ -154,3 +154,5 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - **3D graphics switched off.** The game says how to turn them on and offers Try again, where it used to stop with an error. Checked in Chrome only, not in Firefox or Safari
 - **Weapons, step 1.** Cricket bat, folding knife, katta and 9 mm pistol, bought from Billu's trunk on Middle Circle. Aiming, reloading, bullet holes, broken windows and flat tyres. Police shoot from three stars. Rules in [WEAPONS.md](WEAPONS.md), measurements in [FINDINGS.md](FINDINGS.md), section 22
 - Not checked: any of the new sounds by ear, how aiming feels by hand, a real Intel Mac, Firefox or Safari. You cannot fire from a vehicle yet
+- **Live directions** to any place on the map, with a new "Where to?" list: weapons, nearest petrol and CNG, sights, shops. See [FINDINGS.md](FINDINGS.md), section 23. Not checked: following them by hand on a long drive
+- A new game starts with ₹5,000, a second weapons seller stands about 12 m from the start, and the knife costs ₹200

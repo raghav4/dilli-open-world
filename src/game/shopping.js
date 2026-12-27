@@ -175,7 +175,7 @@ export class Shopping {
     const scroll = this.panel.querySelector('.goods')?.scrollTop || 0;
     this.panel.innerHTML = `<section class="ticket">
       <header style="--shop:${shop?.color || '#234239'}"><button data-close aria-label="Close">×</button>
-      <small>${shop ? (shop.kind === 'arms' ? 'MIDDLE CIRCLE' : 'CONNAUGHT PLACE') + '  /  ' + category(shop).toUpperCase() : 'DILLI  /  INVENTORY'}</small>
+      <small>${shop ? (shop.kind === 'arms' ? (this.G.seller === 'Tillu' ? 'CENTRAL PARK' : 'MIDDLE CIRCLE') : 'CONNAUGHT PLACE') + '  /  ' + category(shop).toUpperCase() : 'DILLI  /  INVENTORY'}</small>
       <h2>${title}</h2></header>
       <div class="balance"><span>Health  <b>${Math.ceil(p.hp)} / 100</b></span><b>${rupees(p.money)}</b></div>
       <div class="goods">${rows.map((i,j) => {

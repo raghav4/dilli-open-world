@@ -4,8 +4,9 @@
 
 ## How to get and use them
 
-- **Billu's trunk** is on Middle Circle beside M Block, the grey-blue square on the map. Cash only, and he does not sell while the police are after you.
-- Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. You can carry 36 and 117.
+- **Billu's trunk** is on Middle Circle beside M Block. **Branch no. 2**, run by his brother Tillu, is on the Central Park footpath about 12 m from where a new game starts. Both have a painted board and a red badge with a pistol on the maps. Cash only, and no sale while the police are after you.
+- Cameras cover the starting place, so a gun drawn there brings one star. The seller warns you when you buy one.
+- Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. The knife was cut from ₹600 to ₹200 by the owner, and a new game now starts with ₹5,000. You can carry 36 and 117.
 - `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol. The mouse wheel works too, and `0` puts the weapon away.
 - Hold right click to aim, click to fire, `R` to reload.
 - An arrest takes the katta, the pistol and all rounds. The hospital leaves you fists and the bat.
@@ -45,7 +46,7 @@ Damage is for one hit on the body. A pistol or rifle shot to the head counts dou
 | Stick (in the game) | 26 | medium | 3 / 4 / no | picked up |
 | Cricket bat | 32 | slow, knocks people back | 2 / 3 / 25 | ₹900 |
 | Spanner | 36 | medium | 2 / 3 / 17 | taken from gang members |
-| Folding knife | 40 | fast, short reach, silent | 2 / 3 / no | ₹600 |
+| Folding knife | 40 | fast, short reach, silent | 2 / 3 / no | ₹200 |
 
 ### Guns
 

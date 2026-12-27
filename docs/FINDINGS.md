@@ -431,3 +431,15 @@ Rules and numbers: [WEAPONS.md](WEAPONS.md). Everything below was measured in th
 - A weapon key pressed in the middle of a swing was ignored. It now happens after the swing.
 - One flick on a trackpad ran through every weapon. It now moves one at a time.
 - Added as a lock, not a repair: only somebody in police uniform can draw a gun. In ten simulated minutes of random play no passer-by ever held one.
+
+## 23. Live directions (27 December 2026)
+
+Code: `src/game/directions.js`; the way itself comes from `route` in `src/entities/traffic.js`.
+
+- **Why.** The owner could not find Billu: his mark was a grey-blue square on a grey map, he was not in the place list, and the first phone call of the story replaced whatever place you had picked. All three are fixed.
+- **What it shows.** An arrow, the distance to the next turn, the street it leads on to, the place and the distance left. It works for your own waypoint and for story goals, on foot and in a vehicle, and hides during races, scenes and in the Metro.
+- **Turns** are read from the line: a change of direction of more than 34° within about 26 m, at a junction of three or more roads. A bend with nowhere else to go is not announced.
+- **Checked.** 59 trips between places, 216 turns: every one says the side the line really goes. A drive from the Inner Circle to India Gate gives 14 instructions in order and ends with "You have arrived". Working out a route takes about 1 ms.
+- **Fixed while testing.** A new route was worked out every 1.2 seconds, so on big roundabouts it changed its mind and said "Turn around". It now keeps its route while you are within 20 m of it (26 m on foot).
+- **One-way streets** are kept to in a vehicle, unless that is more than 1.7 times as long plus 150 m.
+- **Limits.** On foot the line can cross a hedge or a railing: walk round it or jump. Some lanes have no name on the map, so the panel gives only the side.

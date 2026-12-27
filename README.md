@@ -29,7 +29,8 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Make a living** — Play the jobs again for money, or take an auto out on duty.
 - **Go shopping** — 20 shops you can walk into for food, books and clothes.
 - **Stay out of trouble** — 155 CCTV cameras are watching. Police know where you are when you pass one, so lose them on the streets that have none.
-- **Watch your back** — Billu sells a cricket bat, a knife, a katta and a pistol out of a tin trunk on Middle Circle. From three stars the police shoot back.
+- **Find your way** — Press `M`, pick a place, and follow live directions: which way to turn, how far off it is, and on to which street.
+- **Watch your back** — Billu and his brother Tillu sell a cricket bat, a knife, a katta and a pistol out of tin trunks in Connaught Place. From three stars the police shoot back.
 - **Break things** — Street lights, benches and hawkers' carts all give way eventually.
 
 ## 📸 Sights
@@ -71,7 +72,7 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 | `H` | Horn (essential) |
 | `G` | Siren, in a police vehicle |
 | `L` | Leave a pump without paying |
-| `M` | Open map |
+| `M` | Map and directions |
 | `Esc` | Pause and view all controls |
 
 > **Pro tip:** In Delhi, the horn is a form of communication.
