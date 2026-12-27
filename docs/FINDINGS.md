@@ -461,3 +461,17 @@ Code: `src/entities/weapons.js`, `src/game/grenades.js`, `src/game/aftermath.js`
 - **Found while testing.** The list of parked autos could name one twice, which stopped the game. Fixed. The second kick missed because the first had pushed the person out of reach; the player now steps in.
 - **Random play.** Ten game minutes of random keys with every weapon: no errors. The auto men came out 7 times, one street event got a chance to start, and no passer-by was left holding a gun.
 - **Speed.** The same as before on the M5 at rush hour: a game step 2.3 ms against 2.2, a frame 12.5 ms against 14.1. All the new parts together take about 0.01 ms a step while nothing is going on.
+
+## 25. SCAR-L, stronger auto men, help while driving and zoom on a trackpad (27 December 2026)
+
+Code: `src/entities/weapons.js` (`scar`, `aims`, `MATES`), `src/entities/hats.js` (`scar`), `src/game/autowale.js`, `src/game/grenades.js`. Run by script and looked at in pictures, not played by hand.
+
+- **SCAR-L.** Ten shots in one second with the button held, reloads by itself. Bought from the trunk with a click: ₹45,000, and ₹900 for 30 rounds. Its model is our own, with no maker's marks.
+- **Aiming.** A tap on the right button or `K` puts the sight up and the next one takes it down; holding still works; running puts it down. `Z` zoomed from 4.5 to 10 times in 0.8 s and `C` back out. Two fingers on a trackpad now zoom by how far they move, where every small scroll used to count as a full step.
+- **Auto men in a fight on foot.** Five fights with three stars: 12 to 36 men came in each, 11 grenades thrown, most of them landing within about a metre of the target. 3 of 126 auto men died against 61 officers: they are 80% stronger than an officer, and there are more of them.
+- **While driving.** They were called at 44 to 46 km/h, 2 to 7 seconds after the police came near, once only after 50 seconds because no auto was about. Up to 7 autos drove at the police in one chase, and 3 to 6 police cars were stopped. Now and then no auto is near and nobody comes.
+- **Where they do not come.** None at the Hanuman Mandir or Bangla Sahib with police around. They do come during a mission now. After the police are gone everybody was back in the autos in 8 s with no weapon left out.
+- **You are not blamed** for what they do: no crime was counted for any of their grenades.
+- **Found while testing.** Going down into the Metro while crouching, just as an officer fired, stopped the game. Fixed (`cover` in `player.js`).
+- **Random play.** Twelve game minutes of random keys with police and every weapon: no errors after that fix. A game step with 14 of them fighting takes 1.29 ms against 1.25 without.
+- **Sound on the live site.** Checked with a real click on Play: the sound runs and something is heard. Browsers keep a page silent until the first click or key.

@@ -10,7 +10,8 @@ import { WEAPONS } from '../entities/weapons.js';
 const arm = (id, price, note) => ({ id, name: WEAPONS[id].name, price, note, arms: id }), rounds = (id, n, price, name) => ({ id: id + '-rounds', name, price, note: `${n} rounds`, arms: id, rounds: n });
 export const TRUNK = { id: 'billu', name: 'Billu’s trunk', color: '#33485c', kind: 'arms', items: [
   arm('bat', 900, 'Slow and heavy. Knocks people back, dents cars'), arm('knife', 200, 'Quick, short reach, makes no noise'), arm('katta', 1500, 'One shot, slow to load, fails now and then'), rounds('katta', 6, 180, 'Katta rounds'), arm('pistol', 6000, '13 shots. Twice as bad to the head'), rounds('pistol', 13, 400, '9 mm magazine'), { ...arm('grenade', 1000, 'Goes off after 3 seconds. Keep well back'), rounds: 1 },
-  arm('kar98', 14000, 'Old bolt-action rifle. Its scope zooms 2 to 6 times'), rounds('kar98', 5, 500, 'Kar98 rounds'), arm('m24', 25000, 'Sniper rifle. Zooms 3 to 10 times, one shot is enough'), rounds('m24', 5, 700, 'M24 rounds')] };
+  arm('kar98', 14000, 'Old bolt-action rifle. Its scope zooms 2 to 6 times'), rounds('kar98', 5, 500, 'Kar98 rounds'), arm('m24', 25000, 'Sniper rifle. Zooms 3 to 10 times, one shot is enough'), rounds('m24', 5, 700, 'M24 rounds'),
+  arm('scar', 45000, 'Machine gun. Hold the button and it keeps firing'), rounds('scar', 30, 900, 'SCAR-L magazine')] };
 
 // his board, painted by hand: the name twice, and the line every small shop in India has, cash today and credit tomorrow
 function board(last) {

@@ -1,16 +1,18 @@
 # Weapons
 
-**Step 1 is built** (27 December 2026): changing weapons, aiming, the cricket bat, folding knife, katta and 9 mm pistol, people running from shots, and police who shoot from three stars. The hand grenade and two scoped rifles (Kar98, M24) are built too, as the owner asked for them. The rest of steps 2 and 3 is still a plan and waits for the owner's yes.
+**Step 1 is built** (27 December 2026): changing weapons, aiming, the cricket bat, folding knife, katta and 9 mm pistol, people running from shots, and police who shoot from three stars. The hand grenade, two scoped rifles (Kar98, M24) and the SCAR-L are built too, as the owner asked for them. The rest of steps 2 and 3 is still a plan and waits for the owner's yes.
 
 ## How to get and use them
 
 - **Billu's trunk** is on Middle Circle beside M Block. **Branch no. 2**, run by his brother Tillu, is on the Central Park footpath about 12 m from where a new game starts. Both have a painted board and a red badge with a pistol on the maps. Cash only, and no sale while the police are after you.
 - Cameras cover the starting place, so a gun drawn there brings one star. The seller warns you when you buy one.
 - Rounds are extra: 6 for the katta ₹180, a magazine of 13 for the pistol ₹400. These two prices are our own choice. The knife was cut from ₹600 to ₹200 by the owner, and a new game now starts with ₹10,00,000. You can carry 36 and 117.
-- **`Tab` takes out the next weapon.** `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol, `7` hand grenade, `8` Kar98, `9` M24. The mouse wheel works too, and `0` puts the weapon away. A bar at the bottom right shows what you have, the rounds left and the keys for the one in your hand.
-- Hold right click to aim, click to fire. **Guns reload by themselves**, at once when empty and to the full after 2.2 quiet seconds; `R` does it sooner.
-- **Rifles:** hold right click to look through the scope, turn the wheel to zoom, click to fire. The aim is not helped: what the cross is on is what you hit.
-- **Grenade:** hold right click to see where it lands, click to throw. It goes off after 3 seconds. Within 30 m of a place of worship it does not go off at all.
+- **`Tab` takes out the next weapon.** `1` fists, `2` stick or spanner, `3` bat, `4` knife, `5` katta, `6` pistol, `7` hand grenade, `8` Kar98, `9` M24, `0` SCAR-L. The mouse wheel works too, and `1` puts the weapon away. A bar at the bottom right shows what you have, the rounds left and the keys for the one in your hand.
+- **Aiming:** tap right click (two fingers on a trackpad) or `K` to aim and tap again to stop, or hold it. Click to fire. Nobody can hold two fingers down on a MacBook and scroll as well, so a tap is enough. **Guns reload by themselves**, at once when empty and to the full after 2.2 quiet seconds; `R` does it sooner.
+- **Rifles:** aim to look through the scope. `Z` and `C` zoom in and out, so do `+` and `−`, the wheel and two fingers on a trackpad.
+- **SCAR-L:** ₹45,000, a magazine of 30 for ₹900. Hold the button and it keeps firing, ten shots a second. No scope, only a small sight.
+- **Scoped shots:** The aim is not helped: what the cross is on is what you hit.
+- **Grenade:** aim to see where it lands, click to throw. It goes off after 3 seconds. Within 30 m of a place of worship it does not go off at all.
 - **Kick:** click beside somebody who is lying on the ground, with fists, a stick, the bat or the knife in hand.
 - An arrest takes the katta, the pistol and all rounds. The hospital leaves you fists and the bat.
 
@@ -61,7 +63,7 @@ Damage is for one hit on the body. A pistol or rifle shot to the head counts dou
 | 9 mm carbine | 16 | 10 | 30 | 50 m | 4 / 6 / 34 | ₹15,000 |
 | Kar98 (built) | 85 | 0.8 | 5 | 150 m, zoom 2 to 6 | 1 / 1 / 7 | ₹14,000, 5 rounds ₹500 |
 | M24 (built) | 120 | 0.95 | 5 | 260 m, zoom 3 to 10 | 1 / 1 / 4 | ₹25,000, 5 rounds ₹700 |
-| Assault rifle | 32 | 8 | 20 | 110 m | 2 / 3 / 15 | from four stars, off the police |
+| SCAR-L (built) | 28 | 10 | 30 | 90 m | 2 / 3 / 15 | ₹45,000, 30 rounds ₹900 |
 
 ### Thrown and Diwali
 
@@ -79,7 +81,9 @@ A Defender takes 18% of all this: about 112 pistol shots.
 - **Police at 60%.** One number, `POLICE = 0.6` in `src/entities/weapons.js`, sets their health, what their lathis, bullets and cars do to you, and how fast they arrest you. The "police" hits in the tables above were worked out for 90 health, so they now need fewer.
 - **Money.** Everybody who dies leaves ₹4,000 to ₹8,000 in notes on the ground. Walk over it. It is gone after two minutes.
 - **Blood** spreads slowly from under somebody who is down, dries and fades.
-- **Auto-rickshaw men** (`src/game/autowale.js`): as soon as police who are after you come within 55 m, the men of every auto within 45 m get out and go for them, up to 14 at a time, and autos that drive up later join in. Three in five carry a gun (pistol 21 a shot, katta 34), one in five a knife (30), one in five fights with his hands (14). Officers shoot back, or use the lathi on somebody with bare hands. Each man has 60 health and can be killed. Nobody shoots through you, a friend or a passer-by, or into a hand-to-hand fight. When the police are gone they get back in; the next call can come 6 seconds later. Never in a mission, and never within 45 m of a place of worship or a memorial or 25 m of a government gate.
+- **Auto-rickshaw men** (`src/game/autowale.js`): any time police who are after you come within 55 m (95 m if you are driving), the men of every auto nearby go for them, up to 14 at a time, and autos that drive up later join in. In missions too. Out of ten men two have a SCAR-L, two have two grenades each and then a pistol, one a pistol and one a katta; two have a knife and two use their hands. They are **80% stronger than an officer** in health and in harm done (`MATES = 1.8 × POLICE`), and officers stay 40% weaker than you. Officers shoot back, or use the lathi on somebody with bare hands, and any of the men can be killed. Nobody shoots through you, a friend or a passer-by, or into a hand-to-hand fight. Never within 45 m of a place of worship or a memorial or 25 m of a government gate.
+- **While you drive**, autos in the traffic turn and drive at the police cars with the man in the back shooting. When the police car has stopped they all get out. Those at the stands shoot as you pass.
+- **Their grenades** are for police cars and officers standing together, never closer than 9 m to you on foot (13 m for a car), and one at a time. Passers-by are knocked over but not killed, you lose little if you run into one, and you are not blamed for it.
 
 ## Against you
 
@@ -102,7 +106,7 @@ One and two stars: lathis, as now. **Three stars and above:** pistols, held only
 
 Firing from vehicles is step 2 and not in the game yet.
 
-- `1` to `6` or the mouse wheel changes weapon, `0` puts it away. Right click aims with a gun (it still blocks with fists), click fires, `R` reloads on foot.
+- `2` to `9` and `0`, `Tab` or the mouse wheel change weapon, `1` puts it away. Right click aims with a gun (it still blocks with fists), click fires, `R` reloads on foot.
 - Aiming pulls softly to the nearest person, as in Vice City. From a car or bike you can fire the pistol and the carbine to the side.
 - Rounds left are shown beside your health. Hit cars show holes, broken windows and flat tyres.
 

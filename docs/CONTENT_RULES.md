@@ -41,7 +41,7 @@ If you add a new way to move, hurt or damage, check it against `world.holy.peace
 
 1. **No sword, kirpan, trishul or any other weapon with a religious meaning,** for anyone.
 2. **No weapon works** near a place of worship, India Gate or the War Memorial, in the Metro, or inside a shop. A gun shown at a government gate brings the guards.
-3. **Only police in uniform carry a gun** besides you, and the auto-rickshaw men who come to your help against the police (asked for by the owner). Passers-by never do.
+3. **Only police in uniform carry a gun** besides you, and the auto-rickshaw men who come to your help against the police (asked for by the owner; some of them have a SCAR-L or grenades). Passers-by never do. Their grenades never kill a passer-by, and like yours do nothing within 30 m of a place of worship.
 4. **No real shop sells them.** Billu and his trunk are invented. The two rifles carry their common names, Kar98 and M24, and no maker's name or mark.
 5. **Blood on the ground is allowed** (asked for by the owner), but no lost limbs, no open wounds and no torture. None at a place of worship or a memorial, where nobody can be hurt anyway.
 

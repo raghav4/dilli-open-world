@@ -1,5 +1,6 @@
 // Hand grenades: thrown, bouncing off walls and cars, and going off three seconds after they leave the hand.
-// One that lands near a place of worship or a memorial does nothing, and closed grounds cannot be thrown into at all.
+// The auto men throw them too: theirs are meant for the police, so passers-by are only knocked over, you get off lightly
+// and nobody blames you for it. One that lands near a place of worship or a memorial does nothing, and closed grounds cannot be thrown into at all.
 import * as THREE from 'three';
 import { clamp } from '../core/util.js';
 import { dent } from '../entities/damage.js';
@@ -27,14 +28,14 @@ export class Grenades {
     const now = this.list.filter(q => q.t <= 0); this.list = this.list.filter(q => q.t > 0); for (const q of now) this.blast(q);
   }
   draw(crowd) { for (const q of this.list) crowd.prop('grenade', q.x, q.y, q.z, q.h, Math.PI / 2 + q.a); }
-  blast({ x, y, z, w }) {
+  blast({ x, y, z, w, pal }) {
     const G = this.G, { world: W, fleet: F, peds, player: P, fx, audio } = G, D = Math.hypot(x - P.x, z - P.z); if (W.holy.within(x, z, 30)) { fx.dust(x, z, 3); if (D < 60) G.hud.message('It did not go off. Not here', 2.4); return; }
     fx.boom(x, z); fx.dust(x, z, 9, [0.40, 0.36, 0.30], y + 0.2); audio.crash(22, D); audio.burst({ t: 1.5, f: 210, to: 34, type: 'lowpass', g: 1.8 / (1 + D * 0.035) }); audio.burst({ t: 0.10, f: 2600, to: 400, Q: 0.5, g: 1.2 / (1 + D * 0.05) }); G.rig.kick(clamp(1.3 - D / 32)); let hurt = 0, cops = 0; const away = (q, d) => [(q.x - x) / d, (q.z - z) / d], open = q => W.sees(x, z, q.x, q.z);
     F.grid.near(x, z, 7, r => { if (F.parked.has(r) && Math.hypot(r.x - x, r.z - z) < 7 && !r.locked) (this._wake ||= []).push(r); }); for (const r of this._wake || []) if (F.parked.has(r)) F.wake(r); this._wake = null;
-    for (const v of F.live) { if (v.wreck || v.gang) continue; const dx = v.x - x, dz = v.z - z, d0 = Math.hypot(dx, dz) || 0.1; if (d0 > w.range + 4) continue; const s = Math.sin(v.h), c = Math.cos(v.h), lx = -(dx * c - dz * s), lz = -(dx * s + dz * c), d = Math.hypot(lx - clamp(lx, -v.T.W / 2, v.T.W / 2), lz - clamp(lz, -v.T.L / 2, v.T.L / 2)); if (d > w.range || !open(v)) continue; const k = 1 - d / w.range; v.sleep = 0; v.damage(w.car * k); dent(v, clamp(lx, -v.T.W / 2, v.T.W / 2), clamp(lz, -v.T.L / 2, v.T.L / 2), 12 * k); v.vx += dx / d0 * 5 * k; v.vz += dz / d0 * 5 * k; v.vp += k; if (k > 0.35) { v.shot = 15; fx.glass(v.x, v.z, 14); audio.glass(1 / (1 + D * 0.06)); } if (v.ai?.k === 'civ') v.ai.panic = 8; else if (!v.driver && v.T.doors) { v.alarm = 9; v.keep = true; } if (v === P.veh) P.hurt(45 * k, 'boom'); }
-    for (const q of [...peds.list]) { if (q.story || q.foe) continue; const d = Math.hypot(q.x - x, q.z - z) || 0.1; if (d > w.range || !open(q) || W.holy.peace(q.x, q.z)) continue; const k = 1 - d / (w.range + 1), [ax, az] = away(q, d); peds.hit(q, w.dmg * k, ax * 6.5 * k, az * 6.5 * k, 1.5 + 3 * k, null); hurt++; if (q.kind === 'cop') cops++; }
+    for (const v of F.live) { if (v.wreck || v.gang) continue; const dx = v.x - x, dz = v.z - z, d0 = Math.hypot(dx, dz) || 0.1; if (d0 > w.range + 4) continue; const s = Math.sin(v.h), c = Math.cos(v.h), lx = -(dx * c - dz * s), lz = -(dx * s + dz * c), d = Math.hypot(lx - clamp(lx, -v.T.W / 2, v.T.W / 2), lz - clamp(lz, -v.T.L / 2, v.T.L / 2)); if (d > w.range || !open(v)) continue; const k = 1 - d / w.range, ours = pal && v.type !== 'police' ? 0.12 : 1; v.sleep = 0; v.damage(w.car * k * ours); dent(v, clamp(lx, -v.T.W / 2, v.T.W / 2), clamp(lz, -v.T.L / 2, v.T.L / 2), 12 * k * ours); v.vx += dx / d0 * 5 * k * ours; v.vz += dz / d0 * 5 * k * ours; v.vp += k; if (k * ours > 0.35) { v.shot = 15; fx.glass(v.x, v.z, 14); audio.glass(1 / (1 + D * 0.06)); } if (v.ai?.k === 'civ') v.ai.panic = 8; else if (!v.driver && v.T.doors) { v.alarm = 9; v.keep = true; } if (v === P.veh) P.hurt(45 * k * (pal ? 0.2 : 1), 'boom'); }
+    for (const q of [...peds.list]) { if (q.story || q.foe) continue; const d = Math.hypot(q.x - x, q.z - z) || 0.1; if (d > w.range || !open(q) || W.holy.peace(q.x, q.z)) continue; const k = 1 - d / (w.range + 1), [ax, az] = away(q, d), spare = pal && q.kind !== 'cop', harm = spare ? Math.min(12, Math.max(0, q.hp - 5)) : w.dmg * k; if (pal && q.pal) q.mine -= harm; peds.hit(q, harm, ax * 6.5 * k, az * 6.5 * k, 1.5 + 3 * k, null); hurt++; if (q.kind === 'cop') cops++; }
     for (const g of [W.posts, W.walls]) g.near(x, z, 4.5, e => { const b = e.o; if (!b?.K || b.st !== 'ok') return; const d = Math.hypot(b.x - x, b.z - z) || 0.1; if (d < 4.5) W.breaks.hit(b, { x, z, vx: 0, vz: 0, T: { m: 1500 } }, 13 * (1 - d / 6), (b.x - x) / d, (b.z - z) / d); });
-    if (!P.aboard && D < w.range && open(P)) { const k = 1 - D / (w.range + 1), d = D || 0.1; P.hurt(105 * k, 'boom'); if (P.hp > 0 && P.st === 'foot') P.tumble((P.x - x) / d * 6 * k, (P.z - z) / d * 6 * k, 1.5 + 2.5 * k); }
-    G.weapons.panic(x, z); G.police.crime(hurt ? 16 + hurt * 8 + cops * 14 : 10, x, z, true, hurt ? 3 : 2);
+    if (!P.aboard && D < w.range && open(P)) { const k = 1 - D / (w.range + 1), d = D || 0.1; P.hurt(105 * k * (pal ? 0.15 : 1), 'boom'); if (P.hp > 0 && P.st === 'foot') P.tumble((P.x - x) / d * 6 * k, (P.z - z) / d * 6 * k, 1.5 + 2.5 * k); }
+    G.weapons.panic(x, z); if (!pal) G.police.crime(hurt ? 16 + hurt * 8 + cops * 14 : 10, x, z, true, hurt ? 3 : 2);
   }
 }

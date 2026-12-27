@@ -156,7 +156,8 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - Not checked: any of the new sounds by ear, how aiming feels by hand, a real Intel Mac, Firefox or Safari. You cannot fire from a vehicle yet
 - **More weapons:** hand grenade, Kar98 and M24 with a zoom scope, `Tab` for the next weapon, reloading by itself, a bar with the keys, a kick for somebody on the ground. Police are at 60% strength. The dead leave ₹4,000 to ₹8,000 and blood that spreads. See [FINDINGS.md](FINDINGS.md), section 24. Not checked: how the scope and the throw feel by hand
 - **Street events** now and then (a fight, a snatcher, a hothead, bike racers, a quarrel between drivers, a happy man), with an off switch in the pause menu
-- **Auto-rickshaw men** from every auto nearby attack the police as soon as they come for you: 60% with guns, the others with knives or bare hands
+- **Auto-rickshaw men** from every auto nearby attack the police as soon as they come for you, in missions and while you drive too: 60% with SCAR-Ls, grenades, pistols and kattas, the others with knives or bare hands. They are 80% stronger than an officer. See [FINDINGS.md](FINDINGS.md), section 25
+- **SCAR-L** from Billu's trunk, key `0`. Aim with a tap on the right button (two fingers on a trackpad), zoom a scope with `Z` and `C`. Not checked: any of it by hand
 - **A clip when police come close** plays only on the computer that has it in `src/sounds/local`; it is a TV clip, so it is not in the repository or the live game
 - **Live directions** to any place on the map, with a new "Where to?" list: weapons, nearest petrol and CNG, sights, shops. See [FINDINGS.md](FINDINGS.md), section 23. Not checked: following them by hand on a long drive
 - A new game starts with ₹10,00,000 (`PURSE` in `src/main.js`; it was ₹5,000), and a game saved before this gets the same sum added once; a second weapons seller stands about 12 m from the start, and the knife costs ₹200

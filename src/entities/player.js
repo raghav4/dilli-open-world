@@ -31,7 +31,7 @@ export class Player {
   peace(x = this.x, z = this.z) { return this.world.under ? null : this.world.holy.peace(x, z); }
   // something to crouch behind: a standing vehicle, a tree or a low wall
   cover() {
-    const W = this.world, n = this.fleet.nearest(this.x, this.z, 1.3); if (n && !(n.live && n.rec.speed > 1)) return true; let c = false; W.posts.near(this.x, this.z, 1.2, q => { if (q.r > 0.15 && q.h > 0.6 && Math.hypot(q.x - this.x, q.z - this.z) < q.r + 0.95) c = true; });
+    const W = this.world; if (!W.posts) return false; /* just gone down into the Metro */ const n = this.fleet.nearest(this.x, this.z, 1.3); if (n && !(n.live && n.rec.speed > 1)) return true; let c = false; W.posts.near(this.x, this.z, 1.2, q => { if (q.r > 0.15 && q.h > 0.6 && Math.hypot(q.x - this.x, q.z - this.z) < q.r + 0.95) c = true; });
     if (!c) W.walls.near(this.x, this.z, 1.1, q => { if (q.h < 0.6 || q.h > 2.6) return; const dx = q.bx - q.ax, dz = q.bz - q.az, t = clamp(((this.x - q.ax) * dx + (this.z - q.az) * dz) / (dx * dx + dz * dz || 1)); if (Math.hypot(this.x - q.ax - dx * t, this.z - q.az - dz * t) < 1.05) c = true; }); return c;
   }
   tryClimb() { const W = this.world; if (W.under) return false; const y = W.groundY(this.x, this.z, this.y), c = W.climb(this, this.h, y); if (!c) return false; const s = Math.sin(this.h), k = Math.cos(this.h), a = Math.max(0, c.at - 0.30); this.cl = { x0: this.x, z0: this.z, xa: this.x + s * a, za: this.z + k * a, x1: c.x, z1: c.z, y0: y, y1: W.groundY(c.x, c.z, c.top), top: c.top, h: this.h, len: (0.42 + c.top * 0.40) * (this.speed > 3.5 ? 0.78 : 1) }; this.st = 'climb'; this.t = 0; this.events.push({ t: 'climb' }); return true; }

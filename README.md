@@ -30,8 +30,8 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Go shopping** — 20 shops you can walk into for food, books and clothes.
 - **Stay out of trouble** — 155 CCTV cameras are watching. Police know where you are when you pass one, so lose them on the streets that have none.
 - **Find your way** — Press `M`, pick a place, and follow live directions: which way to turn, how far off it is, and on to which street.
-- **Watch your back** — Billu and his brother Tillu sell a cricket bat, a knife, a katta, a pistol, hand grenades and two scoped rifles out of tin trunks in Connaught Place. From three stars the police shoot back.
-- **Have friends** — When the police come for you, the men of every auto-rickshaw nearby jump out and take them on.
+- **Watch your back** — Billu and his brother Tillu sell a cricket bat, a knife, a katta, a pistol, hand grenades, two scoped rifles and a SCAR-L out of tin trunks in Connaught Place. From three stars the police shoot back.
+- **Have friends** — When the police come for you, the men of every auto-rickshaw nearby jump out and take them on, with SCAR-Ls, grenades, knives and bare hands. If you are driving, they drive at the police cars.
 - **Expect the unexpected** — Street fights, phone snatchers, bike racers and drivers who stop to argue. Switch them off in the pause menu if you like it quiet.
 - **Break things** — Street lights, benches and hawkers' carts all give way eventually.
 
@@ -68,10 +68,12 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 | `Space` | Jump, climb or handbrake |
 | `X` | Crouch, or duck down in a vehicle, to hide |
 | `Click` | Punch, swing or fire. Beside somebody on the ground, kick |
-| `Right click` or `K` | Block, aim a gun or a throw, or look through a scope. Time a block well and he stumbles |
+| `Right click` or `K` | Block, aim a gun or a throw, or look through a scope: tap for on and off, or hold. Time a block well and he stumbles |
 | `Mouse wheel` | Next weapon, or zoom while you look through a scope |
 | `Tab` | Next weapon |
-| `1` to `9` | Fists, stick, bat, knife, katta, pistol, grenade, Kar98, M24. `0` puts it away |
+| `1` | Put the weapon away |
+| `2` to `9`, `0` | Stick, bat, knife, katta, pistol, grenade, Kar98, M24, SCAR-L |
+| `Z` `C` | Zoom a scope in and out |
 | `R` | Reload early. Guns also reload by themselves |
 | `H` | Horn (essential) |
 | `G` | Siren, in a police vehicle |

@@ -1,4 +1,4 @@
-// What you can carry and what it does: fists, a stick, a cricket bat, a folding knife and two pistols.
+// What you can carry and what it does: fists, a stick, a cricket bat, a folding knife, pistols, two sniper rifles, a machine gun and grenades.
 // The numbers and the rules behind them are in docs/WEAPONS.md. No weapon works near a place of worship or a memorial.
 import { clamp, wrap, dampAngle } from '../core/util.js';
 import { hole, smash, puncture } from './damage.js';
@@ -6,6 +6,7 @@ import { hole, smash, puncture } from './damage.js';
 // dmg: to a person. gang: to one of the men you fight in the story. car: to a vehicle. rate: how fast an arm goes through its swing, at: when in it the blow lands
 // gap: seconds between shots, load: seconds to reload, range: metres at full strength, jam: how often a round does not go off
 export const POLICE = 0.6; // how strong an officer is, against you: health, blows, bullets and how fast you are arrested
+export const MATES = 1.8 * POLICE; // the auto men: 80% stronger than the police
 export const WEAPONS = {
   fist: { name: 'Fists', dmg: 17, gang: 14, rate: 3.1, at: 0.35, reach: 1.65, crime: 3 },
   lathi: { name: 'Stick', dmg: 26, gang: 24, rate: 2.3, at: 0.5, reach: 2.1, crime: 5, stick: true },
@@ -16,19 +17,21 @@ export const WEAPONS = {
   pistol: { name: '9 mm pistol', gun: true, dmg: 25, car: 5, clip: 13, gap: 1 / 3, load: 1.6, range: 45, head: 2, spread: 0.006, most: 117, kick: 0.018 },
   grenade: { name: 'Hand grenade', thrown: true, dmg: 130, gang: 0, car: 130, rate: 2.2, at: 0.5, fuse: 3, range: 8, most: 8 },
   kar98: { name: 'Kar98', gun: true, rifle: true, zoom: [2, 6], dmg: 85, car: 16, clip: 5, gap: 1.25, load: 2.6, range: 150, head: 2, spread: 0.0010, most: 40, kick: 0.030 },
+  scar: { name: 'SCAR-L', gun: true, long: true, auto: true, dmg: 28, car: 7, clip: 30, gap: 0.1, load: 2.2, range: 90, head: 1.7, spread: 0.010, most: 240, kick: 0.007 }, // keeps firing while you hold the button
   m24: { name: 'M24', gun: true, rifle: true, zoom: [3, 10], dmg: 120, car: 25, clip: 5, gap: 1.05, load: 2.8, range: 260, head: 2, spread: 0.0004, most: 40, kick: 0.026 },
 };
 // the names on the weapons bar, in the order of the number keys
-const SHORT = { fist: 'Fists', lathi: 'Stick', paana: 'Spanner', bat: 'Bat', knife: 'Knife', katta: 'Katta', pistol: 'Pistol', grenade: 'Grenade', kar98: 'Kar98', m24: 'M24' };
-export const SLOTS = ['fist', 'stick', 'bat', 'knife', 'katta', 'pistol', 'grenade', 'kar98', 'm24'], KEEP = ['bat', 'knife', 'katta', 'pistol', 'grenade', 'kar98', 'm24'];
-const GUNS = ['katta', 'pistol', 'kar98', 'm24'], COUNTED = [...GUNS, 'grenade'], R = Math.random, CHEST = 1.22, SIDE = -0.62;
+const SHORT = { fist: 'Fists', lathi: 'Stick', paana: 'Spanner', bat: 'Bat', knife: 'Knife', katta: 'Katta', pistol: 'Pistol', grenade: 'Grenade', kar98: 'Kar98', m24: 'M24', scar: 'SCAR-L' };
+export const SLOTS = ['fist', 'stick', 'bat', 'knife', 'katta', 'pistol', 'grenade', 'kar98', 'm24', 'scar'], KEEP = ['bat', 'knife', 'katta', 'pistol', 'grenade', 'kar98', 'm24', 'scar'];
+export const keyOf = k => (SLOTS.indexOf(k) + 1) % 10; // 1 to 9, then 0
+const GUNS = ['katta', 'pistol', 'kar98', 'm24', 'scar'], COUNTED = [...GUNS, 'grenade'], R = Math.random, CHEST = 1.22, SIDE = -0.62;
 
 // Arms out in front, along the line of sight. Two hands on the butt, or one for the katta. up: angle above the level, low: crouching
 export function gunHold(o, up, one = false, low = 0) { const c = Math.cos(up), s = Math.sin(up), y = 1.40 + low, r = one ? 0.53 : 0.47; if (one) o.only = 1; else delete o.only; const a = o.hand ||= [0, 0, 0], e = o.elbow ||= [0, 0, 0]; a[0] = one ? 0.13 : 0.028; a[1] = y + s * r; a[2] = c * r + 0.02; e[0] = one ? 0.5 : 0.8; e[1] = -1; e[2] = -0.1; o.yaw = 0; o.pitch = -up; o.side = true; return o; }
 const loading = (o, k, low = 0) => { const a = o.hand ||= [0, 0, 0], e = o.elbow ||= [0, 0, 0]; delete o.only; a[0] = 0.045 + 0.03 * Math.sin(k * 25); a[1] = 1.16 + low + 0.03 * Math.sin(k * 17); a[2] = 0.30; e[0] = 0.8; e[1] = -1; e[2] = -0.2; o.yaw = 0.3; o.pitch = 0.35; o.side = true; return o; };
 
 // A rifle. at: where the right hand closes on it (x to the left, y up, z forward), a: how far it points to the left, up: above the level, reach: from there to the left hand
-function rifleHold(o, at, a, up, reach, tucked) {
+export function rifleHold(o, at, a, up, reach, tucked) {
   const c = Math.cos(up), F = [Math.sin(a) * c, Math.sin(up), Math.cos(a) * c], side = s => { const N = [-s + F[0] * F[0] * s, F[0] * F[1] * s, F[0] * F[2] * s], l = Math.hypot(...N); return N.map(v => v / l); }, R_ = side(-1), L_ = side(1), l = o.left ||= { hand: [0, 0, 0], elbow: [0.5, -1, 0.1], side: true }, h = o.hand ||= [0, 0, 0], e = o.elbow ||= [0, 0, 0]; delete o.only;
   for (let i = 0; i < 3; i++) { h[i] = at[i] - F[i] * 0.112 - R_[i] * 0.031; l.hand[i] = at[i] + F[i] * (reach - 0.085) - L_[i] * 0.031; } h[0] *= -1; l.hand[1] -= 0.012; o.yaw = -a; o.pitch = l.pitch = -up; l.yaw = a; o.side = true; e[0] = tucked ? 0.45 : 0.9; e[1] = tucked ? -0.7 : -0.55; e[2] = tucked ? -1 : -0.15; return o;
 }
@@ -46,7 +49,7 @@ export class Weapons {
     if ((k === 'knife' || WEAPONS[k]?.gun || WEAPONS[k]?.thrown) && G.missions.run && G.missions.job?.steps) return 'Not on this job: fists, a stick or the bat'; return ''; // the story is fought by hand
   }
   away() { const P = this.G.player; if (this.now === 'stick') this.stick.n = P.armN; this.now = 'fist'; P.arm = null; this.rest(); }
-  rest() { const P = this.G.player; this.load = 0; this.cross = ''; this.target = null; P.aiming = false; P.aimT = 0; P.sight = P.bare = false; P.scope = 0; if (P.hold === this.hold) P.hold = null; }
+  rest() { const P = this.G.player; this.load = 0; this.latch = this.lift = false; this.cross = ''; this.target = null; P.aiming = false; P.aimT = 0; P.sight = P.bare = false; P.scope = 0; if (P.hold === this.hold) P.hold = null; }
   take(k) {
     const { player: P, hud, audio } = this.G; this.later = null; if (k === this.now) return; if (P.pt < 0.75) { this.later = k; return; } /* after this swing */ if (!this.has(k)) { hud.message(k === 'stick' ? 'No stick. Pick up one that somebody drops' : `No ${WEAPONS[k].name.toLowerCase()}. Press M and pick Billu’s trunk`, 2.8); return; } const no = k !== 'fist' && this.closed(k); if (no) { hud.message(no, 2.4); return; }
     this.away(); if (k !== 'fist') { this.now = k; P.arm = k === 'stick' ? this.stick.arm : k; P.armN = this.stick?.n || 0; } this.wait = 0.3; this.seen = 0; this.G.shopping.snack = null; WEAPONS[k]?.gun ? audio.rack() : audio.cloth?.(); hud.message(k === 'fist' ? 'Hands empty' : this.w.name, 1.2);
@@ -57,6 +60,9 @@ export class Weapons {
   // the lock-up keeps your guns, and the hospital everything but the bat
   lose(dead) { const had = COUNTED.some(k => this.own.has(k)) || dead && this.own.has('knife'); this.away(); this.stick = null; for (const k of dead ? ['knife', ...COUNTED] : COUNTED) { this.own.delete(k); if (k in this.ammo) this.ammo[k] = this.clip[k] = 0; } return had; }
 
+  // is he aiming? Hold the right button or K. A quick tap keeps it up until the next tap: on a trackpad nobody can hold two fingers down and scroll
+  aims(dt, inp) { const on = inp.down('Mouse2', 'KeyK'), P = this.G.player; if (inp.press('ShiftLeft', 'ShiftRight')) this.latch = false; /* running puts it down */ if (inp.press('Mouse2', 'KeyK')) { this.tapT = 0; this.lift = this.latch; this.latch = false; if (!on) this.latch = !this.lift; } else if (on) this.tapT += dt; else if (this.was) { if (this.tapT < 0.24 && !this.lift) this.latch = true; this.lift = false; } this.was = on; return (on && !this.lift || this.latch) && !P.reel; }
+
   // ---------------------------------------------------------------- every tick, before the player moves
   update(dt, inp) {
     const G = this.G, { player: P, rig } = G; this.wait -= dt; this.hitT -= dt; this.turn = Math.max(0, (this.turn || 0) - dt); P.aimT = Math.max(0, (P.aimT || 0) - dt);
@@ -64,13 +70,13 @@ export class Weapons {
     if (WEAPONS[P.arm]?.stick && this.now !== 'stick') { this.stick = { arm: P.arm, n: P.armN }; this.now = 'stick'; this.rest(); } else if (!P.arm && this.now !== 'fist') { if (this.now === 'stick') this.stick = null; this.now = 'fist'; this.rest(); }
     if (P.hp <= 0 || G.ending) { this.rest(); return; } if (P.arm) { const no = this.closed(this.now); if (no) { this.away(); if (!G.metro.on) G.hud.message(no, 2.6); } }
     if (P.st !== 'foot') { this.later = null; this.rest(); return; } if (this.later && P.pt >= 0.75) this.take(this.later);
-    SLOTS.forEach((k, i) => { if (inp.press('Digit' + (i + 1))) this.take(k); }); if (inp.press('Digit0') && this.now !== 'fist') this.take('fist');
-    if (inp.press('Tab')) this.next(); if (inp.wheel && P.scope) { if (!this.turn) { this.turn = 0.05; const [a, b] = this.w.zoom; this.zoom = clamp(this.zoom * (inp.wheel > 0 ? 1 / 1.22 : 1.22), a, b); } inp.wheel = 0; } if (inp.wheel && !this.turn) { this.turn = 0.28; /* a trackpad sends a whole flurry */ if (this.own.size || this.stick) this.next(inp.wheel); inp.wheel = 0; }
+    for (const k of SLOTS) if (inp.press('Digit' + keyOf(k))) this.take(k === 'scar' && !this.own.has(k) && this.now !== 'fist' ? 'fist' : k);
+    if (inp.press('Tab')) this.next(); if (P.scope && this.w.zoom) { const [a, b] = this.w.zoom, to = z => { this.zoom = clamp(z, a, b); }; if (inp.wheel) to(this.zoom * Math.exp(-clamp(inp.roll || inp.wheel * 100, -140, 140) * 0.0021)); const way = (inp.down('Equal', 'NumpadAdd', 'KeyZ') ? 1 : 0) - (inp.down('Minus', 'NumpadSubtract', 'KeyC') ? 1 : 0); if (way) to(this.zoom * Math.exp(way * dt * 1.5)); inp.wheel = 0; } if (inp.wheel && !this.turn) { this.turn = 0.28; /* a trackpad sends a whole flurry */ if (this.own.size || this.stick) this.next(inp.wheel); inp.wheel = 0; }
     const w = this.w, k = this.now; if (w.thrown) return this.aimThrow(dt, inp, w); P.bare = false; if (!w.gun) { if (P.hold === this.hold) P.hold = null; this.cross = ''; P.aiming = P.sight = false; return; }
     this.shown(dt); if (this.load > 0 && (this.load -= dt) <= 0) { const n = Math.min(w.clip - this.clip[k], this.ammo[k]); this.clip[k] += n; this.ammo[k] -= n; G.audio.rack(); } if (this.bolt > 0 && (this.bolt -= dt) <= 0) G.audio.bolt(); this.calmT = (this.calmT || 0) + dt; if (inp.press('KeyR') || !this.clip[k] && this.wait <= 0 || this.calmT > 2.2 && !P.sight) this.reload(); /* by itself: at once when it is empty, and to the full in a quiet moment */
-    const sight = inp.down('Mouse2', 'KeyK') && !P.reel; if (sight && !P.sight) this.pull = 0.35; P.sight = sight; this.pull -= dt; this.sight(dt, sight, w); if (w.zoom) { if (!sight) { P.scope = 0; this.zoom = 0; } else { this.zoom ||= w.zoom[0] * 1.5; P.scope = this.zoom; const T = performance.now() / 1000, k = (P.low ? 0.35 : 1) * (P.speed > 0.5 ? 4 : 1) * 0.0016 * dt; /* breathing */ rig.yaw += Math.cos(T * 1.3) * k; rig.pitch += Math.cos(T * 2.1 + 1) * k; } } else P.scope = 0;
-    if (inp.press('Mouse0', 'KeyJ') || k === 'pistol' && sight && inp.down('Mouse0', 'KeyJ')) this.fire(sight);
-    P.aiming = sight || P.aimT > 0; const low = P.low ? -0.40 : 0; if (w.rifle) { const t = this.load > 0 ? Math.sin(this.load * 9) * 0.05 : 0, b = this.bolt > 0 ? 0.05 : 0; P.hold = !P.ground || P.reel ? null : P.aiming && !(this.load > 0) ? rifleHold(this.hold, [-0.115 - b, 1.375 + low + Math.sin(P.aimUp || 0) * 0.3, 0.33], 0.05, P.aimUp || 0, 0.25) : rifleHold(this.hold, [-0.17, 1.02 + low + t, 0.19], 0.95, 0.62 + t, 0.27, true); } else if (P.aiming) { this.hold.left = undefined; P.hold = this.load > 0 ? loading(this.hold, this.load, low) : gunHold(this.hold, P.aimUp || 0, w.one, low); } else if (this.load > 0) P.hold = loading(this.hold, this.load); else if (P.hold === this.hold) P.hold = null;
+    const sight = this.aims(dt, inp); if (sight && !P.sight) this.pull = 0.35; P.sight = sight; this.pull -= dt; this.sight(dt, sight, w); if (w.zoom) { if (!sight) { P.scope = 0; this.zoom = 0; } else { this.zoom ||= w.zoom[0] * 1.5; P.scope = this.zoom; const T = performance.now() / 1000, k = (P.low ? 0.35 : 1) * (P.speed > 0.5 ? 4 : 1) * 0.0016 * dt; /* breathing */ rig.yaw += Math.cos(T * 1.3) * k; rig.pitch += Math.cos(T * 2.1 + 1) * k; } } else P.scope = 0;
+    if (inp.press('Mouse0', 'KeyJ') || (w.auto || k === 'pistol' && sight) && inp.down('Mouse0', 'KeyJ')) this.fire(sight);
+    P.aiming = sight || P.aimT > 0; const low = P.low ? -0.40 : 0; if (w.rifle || w.long) { const t = this.load > 0 ? Math.sin(this.load * 9) * 0.05 : 0, b = this.bolt > 0 ? 0.05 : 0; P.hold = !P.ground || P.reel ? null : P.aiming && !(this.load > 0) ? rifleHold(this.hold, [-0.115 - b, 1.375 + low + Math.sin(P.aimUp || 0) * 0.3, 0.33], 0.05, P.aimUp || 0, 0.25) : rifleHold(this.hold, [-0.17, 1.02 + low + t, 0.19], 0.95, 0.62 + t, 0.27, true); } else if (P.aiming) { this.hold.left = undefined; P.hold = this.load > 0 ? loading(this.hold, this.load, low) : gunHold(this.hold, P.aimUp || 0, w.one, low); } else if (this.load > 0) P.hold = loading(this.hold, this.load); else if (P.hold === this.hold) P.hold = null;
   }
   reload() { const k = this.now, w = this.w; if (this.load > 0 || !this.ammo[k] || this.clip[k] >= w.clip) return false; this.load = w.load; this.G.audio.reload(w.load); return true; }
 
@@ -78,7 +84,7 @@ export class Weapons {
   // how it leaves the hand: a little up from where you look, so that looking down drops it short
   toss() { const { player: P, rig } = this.G, up = clamp(0.12 - rig.pitch + 0.42, -0.5, 1.0), s = Math.sin(rig.yaw), c = Math.cos(rig.yaw), v = 14 * Math.cos(up); return { x: P.x + s * 0.45, y: P.y + 1.75, z: P.z + c * 0.45, vx: s * v, vy: 14 * Math.sin(up), vz: c * v }; }
   aimThrow(dt, inp, w) {
-    const { player: P, rig, nades } = this.G; this.shown(dt); if (P.hold === this.hold) P.hold = null; const sight = inp.down('Mouse2', 'KeyK') && !P.reel; if (inp.press('Mouse0', 'KeyJ')) P.aimT = 0.9;
+    const { player: P, rig, nades } = this.G; this.shown(dt); if (P.hold === this.hold) P.hold = null; const sight = this.aims(dt, inp); if (inp.press('Mouse0', 'KeyJ')) P.aimT = 0.9;
     P.sight = sight; P.aiming = sight || P.aimT > 0; P.aimH = rig.yaw; P.bare = P.pt >= w.at && P.pt < 1.5; this.cross = sight ? 'on' : ''; if (sight && !P.bare) nades.preview(this.toss()); if (!this.ammo.grenade && P.pt > 1) { this.own.delete('grenade'); this.away(); P.bare = false; }
   }
   // the arm has come over: let go
@@ -115,12 +121,12 @@ export class Weapons {
 
   // ---------------------------------------------------------------- the shot
   fire(sight) {
-    const G = this.G, { player: P, rig, audio, fx } = G, k = this.now, w = this.w; if (this.wait > 0 || this.load > 0 || P.reel || P.st !== 'foot' || !P.ground) return; if (!this.clip[k]) { this.wait = 0.35; if (!this.reload()) { audio.click(); G.hud.message('No rounds left. Billu sells them', 2); } return; }
+    const G = this.G, { player: P, rig, audio, fx } = G, k = this.now, w = this.w; if (this.wait > (w.auto ? 0.004 : 0) || this.load > 0 || P.reel || P.st !== 'foot' || !P.ground) return; if (!this.clip[k]) { this.wait = 0.35; if (!this.reload()) { audio.click(); G.hud.message('No rounds left. Billu sells them', 2); } return; }
     this.clip[k]--; this.wait = w.gap; this.shots++; this.calmT = 0; const o = this.eye(), up = sight ? 0.12 - rig.pitch : 0, d = this.dir(up), far = w.range * 1.6; let to;
     if (sight) { const c = this.cast(o, d, far), q = this.target; if (c.k === 'man' || c.k === 'car' || !q) to = c; else to = { x: q.x, y: q.y + CHEST * (q.scale || 1), z: q.z }; } else { const q = this.target; to = q ? { x: q.x, y: q.y + CHEST * (q.scale || 1) * (q.st === 'sit' ? 0.72 : 1), z: q.z } : { x: P.x + d.x * far, y: P.y + 1.35, z: P.z + d.z * far }; }
     const glass = sight && rig.scoped > 0, m = glass ? o : { x: P.x, y: P.y + (P.low ? 1.02 : 1.42), z: P.z }, dx = to.x - m.x, dy = to.y - m.y, dz = to.z - m.z, L = Math.hypot(dx, dy, dz) || 1, s = (w.rifle && !sight ? 0.02 : w.spread) * (P.speed > (w.rifle ? 0.5 : 1.5) ? w.rifle ? 6 : 1.8 : 1) * (sight ? 1 : 1.5), a = (R() - R()) * s, b = (R() - R()) * s, v = { x: dx / L + dz / L * a, y: dy / L + b, z: dz / L - dx / L * a }, n = Math.hypot(v.x, v.y, v.z); v.x /= n; v.y /= n; v.z /= n; P.aimH = Math.atan2(v.x, v.z); P.aimUp = clamp(Math.asin(v.y), -0.9, 0.7); P.aimT = Math.max(P.aimT, 0.6); P.h = P.aimH; P.low = P.low && sight;
     if (w.jam && R() < w.jam) { audio.click(); fx.dust(m.x + v.x * 0.6, m.z + v.z * 0.6, 1, [0.5, 0.5, 0.5], m.y); G.hud.message('Misfire', 1.4); if (this.ammo[k]) this.reload(); return; }
-    const tip = P.tip && Math.hypot(P.tip[0] - P.x, P.tip[2] - P.z) < 1 ? P.tip : [m.x + v.x * 0.7, m.y, m.z + v.z * 0.7]; if (!glass) this.flash(tip, v, k); audio.shot(w.rifle ? 'rifle' : k); rig.pitch -= w.kick / (rig.scoped > 1 ? rig.scoped ** 0.6 : 1); rig.kick(w.one || w.rifle ? 0.26 : 0.12); if (w.rifle && this.clip[k]) this.bolt = 0.42; const h = this.cast(m, v, far); this.trail(glass ? [m.x, m.y - 0.12, m.z] : tip, h); this.panic(P.x, P.z); if (h.t > 40) this.panic(h.x, h.z); G.police.crime(2, P.x, P.z, true, 2); this.land(h, w, v); if (!this.clip[k] && this.ammo[k]) this.reload();
+    const tip = P.tip && Math.hypot(P.tip[0] - P.x, P.tip[2] - P.z) < 1 ? P.tip : [m.x + v.x * 0.7, m.y, m.z + v.z * 0.7]; if (!glass) this.flash(tip, v, k); audio.shot(w.rifle ? 'rifle' : k); if (w.auto) rig.yaw += (R() - 0.5) * 0.010; rig.pitch -= w.kick / (rig.scoped > 1 ? rig.scoped ** 0.6 : 1); rig.kick(w.one || w.rifle ? 0.26 : w.auto ? 0.07 : 0.12); if (w.rifle && this.clip[k]) this.bolt = 0.42; const h = this.cast(m, v, far); this.trail(glass ? [m.x, m.y - 0.12, m.z] : tip, h); if (!w.auto || this.shots % 4 === 1) this.panic(P.x, P.z); if (h.t > 40) this.panic(h.x, h.z); G.police.crime(2, P.x, P.z, true, 2); this.land(h, w, v); if (!this.clip[k] && this.ammo[k]) this.reload();
   }
   flash([x, y, z], v, k) { const fx = this.G.fx, b = k === 'katta' ? 1.5 : WEAPONS[k].rifle ? 1.8 : 1; fx.emit(x + v.x * 0.06, y, z + v.z * 0.06, v.x * 2, v.y * 2, v.z * 2, 0.05, 0.34 * b, 0.12, [7, 4.2, 1.5], 2); for (let i = 0; i < 3 * b; i++) fx.emit(x, y, z, v.x * (4 + R() * 5) + R() - 0.5, v.y * 5 + R() - 0.3, v.z * (4 + R() * 5) + R() - 0.5, 0.06 + R() * 0.06, 0.07, 0.02, [6, 3, 0.8], 2); for (let i = 0; i < 2 * b; i++) fx.emit(x + v.x * 0.15, y, z + v.z * 0.15, v.x * 0.9 + (R() - 0.5) * 0.4, 0.25 + R() * 0.3, v.z * 0.9 + (R() - 0.5) * 0.4, 0.5 + R() * 0.5, 0.07, 0.42 * b, [0.55, 0.54, 0.52], 0.22); if (k !== 'katta') fx.emit(x - v.x * 0.15, y + 0.03, z - v.z * 0.15, -v.z * 1.6 + (R() - 0.5), 1.6 + R(), v.x * 1.6 + (R() - 0.5), 0.6, 0.022, 0.022, [0.9, 0.62, 0.2], 0.95, 10); }
   trail([x, y, z], h) { const dx = h.x - x, dy = h.y - y, dz = h.z - z, L = Math.hypot(dx, dy, dz); if (L < 4) return; for (let i = 0; i < 5; i++) { const t = (0.12 + i * 0.045) * Math.min(1, 24 / L); this.G.fx.emit(x + dx * t, y + dy * t, z + dz * t, dx / L * 90, dy / L * 90, dz / L * 90, 0.06, 0.035, 0.03, [2.4, 2.0, 1.2], 1.3); } }
@@ -158,10 +164,10 @@ export class Weapons {
   shown(dt) {
     const G = this.G, P = G.player, pol = G.police; if (pol.off) return; if ((this.noT = (this.noT || 0) - dt) > 0) return; const step = 0.3; this.noT = step; let g = null; for (const q of G.guard.gov.gates) if (q.on && Math.hypot(q.x - P.x, q.z - P.z) < 17 && q.posts.some(p => p && p.st !== 'down' && p.st !== 'fall' && G.peds.list.includes(p) && G.world.sees(p.x, p.z, P.x, P.z))) { g = q; break; }
     if (g) { const was = this.gate; this.gate += step; if (!was) G.hud.say('Guard', 'Hathiyar neeche! Abhi!', 2.4); else if (this.gate > 1.5 && G.guard.quiet < 0 && pol.stars < 2) { this.gate = 0.1; G.guard.alarm(G, g.e, 30); } return; } this.gate = 0;
-    if (pol.stars) { this.seen = 0; return; } let who = ''; G.peds.near(P.x, P.z, 24, q => { if (q.kind === 'cop' && q.st !== 'down' && G.world.sees(q.x, q.z, P.x, P.z)) who = 'An officer'; }); const c = who ? null : G.cctv.sight(P.x, P.z); if (c) { who = 'A camera'; c.hot = 2; } this.seen = who ? this.seen + step : Math.max(0, this.seen - step); if (this.seen > 1.1) { this.seen = 0; pol.crime(9, P.x, P.z, true); this.G.hud.message(`${who} saw the ${this.w.thrown ? 'grenade' : 'gun'}. 0 puts it away`, 3.4); }
+    if (pol.stars) { this.seen = 0; return; } let who = ''; G.peds.near(P.x, P.z, 24, q => { if (q.kind === 'cop' && q.st !== 'down' && G.world.sees(q.x, q.z, P.x, P.z)) who = 'An officer'; }); const c = who ? null : G.cctv.sight(P.x, P.z); if (c) { who = 'A camera'; c.hot = 2; } this.seen = who ? this.seen + step : Math.max(0, this.seen - step); if (this.seen > 1.1) { this.seen = 0; pol.crime(9, P.x, P.z, true); this.G.hud.message(`${who} saw the ${this.w.thrown ? 'grenade' : 'gun'}. 1 puts it away`, 3.4); }
   }
   // the bar in the corner: everything you have, each with its key. use: which buttons to explain for the one in your hand
-  get bar() { return SLOTS.flatMap((k, i) => this.has(k) ? [{ key: i + 1, name: SHORT[k === 'stick' ? this.stick.arm : k], now: k === this.now, n: k === 'grenade' ? '×' + this.ammo[k] : WEAPONS[k]?.gun ? this.load > 0 && k === this.now ? '…' : `${this.clip[k]}/${this.ammo[k]}` : '', low: WEAPONS[k]?.gun && !this.clip[k] && !this.ammo[k] }] : []); }
-  get use() { return this.now === 'fist' ? '' : this.w.rifle ? 'rifle' : this.w.gun ? 'gun' : this.w.thrown ? 'throw' : 'hit'; }
+  get bar() { return SLOTS.flatMap(k => this.has(k) ? [{ key: keyOf(k), name: SHORT[k === 'stick' ? this.stick.arm : k], now: k === this.now, n: k === 'grenade' ? '×' + this.ammo[k] : WEAPONS[k]?.gun ? this.load > 0 && k === this.now ? '…' : `${this.clip[k]}/${this.ammo[k]}` : '', low: WEAPONS[k]?.gun && !this.clip[k] && !this.ammo[k] }] : []); }
+  get use() { return this.now === 'fist' ? '' : this.w.rifle ? 'rifle' : this.w.auto ? 'auto' : this.w.gun ? 'gun' : this.w.thrown ? 'throw' : 'hit'; }
 }
 export const facing = (p, x, z, k, dt) => { p.h = dampAngle(p.h, Math.atan2(x - p.x, z - p.z), k, dt); return Math.abs(wrap(Math.atan2(x - p.x, z - p.z) - p.h)); };
