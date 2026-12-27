@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Grid, clamp, rng } from '../core/util.js';
 import { Kit, kitMaterial, instanced, tiles, EM } from '../core/kit.js';
 import { city } from './shared.js';
+import { SAFE } from '../entities/airbags.js';
 
 const TOP = 5.05, DIR = [0.515, 0.857], GAUGE = 1.676, BED = 0.34;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -70,7 +71,7 @@ export class Railway {
     const R = this.run; if (!this.lines.length) return; if (!R.line) { R.lhb.count = R.loco.count = 0; if ((R.wait -= dt) > 0) return; R.line = this.lines[Math.random() * this.lines.length | 0]; R.back = Math.random() < 0.5; R.s = 0; R.v = 11 + Math.random() * 6; R.horn = 0; }
     const len = R.N * 24.2, L = R.line.L, P = G.player; R.s += R.v * dt; if (R.s > L + len) { R.line = null; G.audio.train(999, 1); R.wait = 25 + Math.random() * 50; return; } let n = 0, m = 0, near = 1e9; const pt = s => along(R.line.p, R.line.d, R.back ? L - s : s);
     for (let i = 0; i < R.N; i++) { const s = R.s - i * 24.2 - 12, a = pt(s - 8.5), b = pt(s + 8.5); if (!a || !b) continue; const ya = this.world.railH(a[0], a[1]), yb = this.world.railH(b[0], b[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2, D = Math.hypot(b[0] - a[0], b[1] - a[1]); this.Eu.set(-Math.atan2(yb - ya, D), Math.atan2(b[0] - a[0], b[1] - a[1]), 0); this.M.compose(this.V.set(x, (ya + yb) / 2 + BED + 0.19, z), this.Q.setFromEuler(this.Eu), this.one); if (i === 0) R.loco.setMatrixAt(m++, this.M); else R.lhb.setMatrixAt(n++, this.M); const d = Math.hypot(x - P.x, z - P.z); near = Math.min(near, d);
-      if (Math.abs((P.veh || P).y - ya) < 2.4) for (const q of [P.veh || P]) { const dx = q.x - x, dz = q.z - z, h = this.Eu.y, lx = dx * Math.cos(h) - dz * Math.sin(h), lz = dx * Math.sin(h) + dz * Math.cos(h); if (Math.abs(lz) < 12 && Math.abs(lx) < 1.9 + (P.veh ? 0.8 : 0)) { if (P.veh) { P.veh.hp = 0; P.veh.fuse = Math.min(P.veh.fuse ?? 9, 1.2); P.veh.vx = Math.sin(h) * R.v; P.veh.vz = Math.cos(h) * R.v; } else if (P.st !== 'fall') { P.hurt(120, 'train'); P.tumble(Math.sin(h) * R.v * 0.8 + Math.cos(h) * Math.sign(lx) * 3, Math.cos(h) * R.v * 0.8 - Math.sin(h) * Math.sign(lx) * 3, 2.5); } } } }
+      if (Math.abs((P.veh || P).y - ya) < 2.4) for (const q of [P.veh || P]) { const dx = q.x - x, dz = q.z - z, h = this.Eu.y, lx = dx * Math.cos(h) - dz * Math.sin(h), lz = dx * Math.sin(h) + dz * Math.cos(h); if (Math.abs(lz) < 12 && Math.abs(lx) < 1.9 + (P.veh ? 0.8 : 0)) { if (P.veh) { P.veh.hp = 0; if (!SAFE[P.veh.type]) P.veh.fuse = Math.min(P.veh.fuse ?? 9, 1.2); P.veh.vx = Math.sin(h) * R.v; P.veh.vz = Math.cos(h) * R.v; } else if (P.st !== 'fall') { P.hurt(120, 'train'); P.tumble(Math.sin(h) * R.v * 0.8 + Math.cos(h) * Math.sign(lx) * 3, Math.cos(h) * R.v * 0.8 - Math.sin(h) * Math.sign(lx) * 3, 2.5); } } } }
     R.lhb.count = n; R.loco.count = m; R.lhb.instanceMatrix.needsUpdate = R.loco.instanceMatrix.needsUpdate = true; this.near = near; if (near < 260 && (R.horn -= dt) < 0) { R.horn = 14 + Math.random() * 12; G.audio.trainHorn(near); } G.audio.train(near, R.v);
   }
   platforms(scene) { // island platforms at the south end of New Delhi station

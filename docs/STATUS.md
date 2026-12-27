@@ -87,6 +87,7 @@ Not checked: sounds by ear, bus doors in live traffic, a police chase after the 
 - Lifts near places of worship. Government buildings fenced, guarded and closed
 - Blown-up cars burn down to bare rims, lose a wheel and throw torn tyres
 - Exhaust flames above 120 km/h on the Lamborghini and the Porsche, and one of the two driving past every four to five minutes in the posh areas
+- Nobody dies in a crash in the Lamborghini, the Porsche or the Defender. Knocks above 6.5 m/s fire driver, passenger and side airbags, a crash or blast leaves at least 30 health, and a wreck burns 20 seconds before it blows. You are helped out with 5 seconds left if you stay in. Other drivers of these cars get out too. Every other vehicle is as before (`src/entities/airbags.js`). Checked by script at 180 to 250 km/h, with a nearly dead car and low health, and under a train; the sound has not been heard
 - Lamborghini Temerario, Fortuner Legender, a new Porsche 911 body and a sharper Thar, made by another agent
 - Fixed on the way: the bigger map had put ordinary buildings on top of Bangla Sahib and drawn other places of worship as shops and offices
 

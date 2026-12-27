@@ -111,6 +111,8 @@ export const POSE = {
   ride(p, k) { return set(p, k, [1.15, 1.55, 1.15, 1.55, .95, .3, .95, .3, .28, -.15, .12, .12]); },
   // down on the haunches, still or creeping along; and folded over behind a dashboard
   crouch(p, ph, m, k) { const s = Math.sin(ph) * m, c = Math.cos(ph) * m; set(p, k, [1.30 + s * .32 + (1 - m) * .15, 2.02 + Math.max(0, c) * .25, 1.30 - s * .32 - (1 - m) * .15, 2.02 + Math.max(0, -c) * .25 + (1 - m) * .08, .62 - s * .2, 1.05, .62 + s * .2, 1.05, .46, 0, .14, .14]); return -.42; },
+  // thrown forward against the belt, into the airbag
+  jolt(p, k) { return set(p, k, [1.74, .98, 1.68, .88, 1.12, .70, 1.12, .70, .20, .44, .06, .06]); },
   duck(p, k) { return set(p, k, [1.76, 1.70, .90, .80, .75, 1.5, .75, 1.5, 1.02, .28, .05, .05]); },
   jump(p, k) { return set(p, k, [.7, 1.1, .1, .6, .9, .9, -.5, .9, .12, 0, .5, .5]); },
   // over a wall: reach up, pull and swing a leg over, drop

@@ -42,7 +42,7 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 
 ![A Legender, a 911, a Temerario, a Classic 350, a Creta, a Defender, a Thar and an auto lined up in Connaught Place](docs/shots/lineup.jpg)
 
-The newest arrival is the **Hyundai Creta**, with its full-width light bar and five-arm alloys. The Lamborghini and the Porsche spit flames above 120 km/h, and one of them drives past every four to five minutes around CP and Lutyens' Delhi.
+The newest arrival is the **Hyundai Creta**, with its full-width light bar and five-arm alloys. The Lamborghini and the Porsche spit flames above 120 km/h, and one of them drives past every four to five minutes around CP and Lutyens' Delhi. Crash one of those two or the Defender and the airbags open, and you always have time to climb out.
 
 <details>
 <summary><b>See all 23 vehicles</b></summary>

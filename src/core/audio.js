@@ -25,6 +25,8 @@ export class Audio {
   punch(hit) { hit ? (this.burst({ t: 0.12, f: 500, to: 90, type: 'lowpass', g: 0.7 }), this.tone(130, 0.12, 0.4, 'sine', 60)) : this.burst({ t: 0.14, f: 900, to: 2200, Q: 1.5, g: 0.10 }); }
   // fist or boot on sheet metal
   // a fight: a swing through the air, wood on a body, wood on wood, a blow turned aside
+  // a flat bang, then the gas hissing out through the cloth
+  airbag(d = 0) { const k = 1 / (1 + d * 0.06); this.burst({ t: 0.05, f: 2600, to: 500, Q: 0.4, g: 1.5 * k }); this.burst({ t: 0.22, f: 320, to: 55, type: 'lowpass', g: 1.5 * k }); this.burst({ t: 2.2, f: 5200, to: 2400, Q: 0.5, g: 0.13 * k }); }
   whoosh(k = 1) { this.burst({ t: 0.20, f: 480, to: 1900, Q: 1.6, g: 0.20 * k }); }
   stick(hit) { this.burst({ t: 0.035, f: 2300, to: 900, Q: 1.1, g: 0.75 }); if (hit) { this.burst({ t: 0.13, f: 360, to: 70, type: 'lowpass', g: 0.95 }); this.tone(112, 0.12, 0.42, 'sine', 52); } this.tone(640, 0.05, 0.10, 'triangle', 420); }
   block() { this.burst({ t: 0.07, f: 620, to: 200, Q: 0.9, g: 0.55 }); this.tone(170, 0.07, 0.16, 'triangle', 95); }
