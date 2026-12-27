@@ -10,14 +10,15 @@ const PISTE = { taxi: [-0.36, -0.30, -0.10], truck: [-0.34, -0.05, 0.80], crane:
 export class Player {
   constructor(world, fleet, peds) { Object.assign(this, { world, fleet, peds, x: 0, z: 0, y: 0.15, h: 0, vy: 0, speed: 0, hp: 100, money: 200, veh: null, ground: true, ph: 0, pt: 9, combo: 0, st: 'foot', t: 0, tilt: 0, roll: 0, kind: 'hero', av: 'm08', scale: 1, skin: rgb('#a87350'), top: [...rgb('#6b1d28'), .94], bot: [...rgb('#23262d'), .9], pose: newPose(), hurtT: 0, sinceHurt: 9, events: [], isPlayer: true, arm: null, armN: 0, guard: false, guardT: 9, reel: 0, foe: null }); }
   // whatever we are sitting in, at the wheel or as a guest
-  get aboard() { return this.veh || this.lift || null; }
+  get aboard() { return this.veh || this.lift || this.train || null; }
   // in the three safe cars, and for a moment after getting out of one, no crash or blast is the last one
   hurt(d, why) { if (this.hp <= 0) return; if (SAFE[this.veh?.type] || this.safe > 0 && why !== 'fight' && why !== 'gang' && why !== 'lathi') d = Math.min(d * 0.35, Math.max(0, this.hp - KEEP)); this.hp = Math.max(0, this.hp - d); this.hurtT = Math.min(1, this.hurtT + d / 28); this.sinceHurt = 0; if (this.hp <= 0) this.events.push({ t: 'dead', why }); }
   tumble(vx, vz, up) { this.st = 'fall'; this.t = 0; this.vx = vx; this.vz = vz; this.vy = up; }
   update(dt, inp, yaw) {
     this.hurtT = Math.max(0, this.hurtT - dt * 0.9); this.sinceHurt += dt; if (this.sinceHurt > 6 && this.hp > 0 && this.hp < 60) this.hp = Math.min(60, this.hp + dt * 4); this.pt += dt * (this.arm ? 2.3 : 3.1); this.reel = Math.max(0, this.reel - dt); this.safe = Math.max(0, (this.safe || 0) - dt);
-    if (this.st === 'fall') return this.falling(dt); if (this.st === 'climb') return this.climbing(dt); if (this.hp <= 0) { this.st = 'fall'; this.t = 0; this.vx = this.vz = 0; this.vy = 1; if (this.veh) this.leave(true); if (this.lift) this.alight(true); return; }
+    if (this.st === 'fall') return this.falling(dt); if (this.st === 'climb') return this.climbing(dt); if (this.hp <= 0) { if (this.train) this.rail.off(this, true); this.st = 'fall'; this.t = 0; this.vx = this.vz = 0; this.vy = 1; if (this.veh) this.leave(true); if (this.lift) this.alight(true); return; }
     this.bail(dt); if (this.st === 'rise') { this.t += dt / 1.05; const q = POSE.rise(this.pose, Math.min(1, this.t)); this.tilt = q.tilt; this.x = this.bx + Math.sin(this.h) * q.z; this.z = this.bz + Math.cos(this.h) * q.z; this.y = this.world.groundY(this.x, this.z, this.y) + q.y; this.bob = 0; if (this.t >= 1) { this.st = 'foot'; this.tilt = 0; this.vy = 0; this.ground = true; this.y = this.world.groundY(this.x, this.z, this.y); } return; }
+    if (this.st === 'cab') return this.rail.climbing(dt, this); if (this.train) return this.rail.drive(dt, inp, this);
     if (this.st === 'enter') return this.entering(dt); if (this.st === 'exit') return this.exiting(dt);
     if (this.st === 'lift') return this.riding(dt, inp); if (this.veh) return this.driving(dt, inp); this.foot(dt, inp, yaw);
   }
@@ -47,7 +48,7 @@ export class Player {
   // the spot to stand at to get in: beside the driver's seat, or at the front door of a bus
   door(v, gap = 0.45, guest = null) { if (guest && v.type !== 'bus') { const s = Math.sin(v.h), c = Math.cos(v.h), o = v.T.W / 2 + gap; return { x: v.x + c * o + s * guest[2], z: v.z - s * o + c * guest[2], h: v.h - Math.PI / 2 }; } const B = v.type === 'bus', s = Math.sin(v.h), c = Math.cos(v.h), o = B ? DOOR.x + gap : -(v.T.W / 2 + gap), z = B ? DOOR.z[0] : v.T.seat[2] - (v.T.doors ? 0.16 : 0); return { x: v.x + c * o + s * z, z: v.z - s * o + c * z, h: v.h + (B ? -Math.PI / 2 : Math.PI / 2) }; }
   tryEnter() {
-    if (this.world.under) return; const n = this.fleet.nearest(this.x, this.z, 3.4); if (!n || this.fleet.closed?.(n.rec, this)) return; if (n.live && n.rec.speed > 5) return; if (!n.rec.mine && (this.peace() || this.peace(n.rec.x, n.rec.z))) { const g = this.lifts(); if (g && this.wanted) this.events.push({ t: 'nolift' }); else if (g) this.board(g); else this.events.push({ t: 'calm', take: true }); return; } const v = n.live ? n.rec : this.fleet.wake(n.rec); this.low = false; this.veh = v; v.mine = true; v.keep = true; v.sleep = 0; if (v.occ && !v.driver) { v.driver = v.occ; v.occ = null; }
+    if (this.world.under || this.rail?.board(this)) return; const n = this.fleet.nearest(this.x, this.z, 3.4); if (!n || this.fleet.closed?.(n.rec, this)) return; if (n.live && n.rec.speed > 5) return; if (!n.rec.mine && (this.peace() || this.peace(n.rec.x, n.rec.z))) { const g = this.lifts(); if (g && this.wanted) this.events.push({ t: 'nolift' }); else if (g) this.board(g); else this.events.push({ t: 'calm', take: true }); return; } const v = n.live ? n.rec : this.fleet.wake(n.rec); this.low = false; this.veh = v; v.mine = true; v.keep = true; v.sleep = 0; if (v.occ && !v.driver) { v.driver = v.occ; v.occ = null; }
     const cop = v.ai?.k === 'cop'; v.ai = null; v.blink = 0; v.thr = 0; v.hand = 1; v.vx *= 0.3; v.vz *= 0.3; if (v.pass?.some(Boolean)) v.bail = 1.6; this.st = 'enter'; this.t = 0; this.en = { step: 'walk', cop, live: n.live, tried: 0 };
   }
   // Beside a place of worship nobody is pulled out of a vehicle. A driver who has stopped gives a lift instead:
@@ -94,7 +95,7 @@ export class Player {
   driving(dt, inp) {
     const v = this.veh, a = inp.axis(['KeyD', 'ArrowRight'], ['KeyA', 'ArrowLeft']); v.thr = inp.axis(['KeyS', 'ArrowDown'], ['KeyW', 'ArrowUp']); v.steer = damp(v.steer, a, a ? lerp(6.5, 3.4, clamp(v.speed / 22)) : 8, dt); v.hand = inp.down('Space') ? 1 : 0; inp.back = v.thr < 0; if (inp.press('KeyX') && v.T.doors && v.speed < 1.2) this.low = !this.low; if (v.thr || v.speed > 1.6 || !v.T.doors) this.low = false; if (v.type === 'police' && inp.press('KeyG')) v.siren = v.siren ? 0 : 1; this.x = v.x; this.z = v.z; this.y = v.y; this.h = v.h; this.speed = v.speed; this.low ? POSE.duck(this.pose, 0.2) : v.T.bike ? POSE.ride(this.pose, 0.3) : v.T.open ? POSE.drive(this.pose, v.steer, 0.3) : thrown(v) ? POSE.jolt(this.pose, 0.45) : POSE.car(this.pose, v.steer, 0.3); if (inp.press('KeyF', 'Enter')) this.leave();
   }
-  draw(crowd) { if (this.veh && this.st === 'drive' || this.st === 'lift') return; const y = this.y; this.y += (this.bob || 0) * this.scale; crowd.draw(this); this.y = y; }
+  draw(crowd) { if (this.veh && this.st === 'drive' || this.st === 'lift' || this.st === 'train') return; const y = this.y; this.y += (this.bob || 0) * this.scale; crowd.draw(this); this.y = y; }
 }
 // Where wrists and ankles go, in the vehicle's own metres (left side; the right is mirrored): grips, pegs, floorboard
 const SCOOT = { hand: [0.268, 1.022, 0.190], foot: [0.105, 0.425, 0.075], knee: [0.12, 0.6, 1], elbow: [0.55, -1, -0.35], yaw: 0.35, pitch: 0.25 };

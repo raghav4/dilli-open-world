@@ -1,6 +1,6 @@
 # Status
 
-Last updated 26 December 2026. `FINDINGS.md` holds the evidence behind each item.
+Last updated 27 December 2026. `FINDINGS.md` holds the evidence behind each item.
 
 Play: `npm start`, then open http://localhost:5173. After changing code, run `npx vite build` and refresh.
 
@@ -146,3 +146,9 @@ Not checked: any sound by ear, a long play session, how fast the bigger map runs
 - Low draws 1.6 million triangles a frame instead of 8.7 million and takes less than half the time. Medium is lighter too. High is the same picture.
 - On a slow computer the game no longer runs in slow motion.
 - Not checked: a real Intel Mac, or any computer other than an M5. The numbers are in [FINDINGS.md](FINDINGS.md), section 19.
+
+## Added on 27 December 2026
+
+- **Trains.** 18 engines in the New Delhi yard can be driven, marked on both maps. The coaches cannot be entered, there are no passengers, and points cannot be chosen
+- **Auto graphics.** Strong computers always start on High. Not tried on a real Intel Mac since the change
+- **3D graphics switched off.** The game says how to turn them on and offers Try again, where it used to stop with an error. Checked in Chrome only, not in Firefox or Safari

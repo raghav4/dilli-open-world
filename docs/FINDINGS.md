@@ -358,7 +358,38 @@ Measured on the same M5, both versions minutes apart, same spot and window. The 
 - **High is the same picture.** Five views were compared pixel by pixel with the version before. Only parked cars differed, whose model and colour are random on every load.
 - **Where the waste was.** Tea stalls, railings, pillars and camera poles were one mesh each for the whole map, so all of them were drawn wherever you stood, and twice more for shadows. Medium and Low now draw only the near ones (`wide` in `src/core/lod.js`).
 - **Low also** has one shadow layer for the city instead of two, no edge smoothing, contact shadows or sun shafts, a last step at normal instead of Retina resolution, shorter distances and a little more haze to hide them.
-- **Auto is the new start** (`src/core/quality.js`). It guesses from the name of the graphics chip, times about 15 frames while loading, and picks the best setting that should reach 40 frames a second. While you play it shrinks the picture first, then goes down a setting. It never goes up a setting by itself. A setting you choose yourself is kept.
+- **Auto is the new start** (`src/core/quality.js`). It guesses from the name of the graphics chip. A strong chip (Apple M4 or later, any Pro, Max or Ultra, or an RTX card) always gets High, and only the size of the picture changes. For the others it times about 15 frames while loading. It keeps the guessed setting up to 40 ms a frame, and takes another only if that one stays under 25 ms. While you play it shrinks the picture first, and goes down a setting only after about 9 seconds above 36 ms at the smallest picture. It never goes up a setting by itself. A setting you choose yourself is kept.
+- **Why strong chips are left out of the timing.** The first version put the owner's own M5 on Low. The Mac was busy with other work while the game loaded, frames took 29 to 34 ms, and Auto took that for a slow computer.
 - **No more slow motion** down to 4 frames a second: a slow frame moves the game on in several small steps.
 
 Tried with the game slowed down on purpose: from High it reached Low in 6 seconds, and at 8 frames a second 10 real seconds were 10 seconds in the game. It has not been tried on a real Intel Mac. Scaled by the scores above, a 13-inch should reach about 26 to 29 frames a second on Low in its own 1440 × 800 window, a 15-inch 30 to 50 on Low, and a 16-inch 27 to 49 on Medium.
+
+## 20. Trains you can drive (27 December 2026)
+
+Code: `src/entities/train.js`, with the yard itself in `src/world/railway.js`.
+
+- **The tracks are the real ones.** OpenStreetMap has 133 pieces of track between the yard and the east edge of the map. Pieces that meet share exactly the same point, so a train can be led from one to the next. At a set of points it takes the straightest way, with a small preference for the main line.
+- **18 of the 40 standing trains can go.** For every train both directions were tried and the engine put at the end with the longer clear way. The other 22 stand on sidings with less than 350 m free, most under 120 m, so they have no engine. The clear ways are 410 m to 2.5 km long.
+- **It cannot crash into another train.** The way ends before the next standing train or the end of the track, and the train brakes by itself in time. A passing train on a track you need is waited for if it is within 420 m, and taken off the line if it is further away.
+- **Numbers.** Top speed 110 km/h, 43 km/h in reverse. It pulls at 0.95 m/s², brakes at 1.5 and makes an emergency stop at 3. A real train is slower off the mark, but the longest run is only 2.5 km.
+- **No track passes through the calm area of a place of worship.** All 695 points of the 18 routes were checked.
+- **A train left behind** goes back to its place once you are 340 m from both ends.
+
+Checked by script: getting in, driving a line from end to end, stopping at the end, reversing, getting off, getting in again, crossing Minto Bridge, a man and a car on the track, dying and being arrested in the cab, saving, passing trains, and the look on High and Low.
+
+## 21. Free libraries that could improve the game (27 December 2026)
+
+Looked up only, nothing downloaded. Today every surface and every sound is worked out by the game's own code (`src/world/textures.js`, `src/core/audio.js`).
+
+| For | Source | Licence | What was found |
+|---|---|---|---|
+| Surfaces | [Poly Haven](https://polyhaven.com/license) | CC0 | 878 photographed surfaces: asphalt, track gravel, red sandstone, plaster, paving. 2 to 3.5 MB each at 1K before shrinking |
+| Trees | [EZ-Tree](https://github.com/dgreenheck/ez-tree) | MIT | Grows trees in Three.js, so neem and peepal shapes can be set. Poly Haven's finished trees have 0.3 to 17 million triangles, too heavy here |
+| Street objects | Poly Haven | CC0 | Plastic chair, crates, LPG cylinder, air conditioner, manhole cover, electric cables, baseball bat, machete. It has no guns on purpose |
+| More faces | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | MIT | Over 100 people; the game uses 12 |
+| Real sounds | [Freesound](https://freesound.org), CC0 only | CC0 | Recorded in Delhi: [an auto ride to Hauz Khas](https://freesound.org/people/SoundEnsemble/sounds/514090/), [a bazaar with horns](https://freesound.org/people/SoundEnsemble/sounds/516655/), [the Metro leaving](https://freesound.org/people/kalhan/sounds/547729/) and [inside it](https://freesound.org/people/kalhan/sounds/620299/). Full-quality files need a free account |
+| Hindi voices | [VoiceStudio](https://github.com/debpalash/VoiceStudio) | App AGPL-3.0, each voice model its own | See below |
+
+No free library was found with exact Indian cars, so those stay our own.
+
+**VoiceStudio makes voices, not street sounds.** Its sound-effect tool needs an NVIDIA card and does not run on a Mac. Its standard voice model may not be used commercially, by the project's own note. [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2), which it can also run, is Apache-2.0, lists Hindi and is a 5 GB download. Lines would be made once on the Mac and shipped as small sound files, so players download no model. Only invented voices: no copy of a real person's voice.

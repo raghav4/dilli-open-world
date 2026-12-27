@@ -23,6 +23,7 @@ Nothing to install. You need a desktop or laptop with a keyboard and mouse.
 - **Explore Central Delhi** — About 3.3 km × 4 km, from New Delhi railway station through Connaught Place to India Gate and the Secretariat.
 - **Drive like a local** — 23 vehicles, from e-rickshaws to a Lamborghini, with HSRP number plates and damage that shows.
 - **Experience Delhi traffic** — Calm at noon, chaos at rush hour. If you've driven here, you already know.
+- **Drive a train** — Climb into an engine in the New Delhi yard and take it over Minto Bridge.
 - **Take the Metro** — Walk into Rajiv Chowk, hop on a train to the next stop, and ride back.
 - **Follow a story** — Your brother drove a kaali-peeli taxi in CP. Now he is dead and the taxi has been towed. Ten missions so far, up to the first name on Sunny's list.
 - **Make a living** — Play the jobs again for money, or take an auto out on duty.
@@ -57,7 +58,7 @@ The newest arrival is the **Hyundai Creta**, with its full-width light bar and f
 |---|---|
 | `W` `A` `S` `D` | Walk or drive |
 | `Mouse` | Look around |
-| `F` | Enter or exit a vehicle, or ask a stopped driver for a lift near a place of worship |
+| `F` | Enter or exit a vehicle or a train engine, or ask a stopped driver for a lift near a place of worship |
 | `E` | Fill up, enter a shop or the Metro |
 | `Shift` | Run |
 | `Space` | Jump, climb or handbrake |

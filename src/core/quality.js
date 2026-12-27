@@ -10,16 +10,19 @@ export const Q = {
 // What one frame costs next to High, each at its smallest picture size. Measured in Connaught Place, see docs/FINDINGS.md.
 export const COST = { high: 1, medium: 0.6, low: 0.25 };
 
+// Chips known to manage High. They always get it: a timing taken while the computer is busy with something else once put an M5 on Low.
+export const strong = (gpu = '') => { const m = /Apple M(\d+)( Pro| Max| Ultra)?/.exec(gpu); return m ? !!m[2] || +m[1] > 3 : /RTX/i.test(gpu); };
 // a first guess from the name of the graphics chip; the timing below corrects it
 export function guess(gpu = '') {
   if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return 'low';
-  const m = /Apple M(\d+)( Pro| Max| Ultra)?/.exec(gpu); if (m) return m[2] || +m[1] > 3 ? 'high' : 'medium';
-  if (/RTX|Radeon (Pro )?(RX|W)/i.test(gpu)) return 'high';
+  if (strong(gpu)) return 'high';
+  if (/Radeon (Pro )?(RX|W)/i.test(gpu)) return 'high';
   if (/GTX|Quadro|Radeon Pro (5[3-9]00M|Vega)|Intel.*Arc|Apple/i.test(gpu)) return 'medium';
   return 'low';
 }
-// ms: a frame just timed at this level's smallest picture size -> the best level that should still run smoothly
-export function pick(ms, level) { return [...RANK].reverse().find(l => ms / COST[level] * COST[l] <= 25) || 'low'; }
+// ms: a frame just timed at this level's smallest picture size -> the best level that should still run smoothly.
+// A busy computer times too slow but never too fast, so going below the guess takes a much worse time than staying.
+export function pick(ms, level) { return [...RANK].reverse().find(l => ms / COST[level] * COST[l] <= (l === level ? 40 : 25)) || 'low'; }
 
 // Watches the time between frames while you play and says what to change.
 export class Pace {
@@ -35,14 +38,14 @@ export class Pace {
   // s: { m, pr, min, cap, level, auto } -> { pr } to change the picture size, { level } to go down a setting, or null
   next({ m, pr, min, cap, level, auto }) {
     if (this.wait > 0) { this.wait--; return null; } // a new setting needs a moment to settle
-    const down = auto && level !== 'low' && RANK[RANK.indexOf(level) - 1], drop = () => { this.clear(); this.wait = 1; return { level: down }; }, slow = () => down && m > 29 && ++this.bad > 1;
+    const down = auto && level !== 'low' && RANK[RANK.indexOf(level) - 1], drop = () => { this.clear(); this.wait = 1; return { level: down }; }, slow = () => down && m > 36 && ++this.bad > (m > 70 ? 2 : 5); // about 4 seconds when it is hardly playable, 9 when it is only slow
     if (m > 23) {
-      this.good = 0; if (down && m > 120) return drop();
+      this.good = 0;
       if (this.up) { pr = this.roof = this.up; this.up = 0; this.hold = 40; return { pr }; } // the last raise was too much: go back, and stay there for a minute
       if (this.stuck > 0) { this.stuck--; return slow() ? drop() : null; }
       if (pr > min + 0.001) { if (!this.from) { this.from = pr; this.was = m; } return { pr: m > 45 ? min : Math.max(min, pr * Math.min(0.92, Math.max(0.65, Math.sqrt(18 / m)))) }; }
       if (this.from > pr && m > this.was * 0.93) { pr = this.from; this.from = 0; this.stuck = 20; return { pr }; } // fewer pixels did not help, so the graphics chip is not what is slow: keep the picture sharp
-      return down && m > 45 || slow() ? drop() : null;
+      return slow() ? drop() : null;
     }
     this.bad = this.from = 0; if (this.hold > 0) this.hold--; else this.roof = 9;
     if (m < 17.5) { if (++this.good > 2) this.up = 0; const top = Math.min(cap, this.roof); if (this.good > 4 && pr < top - 0.01) { this.good = 0; this.up = pr; return { pr: Math.min(top, pr * 1.07) }; } }

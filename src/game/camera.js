@@ -6,7 +6,7 @@ export class CameraRig {
   kick(k) { this.shake = Math.min(1, this.shake + k); }
   // t: { x,y,z,h, veh, speed }
   update(dt, t, inp, sens = 0.0024) {
-    const v = t.veh || (t.st === 'lift' ? t.lift : null); this.yaw = wrap(this.yaw - inp.mx * sens); this.pitch = clamp(this.pitch + inp.my * sens, -0.55, 1.25); this.idle = inp.mx || inp.my ? 0 : this.idle + dt; const M = [0.74, 1, 1.55][this.mode]; let dist, hy, fx = t.x, fz = t.z, fy = t.y;
+    const v = t.veh || (t.st === 'lift' ? t.lift : null) || t.train; this.yaw = wrap(this.yaw - inp.mx * sens); this.pitch = clamp(this.pitch + inp.my * sens, -0.55, 1.25); this.idle = inp.mx || inp.my ? 0 : this.idle + dt; const M = [0.74, 1, 1.55][this.mode]; let dist, hy, fx = t.x, fz = t.z, fy = t.y;
     if (v) { const L = v.T.L, sp = v.fwd; dist = (3.4 + L * 0.72) * M * (1 + clamp(Math.abs(sp) / 60) * 0.18); hy = v.T.H * 0.72 + 0.55; if (this.idle > 0.7 && Math.abs(sp) > 1.2) { const back = sp < -1.2 && inp.back; const want = back ? v.h + Math.PI : Math.atan2(v.vx * 0.5 + Math.sin(v.h) * Math.abs(sp), v.vz * 0.5 + Math.cos(v.h) * Math.abs(sp)); this.yaw = dampAngle(this.yaw, want, lerp(1.4, 4.2, clamp(Math.abs(sp) / 16)), dt); this.pitch = damp(this.pitch, 0.17, 1.6, dt); } this.fov = damp(this.fov, 60 + clamp(Math.abs(sp) / 40) * 16, 3, dt); }
     else { dist = 3.5 * M; hy = this.hy = damp(this.hy ?? 1.56, t.low ? 1.02 : 1.56, 7, dt); this.fov = damp(this.fov, 60 + (t.speed > 4 ? 4 : 0), 4, dt); }
     // A shorter orbit keeps the counter visible at the entrance. Centre the
@@ -19,6 +19,8 @@ export class CameraRig {
       if (dy > 0) this.d = Math.min(this.d, (3.7 - ty) / dy);
     }
     this.shake = Math.max(0, this.shake - dt * 2.4); const q = this.shake * this.shake * 0.22, n = performance.now() * 0.03; const gy = this.world.groundY(tx + dx * this.d, tz + dz * this.d, this.fy + 0.6) + 0.28; const cam = this.cam; cam.position.set(tx + dx * this.d + Math.sin(n * 1.7) * q, Math.max(gy, ty + dy * this.d) + Math.sin(n * 2.3) * q, tz + dz * this.d + Math.cos(n * 1.9) * q); cam.lookAt(tx + Math.sin(this.yaw) * 6, ty + (this.pitch < 0 ? -Math.tan(this.pitch) * 6 : 0) - Math.max(0, dy) * 2.2 + 0.15, tz + Math.cos(this.yaw) * 6);
+    // close camera on a train: through the windscreen
+    if (t.train && this.mode === 0) { const T = t.train, a = Math.sin(T.h), b = Math.cos(T.h), y = T.y + 2.95; cam.position.set(T.x + a * 9.95, y + Math.sin(n * 0.9) * Math.min(0.012, T.speed * 0.0006), T.z + b * 9.95); cam.lookAt(cam.position.x + Math.sin(this.yaw) * 6, y - Math.sin(this.pitch - 0.1) * 6, cam.position.z + Math.cos(this.yaw) * 6); }
     if (Math.abs(cam.fov - this.fov) > 0.05) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
   }
 }
