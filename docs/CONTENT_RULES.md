@@ -57,7 +57,7 @@ Fights, a phone snatcher, a hothead, bike racers, two quarrelling drivers and a 
 
 ## Sounds
 
-- Clips from films and TV are not ours. They stay in `src/sounds/local`, which git ignores, and never go to GitHub or the live site.
+- Clips from films and TV are not ours. They never go into the game, GitHub or the live site.
 
 ## Real names
 
