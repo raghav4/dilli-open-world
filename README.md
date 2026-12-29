@@ -127,6 +127,18 @@ The first command turns `pipeline/raw/delhi_osm.json.gz` and `pipeline/raw/heigh
 
 </details>
 
+## ⚠️ Disclaimer
+
+Dilli is an independent, fictional open-world game inspired by the streets and culture of Delhi, created solely for entertainment.
+
+All characters, events, law enforcement agencies and gameplay scenarios are fictional. Any resemblance to actual persons or incidents is coincidental.
+
+The game does not endorse, encourage or glorify real-world violence, criminal activity or harm against any individual, community or law enforcement personnel.
+
+This project is not affiliated with anyone.
+
+**Contains fictional violence. Intended for mature audiences.**
+
 ## 📜 Licences & Credits
 
 | Component | Licence |

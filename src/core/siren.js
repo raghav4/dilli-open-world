@@ -1,4 +1,4 @@
-// The Delhi Police siren, "tyuu-tyuu-tyuu". The numbers were measured from a recording of a real one: every 457 ms the
+// The police siren, "tyuu-tyuu-tyuu". The numbers were measured from a recording of a real one: every 457 ms the
 // pitch jumps to about 840 Hz in some 30 ms and slides down to about 650, and the tone is close to a plain whistle with
 // weak overtones. Switching on gives a longer falling chirp first. The sound itself is worked out here; no recording is used.
 import { clamp, lerp } from './util.js';

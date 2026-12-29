@@ -114,7 +114,7 @@ Sources: [aerial view](https://commons.wikimedia.org/wiki/File:Central_Park,_Con
 ## 4. Technology
 
 - **Browser build:** Three.js and Vite. Unreal was ruled out because this Mac has about 18 GB of free disk space.
-- **How real it can look:** close to San Andreas in shapes, with modern lighting. GTA V relies on scanned materials, motion capture and thousands of hand-made models, which code alone cannot replace.
+- **How real it can look:** close to mid-2000s open-world games in shapes, with modern lighting. Big-budget games rely on scanned materials, motion capture and thousands of hand-made models, which code alone cannot replace.
 - **What would close the gap most, in order [estimate]:** photo-scanned materials, authored vehicle and character models, motion-captured animation, then surveyed building heights.
 - **One shader draws every wall.** Windows are recessed, have rooms behind them and light up at night. This keeps a 1,060-building city to a few hundred draw calls.
 - **A 4096² ground map (0.5 m per pixel)** stores the distance to roads, grass and buildings plus baked street light. The renderer and the game logic both read it.
@@ -197,7 +197,7 @@ How often each of these happens is tuned by feel **[estimate]**. No traffic stud
 ## 10. Naming
 
 - Shop names and adverts are invented.
-- Landmarks, car makers, fuel companies and Delhi Metro appear under real names in this private build. Get legal advice before a public or paid release; GTA renames all of these.
+- Landmarks, car makers, fuel companies and Delhi Metro appear under real names in this private build. Get legal advice before a public or paid release.
 
 ## 11. Not checked yet
 
@@ -287,7 +287,7 @@ Real CP is busiest around the morning and evening office rush, so the game now f
 ## 17. Police, lamps and wrecks
 
 - The siren was measured from a recording the project owner linked: every 457 ms the pitch jumps to about 840 Hz and slides down to about 650 Hz, close to a plain whistle. The game works the sound out from those numbers; no recording is used.
-- The police light bar follows a photo of a Delhi police patrol car. The flash rhythm is **[estimate]**.
+- The police light bar follows a photo of a police patrol car. The flash rhythm is **[estimate]**.
 - A burnt-out car keeps no whole tyres. Rubber burns away and leaves a bent rim and steel cords, and one wheel is thrown clear **[memory]**.
 - Exhaust flames above 120 km/h are a request of the project owner, not something these road cars do.
 - Where a Lamborghini or a Porsche appears (CP, Janpath and everything south of it) and how often (every four to five minutes) is our choice.

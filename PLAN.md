@@ -1,6 +1,6 @@
 # Dilli: open-world game plan
 
-An open-world, third-person city game in the spirit of GTA: San Andreas, set in Delhi and played in the browser. It starts with Connaught Place (CP) and grows outwards one district at a time.
+An open-world, third-person city game set in Delhi and played in the browser. It starts with Connaught Place (CP) and grows outwards one district at a time.
 
 ## 1. Where the map comes from
 
@@ -12,7 +12,7 @@ An open-world, third-person city game in the spirit of GTA: San Andreas, set in 
 | **Your own photos of CP** | Real facade textures and landmark detail, later | Yes, if you took them |
 | **Google Maps / Earth / Street View** | Looking at, for a feel of the place | **No.** Google's Map Tiles policy bars extracting, tracing, caching or offline use |
 
-Shop signs use invented names, as GTA does, so a public release does not lean on real brands.
+Shop signs use invented names, so a public release does not lean on real brands.
 
 ## 2. Technology
 
@@ -22,7 +22,7 @@ Shop signs use invented names, as GTA does, so a public release does not lean on
 
 ## 3. What "realistic" can mean here
 
-A small browser game can reach roughly the San Andreas era in shapes, with modern lighting on top. GTA V-level detail comes from large art teams: scanned materials, motion capture and thousands of hand-made models. The way to close that gap is to replace generated pieces with authored ones, landmark by landmark.
+A small browser game can reach roughly the detail of mid-2000s open-world games in shapes, with modern lighting on top. Big-budget detail comes from large art teams: scanned materials, motion capture and thousands of hand-made models. The way to close that gap is to replace generated pieces with authored ones, landmark by landmark.
 
 ## 4. Roadmap
 

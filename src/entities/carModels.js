@@ -115,7 +115,7 @@ export const CARSPEC = {
       hatchDoor(F, 50, 0.68, 1.05); wiper(F, F.S); badge(F, -1, 0.955, 0.038, 1.4); F.span(-1, [[0, 0.26], [76, 0.275]], [[0, 0.600], [70, 0.59]], CLAD, 0.006); reflect(F, 56, 70, 0.52);
     } },
 };
-// Delhi Police patrol car on the same people carrier the force uses for patrols
+// police patrol car, on the people carrier
 CARSPEC.police = { ...CARSPEC.ertiga, fuel: false, face(F) {
   CARSPEC.ertiga.face(F); const k = F.k, S = F.S; const y = S.H - 0.015, z = 0.16, L = F.hi ? 5 : 1; for (const s of [1, -1]) { k.box(0.05, 0.075, 0.20, { ...BLACK, at: [s * 0.46, y + 0.03, z] }); // feet, a silver tray, then the red and blue domes with their reflectors and dark end caps
     const c = s > 0 ? '#1531b4' : '#b01018', em = s > 0 ? EM.blue : EM.red; k.box(0.41, 0.085, 0.235, { color: c, rough: 0.08, em, at: [s * 0.375, y + 0.150, z] }).box(0.385, 0.030, 0.165, { color: c, rough: 0.08, em, at: [s * 0.372, y + 0.206, z] }); if (F.hi) for (let i = 0; i < L; i++) for (const q of [1, -1]) k.box(0.008, 0.080, 0.006, { color: '#1a1b1d', rough: 0.4, at: [s * (0.205 + i * 0.085), y + 0.150, z + q * 0.119] }); k.box(0.022, 0.105, 0.245, { ...BLACK, at: [s * 0.590, y + 0.150, z] }); }
@@ -142,5 +142,5 @@ export const CARS = {
   ertiga: T('ertiga', 'Maruti Suzuki Ertiga', 1180, 5.4, 45, 9.2, 2, 0.485, 0.800, ['#dadad5', '#dadad5', '#dadad5', '#70767a', '#4d4a45', '#57151a', '#20304f']),
   punch: T('punch', 'Tata Punch', 1020, 5.2, 42, 9.0, 2, 0.425, 0.505, ['#1c5590', '#1c5590', '#dadad5', '#dadad5', '#5a5f63', '#8c1a17', '#c96f1b', '#4b5a45'], { steer: 0.60 }),
   porsche911: PORSCHE911,
-  police: T('police', 'Delhi Police patrol car', 1260, 7.2, 47, 9.9, 2, 0.485, 0.800, ['#dcdcd8'], { eng: 0.85 }),
+  police: T('police', 'Police patrol car', 1260, 7.2, 47, 9.9, 2, 0.485, 0.800, ['#dcdcd8'], { eng: 0.85 }),
 };

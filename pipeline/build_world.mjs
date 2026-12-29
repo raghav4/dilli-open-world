@@ -8,6 +8,7 @@ import { fuelSites } from './fuel_sites.mjs';
 
 const RAW = 'pipeline/raw/delhi_osm.json.gz', OUT = 'public/data/world.json';
 const E = JSON.parse(gunzipSync(fs.readFileSync(RAW))).elements;
+for (const e of E) if (e.tags?.name) e.tags.name = e.tags.name.replace('Delhi Police ', 'Police '); // the game does not name the real force
 // Measured heights (Google Open Buildings 2.5D Temporal, mid 2023, CC BY 4.0): [median, upper quarter, top tenth] in metres
 const TALL = JSON.parse(fs.readFileSync('pipeline/raw/heights.json'));
 const LAT0 = 28.63282, KX = 111320 * Math.cos(LAT0 * Math.PI / 180), KZ = 110800;
